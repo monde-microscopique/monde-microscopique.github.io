@@ -3,6 +3,7 @@
  "fiche": "monde-micro-fiche-scene-nacl.md (validée par Roger le 15.11.2026)",
  "type": "B",
  "mode": "structure",
+ "interrupteurs": ["etiquettes", "voisins", "compteurs", "tailles", "maille", "ion", "avance", "equation", "delta"],
  "chapitre": "Milieu aqueux (chap. 8)",
  "especes": {
   "Na+": {
