@@ -46,11 +46,6 @@ const TEXTURE = {
     ['devant', 150e-6, 110e-6, 11e-6], ['devant', 230e-6, 210e-6, 6e-6], ['devant', 70e-6, 190e-6, 8e-6],
     ['gauche', 130e-6, 150e-6, 9e-6], ['gauche', 220e-6, 75e-6, 12e-6],
   ],
-  // Rayures fines : face, (u1, v1) → (u2, v2).
-  rayures: [
-    ['dessus', 40e-6, 18e-6, 160e-6, 70e-6], ['dessus', 12e-6, 5e-6, 34e-6, 26e-6], ['devant', 30e-6, 90e-6, 140e-6, 40e-6],
-    ['gauche', 25e-6, 40e-6, 120e-6, 150e-6],
-  ],
 };
 
 // Repère de chaque face visible du grain étudié : origine au coin, axes u et v le long des arêtes.
@@ -234,7 +229,8 @@ function traitsCarre(ctx, coins, k, x0, y0, x1, y1) {
   for (let i = 0; i < 4; i++) traitSegment(ctx, q[i], q[(i + 1) % 4], x0, y0, x1, y1);
 }
 
-// Texture du grain étudié sur une face visible : marches, bulles, rayures.
+// Texture du grain étudié sur une face visible : marches et bulles. (Les rayures fines ont été retirées le
+// 23.11.2026 : Roger les a vues comme des lignes parasites.)
 function dessinerTexture(ctx, camera, decor, face, coins, alpha, x0, y0, x1, y1) {
   const L = decor.L;
   const k = camera.pxParMetre;
@@ -250,7 +246,7 @@ function dessinerTexture(ctx, camera, decor, face, coins, alpha, x0, y0, x1, y1)
       traitsCarre(ctx, coins, (L / 2 - p) / (L / 2), x0, y0, x1, y1);
     }
   }
-  // Bulles et rayures : seulement sur les trois faces qui se rejoignent au coin étudié.
+  // Bulles : seulement sur les trois faces qui se rejoignent au coin étudié.
   const nom = face.n[0] === -1 ? 'gauche' : face.n[1] === 1 ? 'dessus' : face.n[2] === -1 ? 'devant' : null;
   if (!nom) return;
   const rep = FACES_CIBLE[nom];
@@ -265,12 +261,6 @@ function dessinerTexture(ctx, camera, decor, face, coins, alpha, x0, y0, x1, y1)
     ctx.lineWidth = Math.max(1, Math.min(3, t * k * 0.08));
     ctx.strokeStyle = `rgba(70,86,104,${0.8 * alpha})`;
     ctx.stroke();
-  }
-  ctx.lineWidth = 0.9;
-  ctx.strokeStyle = `rgba(140,154,170,${0.6 * alpha})`;
-  for (const [f, u1, v1, u2, v2] of T.rayures) {
-    if (f !== nom) continue;
-    traitSegment(ctx, point(u1, v1), point(u2, v2), x0, y0, x1, y1);
   }
 }
 
@@ -356,6 +346,8 @@ export function dessinerRepere(ctx, cameraEncart, cameraPrincipale) {
     c.centre[2] + c.base.droite[2] * a + c.base.haut[2] * b,
   ]));
   const w = Math.abs(coins[1].x - coins[0].x);
+  // Champ plus large que l'encart : on n'en verrait qu'un bord (un trait rouge isolé) ; rien à montrer.
+  if (w > 0.9 * cameraEncart.ecran.l) return;
   ctx.save();
   ctx.strokeStyle = '#C0392B';
   ctx.lineWidth = 2;

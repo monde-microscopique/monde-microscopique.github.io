@@ -48,6 +48,8 @@ try {
   verifier('rendu WebGL actif', await page.evaluate(() => !window.__monde.rendu.mode2d));
   verifier('bandeau brouillon affiché', (await page.locator('.bandeau-brouillon').count()) === 1);
   verifier('la scène commence par la question 1', (await etat()).etape === 'question-1');
+  const textesInter = await page.locator('.inter').allInnerTexts();
+  verifier('NaCl : aucun interrupteur des molécules (H, formule brute, compact, formule plane)', !textesInter.some((t) => /Afficher les H|Formule brute|Compact|Formule plane/.test(t)), textesInter.join(' | '));
 
   // Critère 5 : rien ne bouge pendant une question.
   const vue = page.locator('.vue');
