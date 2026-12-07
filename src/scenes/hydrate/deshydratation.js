@@ -3,7 +3,7 @@
 // Module sans DOM. Tout est calculé une fois au chargement à partir d'une graine fixe ; l'état est une
 // fonction du temps tc (s) : même film à chaque lecture, retour en arrière possible.
 // Ce qui est mis en scène (choix de l'exécutant, signalé dans le panneau « à contrôler ») : quelles molécules
-// d'eau partent à chaque palier ; on ne montre pas la réorganisation du solide entre deux hydrates.
+// d'eau partent à chaque palier. La réorganisation des ions est montrée à part, après 250 °C (reorganisation.js).
 
 import { aleatoire } from '../nacl/reseau.js';
 
@@ -26,7 +26,8 @@ export function planChauffage(donnees, motif) {
   const r = aleatoire(404);
   const m = donnees.motif;
   const demi = (m.angle_HOH_deg * Math.PI) / 360;
-  const centreChaine = (e) => [e.pos[0], 0, motif.atomes[motif.unites[e.unite].Cu].pos[2]];
+  // Axe de la colonne d'ions Cu²⁺ de l'unité (parallèle à x) : la molécule part vers l'extérieur de cet axe.
+  const centreChaine = (e) => { const cu = motif.atomes[motif.unites[e.unite].Cu].pos; return [e.pos[0], cu[1], cu[2]]; };
 
   const eaux = motif.eaux.map((e) => ({ ...e, depart: Infinity, palier: -1, arrivee: Infinity }));
   // Départs : à chaque palier, les molécules des sites indiqués, dans un ordre tiré au hasard, à des instants
@@ -59,8 +60,8 @@ export function planChauffage(donnees, motif) {
     const dehors = unit(sub(e.pos, centreChaine(e)));
     const pts = autres(e);
     let meilleur = null, dMeilleur = -1;
-    for (let essai = 0; essai < 80; essai++) {
-      const d = unit(add(add(dehors, [0, 0.7, 0]), [(r() - 0.5) * 1.6, (r() - 0.3) * 1.2, (r() - 0.5) * 1.6]));
+    for (let essai = 0; essai < 400; essai++) {
+      const d = unit(add(add(dehors, [0, 0.7, 0]), [(r() - 0.5) * 2.4, (r() - 0.3) * 1.6, (r() - 0.5) * 2.4]));
       const dg = degagement(e.pos, d, pts);
       if (dg > dMeilleur) { dMeilleur = dg; meilleur = d; }
     }

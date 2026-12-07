@@ -6,7 +6,8 @@
 import { Camera } from '../../moteur/camera.js';
 import { baseDepuisVisee, interpolerBase, tourner, lisse, borner, couleurRvb } from '../../moteur/vec.js';
 import { aleatoire } from '../nacl/reseau.js';
-import { genererMotif, bilanMotif } from './motif.js';
+import { lireMotif, bilanMotif } from './motif.js';
+import { planReorganisation, avancement, etatIons } from './reorganisation.js';
 import { planChauffage, etatChauffage, temperature } from './deshydratation.js';
 import { dessinerCristaux, dessinerTube } from './macro.js';
 
@@ -36,7 +37,8 @@ export class SceneHydrate {
     this.baseDepart = baseDepuisVisee([-0.5, -0.35, -0.8]);
     this.camera.base = this.baseDepart;
 
-    this.motif = genererMotif(this.d.motif);
+    this.motif = lireMotif(this.d.structures);
+    this.reorg = planReorganisation(this.d, this.motif);
     this.plan = planChauffage(this.d, this.motif);
     this.bilan = bilanMotif(this.motif, this.d.especes);
     this.etatEau = etatChauffage(this.plan, 0);
@@ -80,14 +82,23 @@ export class SceneHydrate {
     };
     const liaisonsFixes = this.motif.liaisons.filter(([i]) => this.motif.atomes[i].role === 'S');
     this.batonsFixes = liaisonsFixes.map(([i, j]) => baton(i, j));
+    this.liaisonsFixes = liaisonsFixes;
+    this.posFixes = new Float32Array(this.fixes.length * 3);
+    this.posCu = new Float32Array(this.cuivres.length * 3);
+    this.extremitesFixes = new Float32Array(liaisonsFixes.length * 6);
     this.batonsEau = this.motif.eaux.flatMap((e) => e.H.map((h) => baton(e.O, h)));
 
     // Copies du motif autour du motif étudié (zoom seulement) : le cristal continue, puis s'efface.
-    const [px, py, pz] = this.motif.periodes;
+    // Le bloc se répète par les trois vecteurs du réseau (non orthogonaux) ; on garde les copies à gauche,
+    // à droite, derrière et dessous, comme pour un morceau de cristal vu en coin.
+    const T = this.motif.translations;
+    const L = 1.6 * Math.max(...[0, 1, 2].map((k) => Math.max(...T.map((v) => Math.abs(v[k])))));
     this.copies = [];
-    for (let i = -2; i <= 2; i++) for (let j = -2; j <= 0; j++) for (let k = -2; k <= 0; k++) {
-      if (!i && !j && !k) continue;
-      this.copies.push({ dec: [i * px, j * py, k * pz], bord: Math.max(Math.abs(i) / 2, -j / 2, -k / 2) });
+    for (let a = -8; a <= 8; a++) for (let b = -8; b <= 8; b++) for (let c = -3; c <= 3; c++) {
+      if (!a && !b && !c) continue;
+      const dec = [0, 1, 2].map((k) => a * T[0][k] + b * T[1][k] + c * T[2][k]);
+      if (Math.abs(dec[0]) > L || dec[1] > 0.1 * L || dec[1] < -L || dec[2] > 0.1 * L || dec[2] < -L) continue;
+      this.copies.push({ dec, bord: Math.max(Math.abs(dec[0]), -dec[1], -dec[2]) / L });
     }
     this.spheresCopies = [];
     this.bordCopies = [];
@@ -102,10 +113,11 @@ export class SceneHydrate {
     if (rendu) {
       this.lotCopies = rendu.creerLot(this.spheresCopies);
       this.batonsCopies = rendu.creerBatons(batonsCopies);
-      this.lotFixes = rendu.creerLot(this.spheresFixes);
-      this.lotCuGrand = rendu.creerLot(this.spheresCuGrand);
-      this.lotCuReel = rendu.creerLot(this.spheresCuReel);
-      this.lotBatonsFixes = rendu.creerBatons(this.batonsFixes);
+      // Ions : lots mobiles (réorganisation du solide après 250 °C).
+      this.lotFixes = rendu.creerLot(this.spheresFixes, { dynamique: true });
+      this.lotCuGrand = rendu.creerLot(this.spheresCuGrand, { dynamique: true });
+      this.lotCuReel = rendu.creerLot(this.spheresCuReel, { dynamique: true });
+      this.lotBatonsFixes = rendu.creerBatons(this.batonsFixes, { dynamique: true });
       this.lotO = rendu.creerLot(this.spheresO, { dynamique: true });
       this.lotH = rendu.creerLot(this.spheresH, { dynamique: true });
       this.lotBatonsEau = rendu.creerBatons(this.batonsEau, { dynamique: true });
@@ -177,8 +189,23 @@ export class SceneHydrate {
   appliquerTemps() {
     const tc = this.temps2 ? this.etat.tc : 0;
     this.etatEau = etatChauffage(this.plan, tc, this.etatEau);
-    if (!this.lotO) return;
+    // Réorganisation des ions ; les molécules d'eau suivent l'ion auquel elles sont attachées.
+    const s = this.temps2 ? avancement(this.reorg, tc) : 0;
+    const changeIons = !this.etatIons || Math.abs(s - this.etatIons.s) > 1e-7;
+    if (changeIons) this.etatIons = etatIons(this.reorg, s, this.etatIons);
     const e = this.etatEau;
+    if (s > 0) {
+      const dec = this.etatIons.decalages;
+      for (let k = 0; k < this.motif.eaux.length; k++) {
+        for (let q = 0; q < 3; q++) {
+          e.O[k * 3 + q] += dec[k][q];
+          e.H[k * 6 + q] += dec[k][q];
+          e.H[k * 6 + 3 + q] += dec[k][q];
+        }
+      }
+    }
+    if (!this.lotO) return;
+    if (changeIons) this.majIons();
     this.lotO.majPositions(e.O);
     this.lotH.majPositions(e.H);
     const x = this.extremites;
@@ -200,6 +227,21 @@ export class SceneHydrate {
       this.etiqEauO.fondre(fe);
       this.etiqEauH.fondre(fe.flatMap((v) => [v, v]));
     }
+  }
+
+  // Positions des ions (lots mobiles) depuis l'état de la réorganisation.
+  majIons() {
+    const P = this.etatIons.pos;
+    this.fixes.forEach((a, k) => this.posFixes.set(P.subarray(a * 3, a * 3 + 3), k * 3));
+    this.cuivres.forEach((a, k) => this.posCu.set(P.subarray(a * 3, a * 3 + 3), k * 3));
+    this.liaisonsFixes.forEach(([i, j], k) => {
+      this.extremitesFixes.set(P.subarray(i * 3, i * 3 + 3), k * 6);
+      this.extremitesFixes.set(P.subarray(j * 3, j * 3 + 3), k * 6 + 3);
+    });
+    this.lotFixes.majPositions(this.posFixes);
+    this.lotCuGrand.majPositions(this.posCu);
+    this.lotCuReel.majPositions(this.posCu);
+    this.lotBatonsFixes.majPositions(this.extremitesFixes);
   }
 
   get minimum() { return this.etape.min_m ?? 1e-9; }

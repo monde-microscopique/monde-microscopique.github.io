@@ -92,6 +92,12 @@ for (const s of catalogue.scenes) {
       catch (e) { erreurs.push(`${dossier}/donnees.json : molécule « ${m} » introuvable dans molecules/ (lancer python3 outils/molecules.py).`); }
     }
   }
+  // Structures cristallines calculées hors ligne (outils/hydrate_structures.py), dans le dossier de la scène.
+  if (typeof donnees.structures === 'string') {
+    const f = donnees.structures;
+    try { donnees.structures = JSON.parse(lire(`${dossier}/${f}`)); }
+    catch (e) { erreurs.push(`${dossier}/donnees.json : fichier « ${f} » introuvable ou illisible (lancer python3 outils/hydrate_structures.py).`); }
+  }
   const textes = lireTextesSurs(`${dossier}/textes.md`);
   exiger(textes, SCENES[s.id].cles(donnees), `${dossier}/textes.md`);
   const controle = existsSync(join(RACINE, dossier, 'controle.md'))

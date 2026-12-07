@@ -357,6 +357,22 @@ try {
     });
   });
   verifier('hydrate : fin des paliers 18, 6, 0 puis 30 molécules d\'eau dans le solide', paliers.map((x) => x[0]).join(',') === '18,6,0,30', JSON.stringify(paliers));
+  // Réorganisation du solide (décision de Roger du 07.12.2026) : les ions bougent, puis reviennent.
+  const reorg = await page.evaluate(() => {
+    const s = window.__monde.scene;
+    const i = s.etapes.findIndex((x) => x.id === 'reorganisation');
+    s.allerEtape(i);
+    const e = s.etapes[i];
+    s.etat.lecture = false;
+    const cu0 = Array.from(s.posCu.slice(0, 3));
+    s.etat.tc = e.fin; s.appliquerTemps();
+    const cu1 = Array.from(s.posCu.slice(0, 3));
+    const a = s.etapes.find((x) => x.id === 'ajout-eau');
+    s.allerEtape(s.etapes.indexOf(a)); s.etat.lecture = false; s.etat.tc = a.fin; s.appliquerTemps();
+    const cu2 = Array.from(s.posCu.slice(0, 3));
+    return { i, s: s.etatIons.s, deplace: Math.hypot(...cu1.map((v, k) => v - cu0[k])), retour: Math.hypot(...cu2.map((v, k) => v - cu0[k])) };
+  });
+  verifier('hydrate : étape « le solide se réorganise » après 250 °C ; les ions bougent, puis reprennent leurs places', reorg.i === 7 && reorg.deplace > 50 && reorg.retour < 0.5 && reorg.s === 0, JSON.stringify(reorg));
   await page.evaluate(() => { const s = window.__monde.scene; s.allerEtape(s.etapes.findIndex((x) => x.id === 'palier-1')); });
   await page.keyboard.press('q');
   await page.waitForTimeout(100);
