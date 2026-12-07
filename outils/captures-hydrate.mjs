@@ -18,7 +18,8 @@ await page.goto(url + `?brouillon${mode2d ? '&2d' : ''}#hydrate/question-1`);
 await page.waitForFunction(() => window.__monde && window.__monde.pret);
 // [étape, largeur (m) ou null, tc]
 const vues = [['question-1', null, 0], ['zoom', 2e-2, 0], ['zoom', 2e-3, 0], ['zoom', 1e-5, 0], ['zoom', 2.5e-8, 0], ['zoom', 9e-9, 0], ['motif', null, 0],
-  ['palier-1', null, 10], ['palier-2', null, 22], ['palier-3', null, 37], ['ajout-eau', null, 52], ['mise-en-commun', null, 60]];
+  ['palier-1', null, 10], ['palier-2', null, 22], ['palier-3', null, 41.9], ['reorganisation', null, 46.5], ['reorganisation', null, 52],
+  ['ajout-eau', null, 58], ['ajout-eau', null, 70], ['mise-en-commun', null, 70]];
 let n = 0;
 for (const [id, W, tc] of vues) {
   const i = await page.evaluate((id) => window.__monde.scene.etapes.findIndex((e) => e.id === id), id);

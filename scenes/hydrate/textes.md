@@ -42,6 +42,9 @@ Vers 120 °C
 ## etape-palier-3
 Au-delà de 240 °C
 
+## etape-reorganisation
+Le solide se réorganise
+
 ## etape-ajout-eau
 On ajoute de l'eau
 
@@ -78,8 +81,14 @@ Entre deux paliers, le solide contient les deux hydrates à la fois. Les tempér
 ## message-palier-3
 Au-delà de 240 °C, la dernière molécule d'eau part : il reste du sulfate de cuivre(II) anhydre, CuSO₄, blanc. La buée sur les parois du tube, c'est l'eau qui était dans le cristal.
 
+## message-reorganisation
+Sans l'eau, les ions Cu²⁺ et SO₄²⁻ se rapprochent et prennent de nouvelles places : les atomes O des ions sulfate prennent les places laissées par l'eau autour du cuivre. Le solide anhydre est plus compact. Dans la réalité, ce réarrangement se fait pendant les départs d'eau, à chaque palier.
+
+## message-reorganisation-avance
+Autour de chaque ion Cu²⁺ : dans CuSO₄·5H₂O, 4 atomes O de molécules d'eau et 2 atomes O d'ions sulfate ; dans CuSO₄ anhydre, 6 atomes O d'ions sulfate. Une unité CuSO₄ occupe 0,183 nm³ dans l'hydrate et 0,068 nm³ dans l'anhydre (2,7 fois moins). Dans ce petit morceau, les ions du bord n'ont pas tous leurs voisins.
+
 ## message-ajout-eau
-On laisse refroidir, puis on ajoute quelques gouttes d'eau : des molécules d'eau reprennent les places vides, le solide redevient bleu, et le tube chauffe.
+On laisse refroidir, puis on ajoute quelques gouttes d'eau : les molécules d'eau reviennent entre les ions, qui s'écartent et reprennent leurs places de l'hydrate. Le solide redevient bleu, et le tube chauffe.
 
 ## instrument-oeil
 vu à l'œil
@@ -127,10 +136,11 @@ H₂O sortie du solide
 H₂O par unité CuSO₄
 
 ## simplifications
-- Le motif est schématique : la vraie structure du cristal est plus compliquée. Les proportions sont justes : pour un ion Cu²⁺ et un ion SO₄²⁻, 5 molécules d'eau ; 4 entourent le cuivre, la 5ᵉ n'est pas liée à lui.
+- Le motif est un petit morceau du vrai cristal (6 unités CuSO₄·5H₂O, positions mesurées) : pour un ion Cu²⁺ et un ion SO₄²⁻, 5 molécules d'eau ; 4 entourent le cuivre, la 5ᵉ n'est pas liée à lui.
+- Le solide anhydre est aussi un morceau du vrai cristal de CuSO₄. Le chemin des ions entre les deux est inventé : en réalité, le solide passe par CuSO₄·3H₂O et CuSO₄·H₂O, qui ont chacun leur structure.
 - Les boules sont dessinées plus petites que les ions et les atomes réels, toutes dans la même proportion, **sauf l'ion Cu²⁺, dessiné 2,5 fois plus gros** pour qu'on le voie (pas à l'échelle). L'interrupteur « tailles réelles » montre tout à la vraie taille, Cu²⁺ compris.
 - Les liaisons covalentes (dans l'ion sulfate et dans l'eau) sont dessinées par des bâtons ; entre l'ion Cu²⁺ et ses voisins, aucun trait n'est dessiné.
-- On ne montre pas comment le solide se réarrange quand l'eau part, et on ne sait pas montrer exactement quelles molécules partent les premières.
+- Le réarrangement des ions est montré en une seule étape, après le départ de toute l'eau ; en réalité, il se fait à chaque palier. On ne sait pas montrer exactement quelles molécules d'eau partent les premières.
 - Les températures des paliers sont des ordres de grandeur : elles dépendent de la vitesse de chauffage.
 - Le film est très ralenti ; une molécule d'eau qui part n'est plus dessinée une fois sortie de la zone montrée.
 - La couleur bleue est celle du cristal entier ; les couleurs des boules sont conventionnelles.

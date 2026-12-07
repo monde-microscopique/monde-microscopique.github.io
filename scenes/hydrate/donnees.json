@@ -53,17 +53,10 @@
   }
  },
  "motif": {
-  "unites_par_chaine": 3,
-  "chaines": 2,
-  "ecart_chaines_pm": 760,
-  "Cu_O_eau_pm": 196,
-  "Cu_O_sulfate_pm": 240,
-  "S_O_pm": 148,
   "O_H_pm": 96,
   "angle_HOH_deg": 104.5,
-  "O5_au_dessus_de_S_pm": 340,
   "rayon_baton_pm": 40,
-  "source": "Cu–O(eau) 194 à 198 pm, Cu–O(sulfate) 236 à 241 pm, S–O 148 à 149 pm : structure de CuSO₄·5H₂O, Ibrahim et Boeré, New J. Chem. 2022 (DOI 10.1039/D2NJ00169A). O–H et angle de l'eau : comme dans la scène NaCl. Disposition du motif : schématique (choix de l'exécutant)."
+  "source": "Positions des ions et des molécules d'eau : structures mesurées (CuSO₄·5H₂O : Bacon et Titterton 1975, neutrons ; CuSO₄ anhydre : Wildner et Giester 1988), bloc de 6 unités calculé par outils/hydrate_structures.py (fichier structures.json). Molécules d'eau : O à sa place mesurée, H dans la direction mesurée, géométrie idéale O–H 96 pm et 104,5° (comme dans la scène NaCl)."
  },
  "chauffage": {
   "paliers": [
@@ -117,13 +110,17 @@
   ],
   "temperature_depart_c": 20,
   "rehydratation": {
-   "debut": 42,
-   "refroidi": 45,
+   "debut": 52,
+   "refroidi": 55,
    "arrivees": [
-    46,
-    56
+    56,
+    66
    ],
-   "fin": 60
+   "retour_ions": [
+    56,
+    60
+   ],
+   "fin": 70
   },
   "trajet_vapeur_pm": 2600,
   "duree_trajet_s": 3.2,
@@ -134,7 +131,16 @@
    "1": "#C4DDF3",
    "0": "#F2F2EE"
   },
-  "source_couleurs": "pentahydrate bleu vif, trihydrate bleu ciel, monohydrate bleu pâle, anhydre incolore (blanc en poudre) : Ibrahim et Boeré 2022"
+  "source_couleurs": "pentahydrate bleu vif, trihydrate bleu ciel, monohydrate bleu pâle, anhydre incolore (blanc en poudre) : Ibrahim et Boeré 2022",
+  "reorganisation": {
+   "debut": 42,
+   "aller": [
+    43,
+    50
+   ],
+   "fin": 52,
+   "source": "Volume occupé par une unité CuSO₄ : 0,183 nm³ dans CuSO₄·5H₂O, 0,068 nm³ dans CuSO₄ anhydre (mailles mesurées). Autour de chaque Cu²⁺ : 4 O de H₂O et 2 O de sulfate dans le pentahydrate, 6 O de sulfate dans l'anhydre (Ibrahim et Boeré, New J. Chem. 2022)."
+  }
  },
  "zoom": {
   "instruments": [
@@ -261,11 +267,22 @@
    "temps": 2
   },
   {
+   "id": "reorganisation",
+   "type": "choregraphie",
+   "titre": "etape-reorganisation",
+   "debut": 42,
+   "fin": 52,
+   "message": "message-reorganisation",
+   "message_avance": "message-reorganisation-avance",
+   "equation": "equation-palier-3",
+   "temps": 2
+  },
+  {
    "id": "ajout-eau",
    "type": "choregraphie",
    "titre": "etape-ajout-eau",
-   "debut": 42,
-   "fin": 60,
+   "debut": 52,
+   "fin": 70,
    "message": "message-ajout-eau",
    "equation": "equation-rehydratation",
    "temps": 2
@@ -274,9 +291,10 @@
    "id": "mise-en-commun",
    "type": "question",
    "texte": "question-mise-en-commun",
-   "t": 60,
+   "t": 70,
    "temps": 2
   }
  ],
- "largeur_temps2_m": 4.6e-09
+ "largeur_temps2_m": 4.6e-09,
+ "structures": "structures.json"
 }

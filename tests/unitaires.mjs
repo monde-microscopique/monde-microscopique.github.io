@@ -11,7 +11,8 @@ import { lireTextes } from '../outils/markdown.mjs';
 import { norme, soustraire } from '../src/moteur/vec.js';
 import { positionsElectrons } from '../src/scenes/nacl/atome.js';
 import { planDissolution, etatDissolution, controler, positionIon, roleMolecule } from '../src/scenes/nacl/dissolution.js';
-import { genererMotif, bilanMotif } from '../src/scenes/hydrate/motif.js';
+import { lireMotif, bilanMotif } from '../src/scenes/hydrate/motif.js';
+import { planReorganisation, avancement, etatIons } from '../src/scenes/hydrate/reorganisation.js';
 import { SceneMolecules } from '../src/scenes/molecules/scene.js';
 import { orientationPrincipale, rapportSimple, formuleIndices, appliquer } from '../src/scenes/molecules/visionneuse.js';
 import { planChauffage, etatChauffage, controler as controlerChauffage, temperature } from '../src/scenes/hydrate/deshydratation.js';
@@ -281,7 +282,8 @@ verifier('au-delà de la fin du calcul, le film continue sans saut (aller-retour
 console.log('Hydrate (fiche F-E)');
 {
   const dh = JSON.parse(readFileSync(join(RACINE, 'scenes/hydrate/donnees.json'), 'utf8'));
-  const m = genererMotif(dh.motif);
+  dh.structures = JSON.parse(readFileSync(join(RACINE, 'scenes/hydrate', dh.structures), 'utf8'));
+  const m = lireMotif(dh.structures);
   const b = bilanMotif(m, dh.especes);
   verifier('motif : 6 Cu²⁺, 6 SO₄²⁻, 30 H₂O, charge totale 0', b.compte['Cu2+'] === 6 && b.compte.SO4 === 6 && b.compte.H2O === 30 && b.charge === 0, JSON.stringify(b));
   verifier('motif : 5 molécules d\'eau par unité CuSO₄', m.unites.every((_, u) => m.eaux.filter((e) => e.unite === u).length === 5));
@@ -290,18 +292,14 @@ console.log('Hydrate (fiche F-E)');
   m.unites.forEach((u, k) => {
     const cu = m.atomes[u.Cu].pos;
     const liees = m.eaux.filter((e) => e.unite === k && e.site !== 'libre');
-    if (liees.length !== 4 || liees.some((e) => Math.abs(d3(e.pos, cu) - dh.motif.Cu_O_eau_pm) > 0.01)) { geo = false; detail = 'eau liée'; }
+    if (liees.length !== 4 || liees.some((e) => d3(e.pos, cu) < 190 || d3(e.pos, cu) > 200)) { geo = false; detail = 'eau liée'; }
     const libre = m.eaux.find((e) => e.unite === k && e.site === 'libre');
     if (m.atomes.filter((x) => x.role === 'Cu').some((x) => d3(x.pos, libre.pos) < 300)) { geo = false; detail = '5e eau trop près d\'un Cu'; }
-    const Osulf = m.atomes.filter((x) => x.role === 'sulfate');
-    const axiaux = Osulf.filter((x) => Math.abs(d3(x.pos, cu) - dh.motif.Cu_O_sulfate_pm) < 0.01).length;
-    const premier = k % dh.motif.unites_par_chaine === 0;
-    if (axiaux !== (premier ? 1 : 2)) { geo = false; detail = `O de sulfate autour du Cu ${k} : ${axiaux}`; }
   });
-  verifier('motif : 4 H₂O à 196 pm du Cu²⁺, 2 O de sulfate à 240 pm (1 au bout de chaîne), 5e H₂O non liée au cuivre', geo, detail);
+  verifier('motif mesuré : 4 H₂O entre 190 et 200 pm de chaque Cu²⁺, 5e H₂O loin de tout Cu²⁺', geo, detail);
   let soOk = true;
-  for (const [i, j] of m.liaisons) if (m.atomes[i].role === 'S' && Math.abs(d3(m.atomes[i].pos, m.atomes[j].pos) - 148) > 0.01) soOk = false;
-  verifier('ions sulfate : S–O = 148 pm', soOk);
+  for (const [i, j] of m.liaisons) if (m.atomes[i].role === 'S' && Math.abs(d3(m.atomes[i].pos, m.atomes[j].pos) - 148) > 4) soOk = false;
+  verifier('ions sulfate : S–O entre 144 et 152 pm', soOk);
   let minNonLies = Infinity;
   const groupe = (i) => { const x = m.atomes[i]; if (x.role === 'eau') return 'E' + m.eaux.findIndex((e) => e.O === i || e.H.includes(i)); if (x.role === 'Cu') return 'C' + i; return 'S' + x.unite; };
   for (let i = 0; i < m.atomes.length; i++) for (let j = i + 1; j < m.atomes.length; j++) {
@@ -310,11 +308,42 @@ console.log('Hydrate (fiche F-E)');
     const cu = m.atomes[i].role === 'Cu' || m.atomes[j].role === 'Cu';
     if (!cu) minNonLies = Math.min(minNonLies, dd);
   }
-  verifier('aucun atome trop près d\'un autre groupe (hors cuivre) : plus de 170 pm', minNonLies > 170, `${minNonLies.toFixed(0)} pm`);
+  // Les plus courtes : H d'une molécule d'eau et O voisin (liaison hydrogène, environ 175 pm dans le cristal).
+  verifier('aucun atome trop près d\'un autre groupe (hors cuivre) : plus de 160 pm', minNonLies > 160, `${minNonLies.toFixed(0)} pm`);
+
+  // Réorganisation du solide (décision de Roger du 07.12.2026).
+  const ro = planReorganisation(dh, m);
+  const ch = dh.chauffage;
+  verifier('réorganisation : rien ne bouge pendant les paliers, tout est en place à la fin de l\'étape', avancement(ro, ch.reorganisation.debut) === 0 && avancement(ro, ch.reorganisation.fin) === 1);
+  const fin = etatIons(ro, 1);
+  const P = (a) => [fin.pos[a * 3], fin.pos[a * 3 + 1], fin.pos[a * 3 + 2]];
+  const Os = m.atomes.map((x, i) => i).filter((i) => m.atomes[i].role === 'sulfate');
+  const voisins = m.unites.map((u) => Os.filter((o) => d3(P(o), P(u.Cu)) < 250).length);
+  const attendus = dh.structures.anhydre.Cu.map((c) => c.index).map((i) => dh.structures.anhydre.voisins_O_par_Cu[dh.structures.anhydre.Cu.findIndex((x) => x.index === i)]);
+  verifier('anhydre : chaque Cu²⁺ a les voisins O de la structure mesurée (morceau de 6 unités)', JSON.stringify(voisins) === JSON.stringify(attendus), voisins.join(','));
+  let soFin = true;
+  for (const [i, j] of m.liaisons) if (m.atomes[i].role === 'S' && Math.abs(d3(P(i), P(j)) - 148) > 6) soFin = false;
+  verifier('anhydre : ions sulfate intacts (S–O entre 142 et 154 pm)', soFin);
+  const vol = dh.structures.chiffres.volume_par_unite_A3;
+  verifier('volume par unité : 183 Å³ (hydrate) → 68 Å³ (anhydre), 2,7 fois moins', Math.round(vol.pentahydrate) === 183 && Math.round(vol.anhydre) === 68 && Math.abs(vol.pentahydrate / vol.anhydre - 2.7) < 0.05);
+  const ionsDe = (i) => { const x = m.atomes[i]; return x.role === 'Cu' ? 'C' + i : 'S' + x.unite; };
+  const idxIons = m.atomes.map((x, i) => i).filter((i) => m.atomes[i].role !== 'eau');
+  let traverse = Infinity;
+  for (let sv = 0; sv <= 1.0001; sv += 0.01) {
+    const e = etatIons(ro, sv);
+    const Q = (a) => [e.pos[a * 3], e.pos[a * 3 + 1], e.pos[a * 3 + 2]];
+    for (let x = 0; x < idxIons.length; x++) for (let y = x + 1; y < idxIons.length; y++) {
+      if (ionsDe(idxIons[x]) === ionsDe(idxIons[y])) continue;
+      traverse = Math.min(traverse, d3(Q(idxIons[x]), Q(idxIons[y])));
+    }
+  }
+  verifier('réorganisation : aucun ion ne traverse un autre (plus de 175 pm entre atomes de deux ions)', traverse > 175, `${traverse.toFixed(0)} pm`);
+  const retour = etatIons(ro, avancement(ro, ch.rehydratation.fin));
+  verifier('après l\'ajout d\'eau : les ions ont repris leurs places de l\'hydrate', idxIons.every((a) => d3([retour.pos[a * 3], retour.pos[a * 3 + 1], retour.pos[a * 3 + 2]], m.atomes[a].pos) < 0.01));
 
   const p = planChauffage(dh, m);
   let cons = true, rigide = true, pire = 0;
-  for (let t = 0; t <= 62; t += 0.25) {
+  for (let t = 0; t <= 72; t += 0.25) {
     const e = etatChauffage(p, t);
     const k = controlerChauffage(p, e);
     if (k.total !== 30) cons = false;
@@ -325,7 +354,7 @@ console.log('Hydrate (fiche F-E)');
   verifier('molécules d\'eau intactes (O–H 96 pm, H–O–H 104,5°)', rigide, String(pire));
   const niveaux = dh.chauffage.paliers.map((pa) => etatChauffage(p, pa.fin).solide / 6);
   verifier('paliers : 5 → 3 → 1 → 0 molécule d\'eau par unité CuSO₄', niveaux.join(',') === '3,1,0' && etatChauffage(p, 0).solide === 30, niveaux.join(','));
-  verifier('après l\'ajout d\'eau : de nouveau 5 par unité', etatChauffage(p, 60).solide === 30);
+  verifier('après l\'ajout d\'eau : de nouveau 5 par unité', etatChauffage(p, 70).solide === 30);
   const T = dh.chauffage.paliers.map((pa) => Math.round(temperature(p, pa.fin - 0.01)));
   verifier('températures des paliers : 80, 120, 250 °C', T.join(',') === '80,120,250', T.join(','));
   let monotone = true;
@@ -338,14 +367,17 @@ console.log('Hydrate (fiche F-E)');
   }
   verifier('chaque molécule part pendant son palier, une fois la température atteinte', depAvant);
   // Une molécule qui part ou qui arrive ne traverse aucun autre atome (plus de 180 pm entre centres).
-  const fixesPos = m.atomes.filter((x) => x.role !== 'eau').map((x) => x.pos);
   let passe = Infinity;
-  for (let t = 0; t <= 60; t += 0.1) {
+  for (let t = 0; t <= 72; t += 0.1) {
     const e = etatChauffage(p, t);
+    const io = etatIons(ro, avancement(ro, t));
+    for (let k = 0; k < 30; k++) for (let q = 0; q < 3; q++) e.O[k * 3 + q] += io.decalages[k][q];
+    const fixesPos = idxIons.map((a) => [io.pos[a * 3], io.pos[a * 3 + 1], io.pos[a * 3 + 2]]);
     for (let k = 0; k < 30; k++) {
       if (e.fondu[k] > 0.7) continue;
       const o = [e.O[k * 3], e.O[k * 3 + 1], e.O[k * 3 + 2]];
-      if (d3(o, p.eaux[k].pos) < 5) continue;
+      const ici = [0, 1, 2].map((q) => p.eaux[k].pos[q] + io.decalages[k][q]);
+      if (d3(o, ici) < 5) continue;
       for (const f of fixesPos) passe = Math.min(passe, d3(o, f));
       for (let j = 0; j < 30; j++) if (j !== k && e.fondu[j] <= 0.7) passe = Math.min(passe, d3(o, [e.O[j * 3], e.O[j * 3 + 1], e.O[j * 3 + 2]]));
     }
