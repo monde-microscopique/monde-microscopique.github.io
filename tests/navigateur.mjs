@@ -303,7 +303,7 @@ try {
   const etatH = () => page.evaluate(() => { const s = window.__monde.scene; return { etape: s.etape.id, largeur: s.etat.largeur, tc: s.etat.tc, lecture: s.etat.lecture }; });
   verifier('hydrate : la scène commence par la question 1, figée', (await etatH()).etape === 'question-1' && await page.locator('.question').isVisible());
   const interH = await page.locator('.inter').count();
-  verifier('hydrate : 5 interrupteurs (étiquettes, compteurs, tailles réelles, avancé, équation)', interH === 5, String(interH));
+  verifier('hydrate : 6 interrupteurs (étiquettes, compteurs, tailles réelles, eau non liée au cuivre, avancé, équation)', interH === 6, String(interH));
   await page.keyboard.press('ArrowRight');
   verifier('hydrate : étape de zoom depuis 2 cm', (await etatH()).etape === 'zoom' && (await etatH()).largeur === 0.02);
   await page.locator('.bouton-lecture').click();

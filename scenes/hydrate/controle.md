@@ -5,7 +5,7 @@ Scène en **brouillon**. Seul Roger la passe à `validee` (fichier `scenes/catal
 ## Décisions de Roger appliquées (18.11.2026)
 - Motif **option a** : chaque ion Cu²⁺ est entouré de 4 molécules d'eau (oxygène tourné vers l'ion) et de 2 atomes O de deux ions sulfate ; la 5ᵉ molécule d'eau n'est pas liée au cuivre.
 - Chauffage **par paliers réels**, avec explication : 5 → 3 → 1 → 0 molécule d'eau par unité CuSO₄ (CuSO₄·5H₂O → CuSO₄·3H₂O → CuSO₄·H₂O → CuSO₄).
-- Cuivre en **orange cuivré** (#B8692E).
+- Cuivre en **orange cuivré vif** (#E8731A ; avant le 08.12.2026 : #B8692E, trop terne selon Roger).
 
 ## Décisions de Roger appliquées (20.11.2026)
 - **Cu²⁺ agrandi seul** : avec les boules réduites, il est dessiné 2,5 fois plus gros (rayon affiché 73 × 2,5 × 0,28 = 51 pm), annoncé « pas à l'échelle » dans le bandeau ; avec « tailles réelles », il reprend son vrai rayon (73 pm).
@@ -15,6 +15,10 @@ Scène en **brouillon**. Seul Roger la passe à `validee` (fichier `scenes/catal
 ## Décisions de Roger appliquées (07.12.2026)
 - **Structures réelles** : le motif est un bloc de 6 unités CuSO₄·5H₂O découpé dans le cristal mesuré ; l'état anhydre est un morceau de 6 unités du cristal de CuSO₄ mesuré.
 - **Réorganisation du solide en une étape, après 250 °C** (étape 8, « Le solide se réorganise ») : les ions Cu²⁺ et SO₄²⁻ passent de leurs places dans l'hydrate à leurs places dans l'anhydre. À l'ajout d'eau, ils reprennent leurs places de l'hydrate pendant que les premières molécules d'eau reviennent. Le message dit qu'en réalité le réarrangement se fait à chaque palier.
+
+## Demandes de Roger appliquées (08.12.2026)
+- **5ᵉ molécule d'eau repérable** : à l'étape 3, halo vert autour des 6 molécules d'eau non liées au cuivre, et message standard qui l'explique ; interrupteur « Eau non liée au cuivre » (touche L) qui fait pâlir les 24 molécules liées au cuivre, à toutes les étapes.
+- **Cuivre plus brillant** : #E8731A.
 
 ## Ce que montrent les structures mesurées
 | | CuSO₄·5H₂O | CuSO₄·3H₂O | CuSO₄·H₂O | CuSO₄ |
