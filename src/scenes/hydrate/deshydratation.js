@@ -122,16 +122,19 @@ export function etatChauffage(plan, tc, sortie) {
       if (e.depart === Infinity) {
         // Pas partie : rien ne change (cas impossible avec trois paliers qui vident tout ; gardé pour la sûreté).
       } else {
-        // Arrivée (eau ajoutée) : la molécule descend vers la place vide et s'y oriente.
+        // Arrivée (eau ajoutée) : la molécule descend vers sa place d'attente contre le solide (ou vers sa place
+        // vide, sans réorganisation) et s'y oriente.
         const u = (tc - e.arrivee) / D;
         const v = 1 - lisse(u);
-        o = add(add(e.pos, mul(e.dirArrivee, v * L)), mul(e.lateral, Math.sin(u * 3.1) * 25 * v));
+        const cible = e.attente || e.pos;
+        o = add(add(cible, mul(e.dirArrivee, v * L)), mul(e.lateral, Math.sin(u * 3.1) * 25 * v));
         const ang = e.vitRot * 2.5 * v;
         b = tourner(e.b, e.axeRot, ang); p = tourner(e.p, e.axeRot, ang);
         fondu = 1 - lisse(u / 0.4);
       }
     }
-    const dans = arriveeCommencee ? tc >= e.arrivee + D * 0.5 : dansLeSolide(e, tc, D);
+    // Molécule ajoutée : dans le solide quand elle a fait la moitié de son entrée (ou de son trajet, sans attente).
+    const dans = arriveeCommencee ? tc >= (e.attente ? plan.entree : e.arrivee + D * 0.5) : dansLeSolide(e, tc, D);
     if (dans) solide++;
     s.dansSolide[k] = dans ? 1 : 0;
     s.O.set(o, k * 3);
@@ -142,6 +145,17 @@ export function etatChauffage(plan, tc, sortie) {
   s.solide = solide;
   s.vapeur = n - solide;
   return s;
+}
+
+// Relie le chauffage à la réorganisation : les molécules ajoutées arrivent d'abord à leur place d'attente.
+export function relierAttente(plan, attente) {
+  const centre = [0, 1, 2].map((k) => attente.reduce((s, p) => s + p[k], 0) / attente.length);
+  plan.eaux.forEach((e, k) => {
+    e.attente = attente[k];
+    e.dirArrivee = unit(add(unit(sub(attente[k], centre)), [0, 0.4, 0]));
+  });
+  const r = plan.ch.rehydratation.retour_ions;
+  plan.entree = (r[0] + r[1]) / 2;
 }
 
 // Niveau d'hydratation du solide (nombre de molécules d'eau par unité CuSO₄, nombre entier) pour la couleur.

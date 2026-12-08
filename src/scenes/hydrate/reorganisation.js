@@ -48,12 +48,40 @@ export function planReorganisation(donnees, motif) {
     const u = motif.unites[e.unite];
     return ionDeAtome.get(e.site === 'libre' ? u.S : u.Cu);
   });
-  return { ions, ancres, ch: donnees.chauffage, nAtomes: motif.atomes.length };
+  // Ajout d'eau (remarque de Roger du 08.12.2026 : l'eau arrive d'abord, les ions s'écartent ensuite).
+  // Chaque molécule se pose d'abord contre le solide anhydre compact (place d'attente), puis entre pendant que
+  // les ions s'écartent, le long d'une courbe calculée hors ligne (aucune traversée).
+  return {
+    ions, ancres, ch: donnees.chauffage, nAtomes: motif.atomes.length,
+    attente: an.eau.map((x) => x.attente), controleEau: an.eau.map((x) => x.controle),
+  };
+}
+
+// Positions des molécules d'eau, une fois celles des ions connues : chaque molécule suit l'ion auquel elle est
+// attachée ; pendant l'ajout d'eau, une molécule posée à sa place d'attente entre à mesure que les ions
+// s'écartent (fraction g = 1 − s), jusqu'à sa place dans l'hydrate.
+export function placerEaux(plan, planC, tc, io, e, OH, demi) {
+  const rh = plan.ch.rehydratation, D = plan.ch.duree_trajet_s;
+  const cb = Math.cos(demi) * OH, sp = Math.sin(demi) * OH;
+  const g = 1 - io.s;
+  planC.eaux.forEach((w, k) => {
+    const dec = io.decalages[k];
+    if (tc >= rh.debut && tc >= w.arrivee + D) {
+      const W = plan.attente[k], C = plan.controleEau[k];
+      const b0 = (1 - g) * (1 - g), b1 = 2 * g * (1 - g), b2 = g * g;
+      const o = [0, 1, 2].map((q) => b0 * W[q] + b1 * C[q] + b2 * w.pos[q]);
+      e.O.set(o, k * 3);
+      e.H.set(o.map((v, q) => v + w.b[q] * cb + w.p[q] * sp), k * 6);
+      e.H.set(o.map((v, q) => v + w.b[q] * cb - w.p[q] * sp), k * 6 + 3);
+    } else if (tc < rh.debut || tc < w.arrivee) {
+      for (let q = 0; q < 3; q++) { e.O[k * 3 + q] += dec[q]; e.H[k * 6 + q] += dec[q]; e.H[k * 6 + 3 + q] += dec[q]; }
+    }
+  });
+  return e;
 }
 
 // Avancement de la réorganisation au temps tc : 0 = hydrate, 1 = anhydre. Aller pendant l'étape
-// « réorganisation » ; retour au début de l'ajout d'eau, pendant que les premières molécules d'eau reviennent
-// (fenêtre choisie pour qu'aucune molécule d'eau qui arrive ne traverse un ion qui bouge).
+// « réorganisation » ; retour pendant l'ajout d'eau, une fois toutes les molécules d'eau posées contre le solide.
 export function avancement(plan, tc) {
   const ro = plan.ch.reorganisation, rh = plan.ch.rehydratation;
   if (tc < rh.debut) return lisse((tc - ro.aller[0]) / (ro.aller[1] - ro.aller[0]));

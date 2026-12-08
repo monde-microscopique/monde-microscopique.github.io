@@ -12,10 +12,10 @@ import { norme, soustraire } from '../src/moteur/vec.js';
 import { positionsElectrons } from '../src/scenes/nacl/atome.js';
 import { planDissolution, etatDissolution, controler, positionIon, roleMolecule } from '../src/scenes/nacl/dissolution.js';
 import { lireMotif, bilanMotif } from '../src/scenes/hydrate/motif.js';
-import { planReorganisation, avancement, etatIons } from '../src/scenes/hydrate/reorganisation.js';
+import { planReorganisation, avancement, etatIons, placerEaux } from '../src/scenes/hydrate/reorganisation.js';
 import { SceneMolecules } from '../src/scenes/molecules/scene.js';
 import { orientationPrincipale, rapportSimple, formuleIndices, appliquer } from '../src/scenes/molecules/visionneuse.js';
-import { planChauffage, etatChauffage, controler as controlerChauffage, temperature } from '../src/scenes/hydrate/deshydratation.js';
+import { planChauffage, etatChauffage, controler as controlerChauffage, temperature, relierAttente } from '../src/scenes/hydrate/deshydratation.js';
 
 let echecs = 0, total = 0;
 function verifier(nom, condition, detail = '') {
@@ -342,6 +342,9 @@ console.log('Hydrate (fiche F-E)');
   verifier('après l\'ajout d\'eau : les ions ont repris leurs places de l\'hydrate', idxIons.every((a) => d3([retour.pos[a * 3], retour.pos[a * 3 + 1], retour.pos[a * 3 + 2]], m.atomes[a].pos) < 0.01));
 
   const p = planChauffage(dh, m);
+  relierAttente(p, ro.attente);
+  const derniere = Math.max(...p.eaux.map((e) => e.arrivee)) + ch.duree_trajet_s;
+  verifier('ajout d\'eau : les ions restent serrés tant que toutes les molécules d\'eau ne sont pas arrivées contre le solide', avancement(ro, derniere) === 1 && avancement(ro, ch.rehydratation.retour_ions[0]) === 1, `dernière arrivée ${derniere.toFixed(1)} s`);
   let cons = true, rigide = true, pire = 0;
   for (let t = 0; t <= 72; t += 0.25) {
     const e = etatChauffage(p, t);
@@ -371,7 +374,7 @@ console.log('Hydrate (fiche F-E)');
   for (let t = 0; t <= 72; t += 0.1) {
     const e = etatChauffage(p, t);
     const io = etatIons(ro, avancement(ro, t));
-    for (let k = 0; k < 30; k++) for (let q = 0; q < 3; q++) e.O[k * 3 + q] += io.decalages[k][q];
+    placerEaux(ro, p, t, io, e, p.OH, p.demi);
     const fixesPos = idxIons.map((a) => [io.pos[a * 3], io.pos[a * 3 + 1], io.pos[a * 3 + 2]]);
     for (let k = 0; k < 30; k++) {
       if (e.fondu[k] > 0.7) continue;

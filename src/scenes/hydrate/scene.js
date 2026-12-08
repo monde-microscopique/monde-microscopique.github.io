@@ -7,8 +7,8 @@ import { Camera } from '../../moteur/camera.js';
 import { baseDepuisVisee, interpolerBase, tourner, lisse, borner, couleurRvb } from '../../moteur/vec.js';
 import { aleatoire } from '../nacl/reseau.js';
 import { lireMotif, bilanMotif } from './motif.js';
-import { planReorganisation, avancement, etatIons } from './reorganisation.js';
-import { planChauffage, etatChauffage, temperature } from './deshydratation.js';
+import { planReorganisation, avancement, etatIons, placerEaux } from './reorganisation.js';
+import { planChauffage, etatChauffage, temperature, relierAttente } from './deshydratation.js';
 import { dessinerCristaux, dessinerTube } from './macro.js';
 
 const PM = 1e-12;
@@ -40,6 +40,7 @@ export class SceneHydrate {
     this.motif = lireMotif(this.d.structures);
     this.reorg = planReorganisation(this.d, this.motif);
     this.plan = planChauffage(this.d, this.motif);
+    relierAttente(this.plan, this.reorg.attente);
     this.bilan = bilanMotif(this.motif, this.d.especes);
     this.etatEau = etatChauffage(this.plan, 0);
 
@@ -194,16 +195,7 @@ export class SceneHydrate {
     const changeIons = !this.etatIons || Math.abs(s - this.etatIons.s) > 1e-7;
     if (changeIons) this.etatIons = etatIons(this.reorg, s, this.etatIons);
     const e = this.etatEau;
-    if (s > 0) {
-      const dec = this.etatIons.decalages;
-      for (let k = 0; k < this.motif.eaux.length; k++) {
-        for (let q = 0; q < 3; q++) {
-          e.O[k * 3 + q] += dec[k][q];
-          e.H[k * 6 + q] += dec[k][q];
-          e.H[k * 6 + 3 + q] += dec[k][q];
-        }
-      }
-    }
+    placerEaux(this.reorg, this.plan, tc, this.etatIons, e, this.plan.OH, this.plan.demi);
     if (!this.lotO) return;
     if (changeIons) this.majIons();
     this.lotO.majPositions(e.O);
@@ -370,8 +362,10 @@ export class SceneHydrate {
       centrePm: c.centre.map((v) => v / PM),
       pxParPm: c.pxParMetre * PM,
       temps: this.etat.temps * (this.d.affichage.vitesse_vibration ?? 1),
-      // L'agitation augmente avec la température (amplitude proportionnelle à la racine de T en kelvins).
-      amp: this.d.affichage.vibration_pm * Math.sqrt((T + 273) / 293),
+      // L'agitation augmente avec la température. En réalité, l'amplitude croît comme la racine de T (en kelvins),
+      // +34 % de 20 à 250 °C, ce qui ne se voit pas ; elle est exagérée ici (proportionnelle à T : ×1,8),
+      // demande de Roger du 08.12.2026, annoncée dans le bandeau.
+      amp: this.d.affichage.vibration_pm * ((T + 273) / 293),
       facteur: this.facteurTaille,
       facteurBaton: this.facteurTaille,
       fond: couleurRvb(options.fondCapture || this.d.affichage.fond),

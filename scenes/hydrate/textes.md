@@ -88,7 +88,7 @@ Sans l'eau, les ions Cu²⁺ et SO₄²⁻ se rapprochent et prennent de nouvell
 Autour de chaque ion Cu²⁺ : dans CuSO₄·5H₂O, 4 atomes O de molécules d'eau et 2 atomes O d'ions sulfate ; dans CuSO₄ anhydre, 6 atomes O d'ions sulfate. Une unité CuSO₄ occupe 0,183 nm³ dans l'hydrate et 0,068 nm³ dans l'anhydre (2,7 fois moins). Dans ce petit morceau, les ions du bord n'ont pas tous leurs voisins.
 
 ## message-ajout-eau
-On laisse refroidir, puis on ajoute quelques gouttes d'eau : les molécules d'eau reviennent entre les ions, qui s'écartent et reprennent leurs places de l'hydrate. Le solide redevient bleu, et le tube chauffe.
+On laisse refroidir, puis on ajoute quelques gouttes d'eau : les molécules d'eau arrivent contre le solide, puis entrent entre les ions, qui s'écartent et reprennent leurs places de l'hydrate. Le solide redevient bleu, et le tube chauffe.
 
 ## instrument-oeil
 vu à l'œil
@@ -140,6 +140,7 @@ H₂O par unité CuSO₄
 - Le solide anhydre est aussi un morceau du vrai cristal de CuSO₄. Le chemin des ions entre les deux est inventé : en réalité, le solide passe par CuSO₄·3H₂O et CuSO₄·H₂O, qui ont chacun leur structure.
 - Les boules sont dessinées plus petites que les ions et les atomes réels, toutes dans la même proportion, **sauf l'ion Cu²⁺, dessiné 2,5 fois plus gros** pour qu'on le voie (pas à l'échelle). L'interrupteur « tailles réelles » montre tout à la vraie taille, Cu²⁺ compris.
 - Les liaisons covalentes (dans l'ion sulfate et dans l'eau) sont dessinées par des bâtons ; entre l'ion Cu²⁺ et ses voisins, aucun trait n'est dessiné.
+- L'agitation des particules est exagérée quand on chauffe : en réalité, son amplitude n'augmente que d'environ un tiers entre 20 °C et 250 °C.
 - Le réarrangement des ions est montré en une seule étape, après le départ de toute l'eau ; en réalité, il se fait à chaque palier. On ne sait pas montrer exactement quelles molécules d'eau partent les premières.
 - Les températures des paliers sont des ordres de grandeur : elles dépendent de la vitesse de chauffage.
 - Le film est très ralenti ; une molécule d'eau qui part n'est plus dessinée une fois sortie de la zone montrée.
