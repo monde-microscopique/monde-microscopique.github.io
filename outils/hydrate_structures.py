@@ -415,6 +415,90 @@ def main():
     print('plus petite distance entre ions pendant la réorganisation (pm) :', round(pire), '; marge au seuil :', round(marge, 1))
     assert marge > -5, 'des ions se traversent pendant la réorganisation'
 
+    # ------------------------------------------------------------ ajout d'eau (remarque de Roger du 08.12.2026)
+    # L'eau arrive d'abord : chaque molécule se pose contre le solide anhydre compact (place d'attente W),
+    # puis entre pendant que les ions s'écartent (même avancement que les ions, en sens inverse), le long d'une
+    # courbe de Bézier W → point de contrôle → place dans l'hydrate. Points de contrôle calculés pour que l'O
+    # de chaque molécule reste à plus de 230 pm de tout atome d'ion et à plus de 260 pm des autres O d'eau.
+    Xions = positions(delta)                        # [t, atome d'ion, 3], t = avancement s (0 hydrate, 1 anhydre)
+    compact = Xions[-1]
+    cen = compact.mean(0)
+    sites = np.array([e['pos'] for e in eaux], float)
+    ancre = []
+    for e in eaux:
+        u = unites_sortie[e['unite']]
+        ancre.append(u['S'] if e['site'] == 'libre' else u['Cu'])
+    # Place du site quand le solide est compact : le site suit son ion d'ancrage.
+    pos_ion = {}
+    for n, io in enumerate(ions):
+        pass
+    a_index = {}
+    k = 0
+    for n in range(len(ions)):
+        for i in range(len(ions[n]['vecs'])):
+            a_index.setdefault(n, k); k += 1
+    ion_de = {unites_sortie[q]['Cu']: q for q in range(6)}
+    ion_de.update({anh_s[q]['S']: 6 + q for q in range(6)})
+    W = []
+    for kk, e in enumerate(eaux):
+        n = ion_de[ancre[kk]]
+        dec = compact[a_index[n]] - Xions[0][a_index[n]]
+        ici = sites[kk] + dec
+        d = ici - cen; d /= np.linalg.norm(d)
+        r = ((compact - cen) @ d).max()
+        W.append(cen + d * (r + 300))
+    W = np.array(W)
+    for _ in range(400):
+        for i in range(len(W)):
+            for j in range(i + 1, len(W)):
+                v = W[i] - W[j]; dd = np.linalg.norm(v)
+                if dd < 300:
+                    v = v / max(dd, 1e-6); m = (300 - dd) / 2 + 1
+                    W[i] += v * m; W[j] -= v * m
+            dv = W[i] - compact; dd = np.linalg.norm(dv, axis=1)
+            for q in np.where(dd < 280)[0]:
+                W[i] += dv[q] / dd[q] * (280 - dd[q] + 1)
+    nE = len(W)
+    g = 1 - T                                       # entrée de l'eau : 0 → 1 quand s va de 1 à 0
+    be0, be1, be2 = (1 - g) ** 2, 2 * g * (1 - g), g ** 2
+    baseE = be0[:, None, None] * W[None] + be2[:, None, None] * sites[None]
+    milE = (W + sites) / 2
+    pe = [(i, j) for i in range(nE) for j in range(i + 1, nE)]
+    PI = np.array([i for i, _ in pe]); PJ = np.array([j for _, j in pe])
+    S_IO, S_EE = 230.0, 260.0
+
+    def coutE(x):
+        C = milE + x.reshape(-1, 3)
+        E = baseE + be1[:, None, None] * C[None]
+        v1 = E[:, :, None] - Xions[:, None]           # [t, eau, ion, 3]
+        d1 = np.linalg.norm(v1, axis=3)
+        p1 = np.maximum(0, S_IO - d1)
+        v2 = E[:, PI] - E[:, PJ]
+        d2 = np.linalg.norm(v2, axis=2)
+        p2 = np.maximum(0, S_EE - d2)
+        f = (p1 ** 2).sum() + (p2 ** 2).sum() + 1e-4 * (x ** 2).sum()
+        gE = (-2 * p1 / np.maximum(d1, 1e-9))[..., None] * v1
+        gE = gE.sum(2)
+        g2 = (-2 * p2 / np.maximum(d2, 1e-9))[..., None] * v2
+        np.add.at(gE, (slice(None), PI), g2)
+        np.add.at(gE, (slice(None), PJ), -g2)
+        gC = (gE * be1[:, None, None]).sum(0)
+        return f, gC.ravel() + 2e-4 * x
+    best = None
+    for essai in range(30):
+        x0 = rs.normal(0, 250, size=nE * 3) if essai else np.zeros(nE * 3)
+        r = minimize(coutE, x0, jac=True, method='L-BFGS-B', options={'maxiter': 3000})
+        if best is None or r.fun < best.fun:
+            best = r
+    CE = milE + best.x.reshape(-1, 3)
+    E = baseE + be1[:, None, None] * CE[None]
+    mio = float(np.linalg.norm(E[:, :, None] - Xions[:, None], axis=3).min())
+    mee = float(np.linalg.norm(E[:, PI] - E[:, PJ], axis=2).min())
+    sortie['anhydre']['eau'] = [{'attente': [round(float(v), 2) for v in W[q]], 'controle': [round(float(v), 2) for v in CE[q]]} for q in range(nE)]
+    sortie['chiffres']['entree_eau_plus_petite_distance_O_ion_pm'] = round(mio)
+    sortie['chiffres']['entree_eau_plus_petite_distance_O_O_pm'] = round(mee)
+    print('entrée de l\'eau : O–ion', round(mio), 'pm ; O–O', round(mee), 'pm')
+
     SORTIE.write_text(json.dumps(sortie, ensure_ascii=False, indent=1) + '\n')
     print('volume par unité (Å³) :', sortie['chiffres']['volume_par_unite_A3'])
     print('Cu–O(eau) (pm) :', cuO_eau)
