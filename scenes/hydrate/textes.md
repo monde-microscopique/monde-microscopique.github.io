@@ -61,10 +61,10 @@ On approche de l'échelle des particules.
 Dans le cristal : des ions Cu²⁺, des ions sulfate SO₄²⁻ et des molécules d'eau, rangés régulièrement.
 
 ## message-exploration
-Le motif se répète dans tout le cristal : pour un ion Cu²⁺ et un ion SO₄²⁻, il y a 5 molécules d'eau. Fais tourner le motif (glisser).
+4 molécules d'eau entourent chaque ion Cu²⁺. La 5ᵉ (dans un halo vert) n'est pas liée au cuivre : elle se trouve entre les ions sulfate. Pour un ion Cu²⁺ et un ion SO₄²⁻, il y a donc 5 molécules d'eau. Fais tourner le motif (glisser).
 
 ## message-exploration-avance
-4 molécules d'eau entourent chaque ion Cu²⁺, l'oxygène tourné vers l'ion. La 5ᵉ n'est pas liée au cuivre : elle est retenue entre les ions sulfate et les autres molécules d'eau, par des liaisons hydrogène. Fais tourner le motif (glisser).
+4 molécules d'eau entourent chaque ion Cu²⁺, l'oxygène tourné vers l'ion. La 5ᵉ (dans un halo vert) n'est pas liée au cuivre : elle est retenue entre les ions sulfate et les autres molécules d'eau, par des liaisons hydrogène. « Eau non liée au cuivre » fait pâlir les autres. Fais tourner le motif (glisser).
 
 ## message-palier-1
 On chauffe. Vers 80 °C, 2 molécules d'eau sur 5 quittent le solide et partent en vapeur. Il reste CuSO₄·3H₂O, d'un bleu plus clair.

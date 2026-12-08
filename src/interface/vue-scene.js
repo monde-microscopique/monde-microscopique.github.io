@@ -21,6 +21,7 @@ const INTERRUPTEURS_TOUS = [
   { nom: 'formule', cle: 'inter-formule', touche: 'f' },
   { nom: 'compact', cle: 'inter-compact', touche: 'k' },
   { nom: 'plane', cle: 'inter-plane', touche: 'p' },
+  { nom: 'eaulibre', cle: 'inter-eaulibre', touche: 'l' },
 ];
 
 export function afficherScene(racine, contenu, textes, brouillon, id, ClasseScene, sousEtape) {

@@ -122,6 +122,15 @@ export class SceneHydrate {
       this.lotO = rendu.creerLot(this.spheresO, { dynamique: true });
       this.lotH = rendu.creerLot(this.spheresH, { dynamique: true });
       this.lotBatonsEau = rendu.creerBatons(this.batonsEau, { dynamique: true });
+      // Halo autour de la 5ᵉ molécule d'eau de chaque unité, celle qui n'est pas liée au cuivre
+      // (demande de Roger du 08.12.2026 : on n'en voyait que 4 par ion Cu²⁺).
+      const ha = this.d.affichage.halo_eau_libre;
+      this.libres = this.motif.eaux.map((e, k) => (e.site === 'libre' ? k : -1)).filter((k) => k >= 0);
+      // Deux tailles : autour de la molécule dessinée réduite, ou en vraie taille (« Tailles réelles »).
+      const halo = (r) => rendu.creerLot(this.libres.map((k) => ({ pos: [0, 0, 0], rayon: r, couleur: couleurRvb(ha.couleur), phase: this.spheresO[k].phase })), { dynamique: true, halo: true });
+      this.lotHaloReduit = halo(ha.rayon_reduit_pm);
+      this.lotHaloReel = halo(ha.rayon_reel_pm);
+      this.posHalo = new Float32Array(this.libres.length * 3);
       rendu.creerAtlas(Object.values(ETIQUETTE));
       const tous = (lot, n, texte) => rendu.creerEtiquettes(lot, Array.from({ length: n }, (_, k) => ({ index: k, texte: typeof texte === 'function' ? texte(k) : texte })));
       this.etiquettes = [
@@ -200,6 +209,9 @@ export class SceneHydrate {
     if (changeIons) this.majIons();
     this.lotO.majPositions(e.O);
     this.lotH.majPositions(e.H);
+    this.libres.forEach((k, i) => this.posHalo.set(e.O.subarray(k * 3, k * 3 + 3), i * 3));
+    this.lotHaloReduit.majPositions(this.posHalo);
+    this.lotHaloReel.majPositions(this.posHalo);
     const x = this.extremites;
     for (let k = 0; k < this.motif.eaux.length; k++) {
       for (let h = 0; h < 2; h++) {
@@ -209,13 +221,17 @@ export class SceneHydrate {
     }
     this.lotBatonsEau.majPositions(x);
     const f = e.fondu;
-    const cle = f.reduce((s, v, k) => s + v * (k + 1), 0);
+    // « Eau non liée au cuivre » : les molécules liées au cuivre pâlissent (fondues vers le fond).
+    const pale = this.etat.inter.eaulibre ? 0.72 : 0;
+    const cle = f.reduce((s, v, k) => s + v * (k + 1), 0) + (pale ? 1e6 : 0);
     if (cle !== this.cleFondus) {
       this.cleFondus = cle;
       const fe = Array.from(f);
-      this.lotO.definirEtats(fe.map((v) => [v, 0, 0]));
-      this.lotH.definirEtats(fe.flatMap((v) => [[v, 0, 0], [v, 0, 0]]));
-      this.lotBatonsEau.definirFondus(fe.flatMap((v) => [v, v]));
+      const att = this.motif.eaux.map((w) => (w.site === 'libre' ? 0 : pale));
+      this.lotO.definirEtats(fe.map((v, k) => [v, att[k], 0]));
+      this.lotH.definirEtats(fe.flatMap((v, k) => [[v, att[k], 0], [v, att[k], 0]]));
+      this.lotBatonsEau.definirFondus(fe.flatMap((v, k) => [Math.max(v, att[k] * 0.8), Math.max(v, att[k] * 0.8)]));
+      for (const lot of [this.lotHaloReduit, this.lotHaloReel]) lot.definirEtats(this.libres.map((k) => [fe[k], 0, 0]));
       this.etiqEauO.fondre(fe);
       this.etiqEauH.fondre(fe.flatMap((v) => [v, v]));
     }
@@ -261,6 +277,7 @@ export class SceneHydrate {
 
   basculer(nom) {
     this.etat.inter[nom] = !this.etat.inter[nom];
+    if (nom === 'eaulibre') { this.cleFondus = null; this.appliquerTemps(); }
   }
 
   // Rotation : exploration, animations, et zoom dès que les particules sont seules à l'écran.
@@ -354,6 +371,9 @@ export class SceneHydrate {
     const reel = this.etat.inter.tailles;
     this.lotCuGrand.visible = !reel;
     this.lotCuReel.visible = reel;
+    const halo = !!(this.etape.halo_eau_libre || this.etat.inter.eaulibre);
+    this.lotHaloReduit.visible = halo && !reel;
+    this.lotHaloReel.visible = halo && reel;
     for (const e of this.etiquettes) e.opacite = this.etat.inter.etiquettes ? 1 : 0;
     this.etiqCuGrand.opacite *= reel ? 0 : 1;
     this.etiqCuReel.opacite *= reel ? 1 : 0;

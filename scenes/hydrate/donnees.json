@@ -5,6 +5,7 @@
   "etiquettes",
   "compteurs",
   "tailles",
+  "eaulibre",
   "avance",
   "equation"
  ],
@@ -14,7 +15,12 @@
   "vitesse_vibration": 0.45,
   "fond": "#E2E9F0",
   "couleur_support": "#CBD6E1",
-  "fond_capture": "#FFFFFF"
+  "fond_capture": "#FFFFFF",
+  "halo_eau_libre": {
+   "rayon_reduit_pm": 145,
+   "rayon_reel_pm": 270,
+   "couleur": "#2E9E57"
+  }
  },
  "echelle": {
   "regle_max_m": 0.1,
@@ -24,7 +30,7 @@
   "Cu2+": {
    "etiquette": "Cu²⁺",
    "rayon_pm": 73,
-   "couleur": "#B8692E",
+   "couleur": "#E8731A",
    "charge": 2,
    "source_rayon": "rayon ionique de Cu²⁺ (coordinence 6), de mémoire, à contrôler (tables CRM)",
    "agrandissement_affichage": 2.5,
@@ -225,7 +231,8 @@
    "max_m": 1.2e-08,
    "message": "message-exploration",
    "message_avance": "message-exploration-avance",
-   "temps": 1
+   "temps": 1,
+   "halo_eau_libre": true
   },
   {
    "id": "question-2",
