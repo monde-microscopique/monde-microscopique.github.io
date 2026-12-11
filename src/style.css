@@ -142,6 +142,8 @@ a { color: var(--accent); }
   .regle-valeur { font-size: 0.75rem; margin-right: 12px; }
   .equation { bottom: 2.6rem; font-size: 0.95rem; padding: 0.3rem 0.6rem; }
   .instrument { font-size: 0.72rem; max-width: 150px; bottom: 0.4rem; right: 0.3rem; }
+  /* Isomères : longues conclusions ; le message passe au-dessus de l'encadré « modèle » au lieu de le chevaucher. */
+  .page-scene[data-scene="isomeres"] .message { bottom: 3.9rem; }
   .compteurs { bottom: auto; top: 6.2rem; left: 0.4rem; font-size: 0.85rem; padding: 0.35rem 0.6rem; }
   .barre-bas { padding: 0.3rem 0.4rem; gap: 0.2rem; }
   .interrupteurs { flex-wrap: nowrap; overflow-x: auto; width: 100%; }
