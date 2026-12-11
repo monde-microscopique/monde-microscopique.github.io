@@ -83,7 +83,7 @@ export function afficherScene(racine, contenu, textes, brouillon, id, ClasseScen
     el('div', { class: 'panneau-contenu' }),
   );
 
-  const page = el('div', { class: 'page-scene' },
+  const page = el('div', { class: 'page-scene', 'data-scene': id },
     // Bandeau « brouillon » : seulement pour une scène pas encore validée (même avec ?brouillon).
     brouillon && contenu.scenes[id].statut !== 'validee' ? T('brouillon-bandeau', { class: 'bandeau-brouillon' }, 'div') : null,
     barreHaut, vue, interrupteurs, panneau,

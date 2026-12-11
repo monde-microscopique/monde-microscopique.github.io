@@ -214,8 +214,8 @@ export class SceneIsomeres {
     let haut, bas;
     if (etroit) {
       haut = 12 + (Math.min(0.34 * h, 210) - 12) * q;
-      const basE = 96 + (60 - 96) * q;
-      bas = basE + (Math.min(250, 0.44 * h) - basE) * v;
+      const basE = 116 + (60 - 116) * q;
+      bas = basE + (Math.min(270, 0.47 * h) - basE) * v;
     } else {
       const hautV = Math.min(175, 0.3 * h);
       haut = hautV + Math.max(0, Math.min(0.3 * h, 200) - hautV) * q;

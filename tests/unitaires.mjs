@@ -625,7 +625,7 @@ console.log('Hydrate (fiche F-E)');
         const haut = Math.min(...pts.map((q) => q.y)), basP = Math.max(...pts.map((q) => q.y));
         const gauche = Math.min(...pts.map((q) => q.x)), droite = Math.max(...pts.map((q) => q.x));
         const reserveHaut = l < 600 ? (sc.fige ? 150 : 0) : (sc.fige ? 150 : 75);
-        const reserveBas = l < 600 ? (sc.revele ? 200 : 75) : 40;
+        const reserveBas = l < 600 ? (sc.revele ? 220 : 95) : 40;
         if (!(gauche > 0 && droite < l - 50 && haut > reserveHaut && basP < h - reserveBas)) pire.push(`${sc.etape.id}${sup ? ' superposées' : ''} : x ${gauche.toFixed(0)}–${droite.toFixed(0)}, y ${haut.toFixed(0)}–${basP.toFixed(0)}`);
       }
     }
