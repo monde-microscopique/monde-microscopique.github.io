@@ -1,0 +1,42 @@
+{
+  "id": "isomeres",
+  "classe": "molecules",
+  "mode": "structure",
+  "interrupteurs": ["etiquettes", "hydrogenes", "formule", "plane", "superposer"],
+  "affichage": {
+    "facteur_reduction": 0.28,
+    "rayon_baton_pm": 40,
+    "vibration_pm": 4,
+    "vitesse_vibration": 0.45,
+    "fond": "#E2E9F0",
+    "fond_capture": "#FFFFFF",
+    "fantome_facteur": 1.6,
+    "fantome_rayon_min_pm": 57,
+    "duree_superposition_s": 1.8
+  },
+  "echelle": { "regle_max_m": 0.1, "regle_min_m": 1e-10 },
+  "especes": {
+    "C": { "rayon_pm": 170, "couleur": "#3A3A3A", "charge": 0, "source_rayon": "rayon de van der Waals, valeur donnée de mémoire, à contrôler (table CRM)" },
+    "H": { "rayon_pm": 120, "couleur": "#F4F4F4", "charge": 0, "source_rayon": "rayon de van der Waals, valeur donnée de mémoire, à contrôler (table CRM)" },
+    "O": { "rayon_pm": 152, "couleur": "#D9261C", "charge": 0, "source_rayon": "rayon de van der Waals, valeur donnée de mémoire, à contrôler (table CRM)" }
+  },
+  "molecules": ["ethanol", "methoxymethane", "propan-1-ol", "propan-2-ol", "testosterone", "epitestosterone"],
+  "superpositions": "superpositions.json",
+  "paires": [
+    { "id": "sens", "a": "ethanol", "b": "ethanol", "plan_b": "miroir" },
+    { "id": "c2h6o", "a": "ethanol", "b": "methoxymethane" },
+    { "id": "c3h8o", "a": "propan-1-ol", "b": "propan-2-ol" },
+    { "id": "hormones", "a": "testosterone", "b": "epitestosterone", "plan": "topologique", "plan_b": "copie" }
+  ],
+  "etapes": [
+    { "id": "question-1", "type": "question", "texte": "question-1", "paire": 0, "question_haut": true, "sans_note": true, "inter": { "plane": true, "superposer": false } },
+    { "id": "paire-1", "type": "exploration", "titre": "etape-paire-1", "message": "message-tourner", "verdict": "verdict-1", "detail": "detail-1", "paire": 0, "inter": { "plane": false, "superposer": false } },
+    { "id": "question-2", "type": "question", "texte": "question-2", "paire": 1, "question_haut": true, "sans_note": true, "inter": { "plane": true, "superposer": false } },
+    { "id": "paire-2", "type": "exploration", "titre": "etape-paire-2", "message": "message-tourner", "verdict": "verdict-2", "detail": "detail-2", "paire": 1, "inter": { "plane": false, "superposer": false } },
+    { "id": "question-3", "type": "question", "texte": "question-3", "paire": 2, "question_haut": true, "sans_note": true, "inter": { "plane": true, "superposer": false } },
+    { "id": "paire-3", "type": "exploration", "titre": "etape-paire-3", "message": "message-tourner", "verdict": "verdict-3", "detail": "detail-3", "paire": 2, "inter": { "plane": false, "superposer": false } },
+    { "id": "question-4", "type": "question", "texte": "question-4", "paire": 3, "question_haut": true, "sans_note": true, "inter": { "plane": true, "superposer": false } },
+    { "id": "paire-4", "type": "exploration", "titre": "etape-paire-4", "message": "message-tourner", "verdict": "verdict-4", "detail": "detail-4", "paire": 3, "inter": { "plane": false, "superposer": false } },
+    { "id": "mise-en-commun", "type": "question", "texte": "question-mise-en-commun", "cacher_molecules": true, "sans_note": true, "inter": { "plane": false, "superposer": false } }
+  ]
+}

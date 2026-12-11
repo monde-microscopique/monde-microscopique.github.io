@@ -1,12 +1,17 @@
 {
   "scenes": [
     {
+      "id": "hydrate",
+      "chapitre": 4,
+      "statut": "validee"
+    },
+    {
       "id": "composition",
       "chapitre": 4,
       "statut": "brouillon"
     },
     {
-      "id": "hydrate",
+      "id": "isomeres",
       "chapitre": 4,
       "statut": "brouillon"
     },

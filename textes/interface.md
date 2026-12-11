@@ -96,6 +96,9 @@ Formule plane
 ## inter-eaulibre
 Eau non liée au cuivre
 
+## inter-superposer
+Superposer
+
 ## compteur-cristal
 Encore dans le cristal
 
@@ -106,7 +109,7 @@ Charge totale
 vous êtes ici
 
 ## aide-clavier
-Clavier : ← → étapes, ↑ ↓ ou + − zoom, espace lecture, E étiquettes, V voisins, C compteurs, T tailles réelles, M maille, I zoom dans l'ion, A avancé, Q équation, D charges partielles, H afficher les H, F formule brute, K compact, P formule plane, L eau non liée au cuivre (selon la scène).
+Clavier : ← → étapes, ↑ ↓ ou + − zoom, espace lecture, E étiquettes, V voisins, C compteurs, T tailles réelles, M maille, I zoom dans l'ion, A avancé, Q équation, D charges partielles, H afficher les H, F formule brute, K compact, P formule plane, L eau non liée au cuivre, S superposer (selon la scène).
 
 ## webgl-absent
 La 3D est désactivée sur cet appareil : affichage simplifié en 2D.

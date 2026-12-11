@@ -56,6 +56,62 @@ export function orientationPrincipale(points) {
   return R;
 }
 
+// Orientation de départ d'un modèle 3D accordée à sa formule plane : axes principaux, puis, parmi les
+// quatre rotations qui les gardent (demi-tours), celle qui place les atomes au plus près de la formule plane.
+// Le passage de la formule plane au modèle 3D se fait alors sans que les atomes changent de côté.
+export function orientationSelonPlan(local, plan) {
+  const O = orientationPrincipale(local);
+  let meilleur = O, ecartMin = Infinity;
+  for (const F of [IDENTITE, rotationY(Math.PI), rotationX(Math.PI), rotationZ(Math.PI)]) {
+    const R = produit(F, O);
+    let e = 0;
+    local.forEach((p, i) => { const q = appliquer(R, p); e += (q[0] - plan[i][0]) ** 2 + (q[1] - plan[i][1]) ** 2; });
+    if (e < ecartMin - 1e-6) { ecartMin = e; meilleur = R; }
+  }
+  return meilleur;
+}
+
+export const transposee = (M) => [M[0], M[3], M[6], M[1], M[4], M[7], M[2], M[5], M[8]];
+export const determinant = (R) => R[0] * (R[4] * R[8] - R[5] * R[7]) - R[1] * (R[3] * R[8] - R[5] * R[6]) + R[2] * (R[3] * R[7] - R[4] * R[6]);
+
+// Quaternions unitaires [w, x, y, z] : pour passer en douceur d'une orientation à une autre.
+export function versQuaternion(R) {
+  const [m00, m01, m02, m10, m11, m12, m20, m21, m22] = R;
+  const tr = m00 + m11 + m22;
+  let q;
+  if (tr > 0) { const s = Math.sqrt(tr + 1) * 2; q = [0.25 * s, (m21 - m12) / s, (m02 - m20) / s, (m10 - m01) / s]; }
+  else if (m00 > m11 && m00 > m22) { const s = Math.sqrt(1 + m00 - m11 - m22) * 2; q = [(m21 - m12) / s, 0.25 * s, (m01 + m10) / s, (m02 + m20) / s]; }
+  else if (m11 > m22) { const s = Math.sqrt(1 + m11 - m00 - m22) * 2; q = [(m02 - m20) / s, (m01 + m10) / s, 0.25 * s, (m12 + m21) / s]; }
+  else { const s = Math.sqrt(1 + m22 - m00 - m11) * 2; q = [(m10 - m01) / s, (m02 + m20) / s, (m12 + m21) / s, 0.25 * s]; }
+  const n = Math.hypot(...q);
+  return q.map((v) => v / n);
+}
+
+export function depuisQuaternion([w, x, y, z]) {
+  return [
+    1 - 2 * (y * y + z * z), 2 * (x * y - z * w), 2 * (x * z + y * w),
+    2 * (x * y + z * w), 1 - 2 * (x * x + z * z), 2 * (y * z - x * w),
+    2 * (x * z - y * w), 2 * (y * z + x * w), 1 - 2 * (x * x + y * y),
+  ];
+}
+
+// Rotation intermédiaire entre R0 (t = 0) et R1 (t = 1), par le chemin le plus court.
+export function interpolerRotation(R0, R1, t) {
+  const a = versQuaternion(R0);
+  let b = versQuaternion(R1);
+  let d = a[0] * b[0] + a[1] * b[1] + a[2] * b[2] + a[3] * b[3];
+  if (d < 0) { b = b.map((v) => -v); d = -d; }
+  let q;
+  if (d > 0.9995) q = a.map((v, k) => v + (b[k] - v) * t);
+  else {
+    const th = Math.acos(Math.min(1, d));
+    const s0 = Math.sin((1 - t) * th) / Math.sin(th), s1 = Math.sin(t * th) / Math.sin(th);
+    q = a.map((v, k) => s0 * v + s1 * b[k]);
+  }
+  const n = Math.hypot(...q);
+  return depuisQuaternion(q.map((v) => v / n));
+}
+
 // Orientation plane : axe le plus long horizontal.
 export function orientationPlane(points2) {
   const n = points2.length;

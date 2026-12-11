@@ -100,6 +100,9 @@ export class Rendu2D {
   creerLot(spheres, options = {}) {
     const lot = new Lot2D(spheres, !!options.dynamique);
     lot.halo = !!options.halo;
+    lot.fantome = !!options.fantome;
+    // Fantômes : contours en tirets dessinés directement (pas d'image préparée).
+    if (lot.fantome) { this.lots.push(lot); return lot; }
     for (const s of spheres) {
       const cle = (lot.halo ? 'halo:' : '') + s.couleur.join(',');
       if (!this.sprites.has(cle)) this.sprites.set(cle, lot.halo ? spriteHalo(s.couleur) : spriteSphere(s.couleur));
@@ -157,12 +160,14 @@ export class Rendu2D {
         const s = lot.spheres[i];
         const e = lot.etats[i];
         if (e[0] >= 0.98) continue;
-        const r = s.rayon * (lot.halo ? 1 : vue.facteur) * k;
+        const r = s.rayon * (lot.halo || lot.fantome ? 1 : vue.facteur) * k;
         if (r < 0.3) continue;
         const p = lot.positions;
         const [x, y, z] = proj(p[i * 3], p[i * 3 + 1], p[i * 3 + 2], s.phase);
         if (x < -r || x > l + r || y < -r || y > h + r) continue;
-        if (lot.halo) liste.push({ type: 'h', x, y, z: z + 1e-3, r, s, e });
+        // Un fantôme passe juste devant l'atome qu'il entoure (même centre) : son contour reste visible.
+        if (lot.fantome) liste.push({ type: 'f', x, y, z: z - 1, r, s, e });
+        else if (lot.halo) liste.push({ type: 'h', x, y, z: z + 1e-3, r, s, e });
         else liste.push({ type: 's', x, y, z, r, s, e, i, jeux });
       }
     }
@@ -194,6 +199,21 @@ export class Rendu2D {
       if (p.type === 'h') {
         ctx.globalAlpha = (1 - p.e[0]) * (1 - 0.6 * brume(p.z));
         ctx.drawImage(this.sprites.get('halo:' + p.s.couleur.join(',')), p.x - p.r, p.y - p.r, p.r * 2, p.r * 2);
+        continue;
+      }
+      if (p.type === 'f') {
+        const a = (1 - p.e[0]) * (1 - 0.6 * brume(p.z));
+        if (a < 0.01) continue;
+        ctx.globalAlpha = a * 0.07;
+        ctx.fillStyle = rgb(p.s.couleur);
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+        ctx.globalAlpha = a * 0.9;
+        ctx.strokeStyle = rgb(p.s.couleur);
+        ctx.lineWidth = Math.max(1.5, p.r * 0.2);
+        const tour = 2 * Math.PI * p.r * 0.88;
+        ctx.setLineDash([tour / 12 * 0.6, tour / 12 * 0.4]);
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.r * 0.88, 0, Math.PI * 2); ctx.stroke();
+        ctx.setLineDash([]);
         continue;
       }
       ctx.globalAlpha = 1 - p.e[0];

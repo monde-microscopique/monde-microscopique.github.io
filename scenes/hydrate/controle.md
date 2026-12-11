@@ -1,6 +1,6 @@
 # À contrôler par Roger : scène hydrate (fiche F-E)
 
-Scène en **brouillon**. Seul Roger la passe à `validee` (fichier `scenes/catalogue.json`).
+Scène **validée par Roger le 11.12.2026** (`validee` dans `scenes/catalogue.json`) : elle figure sur la page d'accueil publique. Toute modification ultérieure passe par Roger.
 
 ## Décisions de Roger appliquées (18.11.2026)
 - Motif **option a** : chaque ion Cu²⁺ est entouré de 4 molécules d'eau (oxygène tourné vers l'ion) et de 2 atomes O de deux ions sulfate ; la 5ᵉ molécule d'eau n'est pas liée au cuivre.

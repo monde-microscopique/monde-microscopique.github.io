@@ -3,5 +3,11 @@
  "formaldehyde": {"nom": "formaldéhyde", "smiles": "C=O", "formule_attendue": "CH2O", "M_attendue": 30.03},
  "acide-acetique": {"nom": "acide acétique", "smiles": "CC(=O)O", "formule_attendue": "C2H4O2", "M_attendue": 60.05},
  "acide-lactique": {"nom": "acide lactique", "smiles": "C[C@H](O)C(=O)O", "formule_attendue": "C3H6O3", "M_attendue": 90.08, "remarque": "forme L, (S), celle des muscles et du yogourt"},
- "glucose": {"nom": "glucose", "smiles": "OC[C@H]1O[C@@H](O)[C@H](O)[C@@H](O)[C@@H]1O", "formule_attendue": "C6H12O6", "M_attendue": 180.2, "remarque": "β-D-glucopyranose (forme cyclique la plus abondante dans l'eau), une seule forme montrée"}
+ "glucose": {"nom": "glucose", "smiles": "OC[C@H]1O[C@@H](O)[C@H](O)[C@@H](O)[C@@H]1O", "formule_attendue": "C6H12O6", "M_attendue": 180.2, "remarque": "β-D-glucopyranose (forme cyclique la plus abondante dans l'eau), une seule forme montrée"},
+ "ethanol": {"nom": "éthanol", "smiles": "CCO", "formule_attendue": "C2H6O", "M_attendue": 46.07},
+ "methoxymethane": {"nom": "méthoxyméthane", "smiles": "COC", "formule_attendue": "C2H6O", "M_attendue": 46.07},
+ "propan-1-ol": {"nom": "propan-1-ol", "smiles": "CCCO", "formule_attendue": "C3H8O", "M_attendue": 60.09},
+ "propan-2-ol": {"nom": "propan-2-ol", "smiles": "CC(C)O", "formule_attendue": "C3H8O", "M_attendue": 60.09},
+ "testosterone": {"nom": "testostérone", "smiles": "C[C@]12CC[C@H]3[C@H]([C@@H]1CC[C@@H]2O)CCC4=CC(=O)CC[C@]34C", "formule_attendue": "C19H28O2", "M_attendue": 288.4, "remarque": "(8R,9S,10R,13S,14S,17S) : groupe OH en 17β, du même côté que les deux méthyles", "plan_sans_h": true},
+ "epitestosterone": {"nom": "épitestostérone", "smiles": "C[C@]12CC[C@H]3[C@H]([C@@H]1CC[C@H]2O)CCC4=CC(=O)CC[C@]34C", "formule_attendue": "C19H28O2", "M_attendue": 288.4, "remarque": "(8R,9S,10R,13S,14S,17R) : même notation que la testostérone, sauf le carbone 17 ; groupe OH en 17α, du côté opposé aux méthyles", "plan_sans_h": true}
 }
