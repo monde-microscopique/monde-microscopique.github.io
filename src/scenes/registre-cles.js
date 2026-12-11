@@ -39,4 +39,12 @@ export const SCENES = {
       ...clesReferencees(d.etapes || []),
     ])],
   },
+  isomeres: {
+    cles: (d) => [...new Set([
+      'titre', 'sous-titre', 'simplifications', 'instrument-modele', 'molecule-a', 'molecule-b', 'atomes-superposes', 'sans-h',
+      ...(d.molecules || []).map((m) => `nom-${m}`),
+      ...clesReferencees(d.etapes || []),
+      ...(d.etapes || []).flatMap((e) => [e.verdict, e.detail]).filter(Boolean),
+    ])],
+  },
 };

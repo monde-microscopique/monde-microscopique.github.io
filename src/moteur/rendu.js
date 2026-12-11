@@ -94,6 +94,27 @@ void main() {
   gl_FragColor = vec4(vCouleur * a, a);
 }`;
 
+// Fantôme : contour en tirets, à peine teinté à l'intérieur. Marque la place d'un atome d'une molécule
+// posée sur une autre (scène des isomères). Il n'écrit pas dans la profondeur.
+const FS_FANTOME = `
+precision mediump float;
+uniform vec3 uBrume;
+varying vec2 vUV;
+varying float vZ, vR, vRpx;
+varying vec3 vCouleur, vEtat;
+void main() {
+  float r = length(vUV);
+  if (r > 1.0) discard;
+  float px = 1.0 / max(vRpx, 1.0);
+  float anneau = smoothstep(0.78 - px, 0.78 + px, r) * (1.0 - smoothstep(0.98 - px, 0.98 + px, r));
+  float f = fract(atan(vUV.y, vUV.x) * 1.9098593);
+  float tiret = smoothstep(0.34, 0.40, f) * (1.0 - smoothstep(0.94, 1.0, f));
+  float a = (0.07 + 0.9 * anneau * tiret) * (1.0 - vEtat.x);
+  a *= 1.0 - smoothstep(uBrume.x, uBrume.y, vZ) * uBrume.z * 0.6;
+  if (a < 0.004) discard;
+  gl_FragColor = vec4(vCouleur * a, a);
+}`;
+
 // Bâton : aCoin.x = position le long du bâton (0 en A, 1 en B), aCoin.y = côté (−1 ou 1).
 const VS_BATON = `
 attribute vec3 aA;
@@ -435,6 +456,7 @@ export class Rendu {
     this.profondeurExacte = !!ext;
     this.prSphere = programme(gl, VS_SPHERE, FS_SPHERE(!!ext));
     this.prHalo = programme(gl, VS_SPHERE, FS_HALO);
+    this.prFantome = programme(gl, VS_SPHERE, FS_FANTOME);
     this.prBaton = programme(gl, VS_BATON, FS_BATON(!!ext));
     this.prEtiq = programme(gl, VS_ETIQ, FS_ETIQ);
     this.prBoite = programme(gl, VS_BOITE, FS_BOITE);
@@ -446,10 +468,12 @@ export class Rendu {
   }
 
   // options.halo : sphères dessinées en halos translucides, de rayon fixe (non réduit par le facteur).
+  // options.fantome : contours en tirets, de rayon fixe (non réduit par le facteur).
   creerLot(spheres, options = {}) {
     const lot = new Lot(this.gl, spheres, !!options.dynamique);
     lot.spheres = spheres;
     lot.halo = !!options.halo;
+    lot.fantome = !!options.fantome;
     this.lots.push(lot);
     return lot;
   }
@@ -599,8 +623,21 @@ export class Rendu {
     gl.useProgram(ps.p);
     communs(ps);
     gl.depthMask(true);
-    for (const lot of this.lots) if (lot.visible && lot.n && !lot.halo) dessinerLot(ps, lot);
+    for (const lot of this.lots) if (lot.visible && lot.n && !lot.halo && !lot.fantome) dessinerLot(ps, lot);
     detacher(ps);
+
+    // Fantômes après les sphères, sans écrire la profondeur : cachés par les atomes placés devant eux.
+    const fantomes = this.lots.filter((lot) => lot.visible && lot.n && lot.fantome);
+    if (fantomes.length) {
+      const pf = this.prFantome;
+      gl.useProgram(pf.p);
+      communs(pf);
+      gl.uniform1f(pf.uniformes.uFacteur, 1);
+      gl.depthMask(false);
+      for (const lot of fantomes) dessinerLot(pf, lot);
+      detacher(pf);
+      gl.depthMask(true);
+    }
 
     // Halos après les sphères, sans écrire la profondeur : un ion reste net dans son halo.
     const halos = this.lots.filter((lot) => lot.visible && lot.n && lot.halo);

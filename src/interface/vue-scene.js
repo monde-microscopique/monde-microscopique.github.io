@@ -22,6 +22,7 @@ const INTERRUPTEURS_TOUS = [
   { nom: 'compact', cle: 'inter-compact', touche: 'k' },
   { nom: 'plane', cle: 'inter-plane', touche: 'p' },
   { nom: 'eaulibre', cle: 'inter-eaulibre', touche: 'l' },
+  { nom: 'superposer', cle: 'inter-superposer', touche: 's' },
 ];
 
 export function afficherScene(racine, contenu, textes, brouillon, id, ClasseScene, sousEtape) {
@@ -83,7 +84,8 @@ export function afficherScene(racine, contenu, textes, brouillon, id, ClasseScen
   );
 
   const page = el('div', { class: 'page-scene' },
-    brouillon ? T('brouillon-bandeau', { class: 'bandeau-brouillon' }, 'div') : null,
+    // Bandeau « brouillon » : seulement pour une scène pas encore validée (même avec ?brouillon).
+    brouillon && contenu.scenes[id].statut !== 'validee' ? T('brouillon-bandeau', { class: 'bandeau-brouillon' }, 'div') : null,
     barreHaut, vue, interrupteurs, panneau,
   );
   racine.append(page);
@@ -167,9 +169,13 @@ export function afficherScene(racine, contenu, textes, brouillon, id, ClasseScen
     btnLecture.hidden = e.type !== 'zoom' && e.type !== 'choregraphie';
     if (e.type === 'question') {
       question.innerHTML = '';
+      // Question en haut (sans voile) quand la scène montre quelque chose à regarder pendant la question
+      // (formules planes de la scène des isomères).
+      question.classList.toggle('question-haut', !!e.question_haut);
       question.append(
         T(e.texte, { class: 'question-texte' }, 'p'),
-        textes.bloc('p', 'image-arretee', null, { class: 'question-note' }),
+        // (append écrirait « null » : on passe par des listes.)
+        ...(e.sans_note ? [] : [textes.bloc('p', 'image-arretee', null, { class: 'question-note' })]),
         // Pas de bouton « Observer » après la dernière question (un « null » s'affichait).
         ...(i < scene.etapes.length - 1
           ? [el('button', { class: 'bouton bouton-principal', type: 'button', onclick: () => { scene.allerEtape(i + 1); majEtape(); } }, textes.brut('bouton-observer'))]
@@ -250,6 +256,11 @@ export function afficherScene(racine, contenu, textes, brouillon, id, ClasseScen
     vue.setPointerCapture(ev.pointerId);
     pointeurs.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
     deplace = 0;
+    // Une scène peut vouloir savoir où l'on a posé le doigt (quelle molécule faire tourner).
+    if (pointeurs.size === 1 && scene.saisir) {
+      const r = vue.getBoundingClientRect();
+      scene.saisir(ev.clientX - r.left, ev.clientY - r.top);
+    }
     if (pointeurs.size === 2) {
       const [a, b] = [...pointeurs.values()];
       distPince = Math.hypot(a.x - b.x, a.y - b.y);
@@ -402,7 +413,10 @@ export function afficherScene(racine, contenu, textes, brouillon, id, ClasseScen
     ctx.fillRect(0, 0, c.width, c.height);
     ctx.drawImage(canvasMacro, 0, 0);
     if (rendu) { ctx.globalAlpha = Number(canvasGl.style.opacity || 1); ctx.drawImage(canvasGl, 0, 0); ctx.globalAlpha = 1; }
-    ctx.globalAlpha = Number(canvasAtome.style.opacity || 0); ctx.drawImage(canvasAtome, 0, 0); ctx.globalAlpha = 1;
+    // Couche 2D du dessus : opacité réglée par la scène (zoom dans l'ion), sinon pleinement visible
+    // (noms, formules planes et textes des scènes de molécules).
+    const opDessus = canvasAtome.style.opacity;
+    ctx.globalAlpha = opDessus === '' ? 1 : Number(opDessus); ctx.drawImage(canvasAtome, 0, 0); ctx.globalAlpha = 1;
     const dpr = ecran.dpr;
     const b = barreEchelle(scene.etat.largeur);
     const x0 = 24 * dpr, y0 = c.height - 28 * dpr, w = b.fraction * ecran.l * dpr;

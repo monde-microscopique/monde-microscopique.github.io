@@ -14,7 +14,8 @@ import { planDissolution, etatDissolution, controler, positionIon, roleMolecule 
 import { lireMotif, bilanMotif } from '../src/scenes/hydrate/motif.js';
 import { planReorganisation, avancement, etatIons, placerEaux } from '../src/scenes/hydrate/reorganisation.js';
 import { SceneMolecules } from '../src/scenes/molecules/scene.js';
-import { orientationPrincipale, rapportSimple, formuleIndices, appliquer } from '../src/scenes/molecules/visionneuse.js';
+import { orientationPrincipale, rapportSimple, formuleIndices, appliquer, interpolerRotation } from '../src/scenes/molecules/visionneuse.js';
+import { SceneIsomeres, formulePlane } from '../src/scenes/molecules/isomeres.js';
 import { planChauffage, etatChauffage, controler as controlerChauffage, temperature, relierAttente } from '../src/scenes/hydrate/deshydratation.js';
 
 let echecs = 0, total = 0;
@@ -454,6 +455,194 @@ console.log('Hydrate (fiche F-E)');
   const enCours = sc.fonduH(iH);
   for (let k = 0; k < 120; k++) sc.avancer(0.05);
   verifier('les H apparaissent un par un (le dernier H du glucose est encore caché après 0,5 s, visible à la fin)', enCours === 1 && sc.fonduH(iH) === 0, `${enCours} ${sc.fonduH(iH)}`);
+}
+
+{
+  console.log('Isomères (fiche F-B)');
+  const sources = JSON.parse(readFileSync(join(RACINE, 'molecules/sources.json'), 'utf8'));
+  const di = JSON.parse(readFileSync(join(RACINE, 'scenes/isomeres/donnees.json'), 'utf8'));
+  di.bibliotheque = {};
+  for (const id of di.molecules) di.bibliotheque[id] = JSON.parse(readFileSync(join(RACINE, `molecules/${id}.json`), 'utf8'));
+  di.superpositions = JSON.parse(readFileSync(join(RACINE, 'scenes/isomeres/superpositions.json'), 'utf8'));
+  const B = di.bibliotheque;
+  const d3 = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+  const sous = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+  const scal = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+  const det3 = (R) => R[0] * (R[4] * R[8] - R[5] * R[7]) - R[1] * (R[3] * R[8] - R[5] * R[6]) + R[2] * (R[3] * R[7] - R[4] * R[6]);
+
+  // Données des molécules : formule et M du polycopié, longueurs de liaison plausibles (pm).
+  const attendu = { 'C-H': [105, 112], 'C-C': [145, 159], 'C=C': [130, 138], 'C-O': [138, 146], 'C=O': [118, 125], 'H-O': [94, 99] };
+  for (const id of di.molecules) {
+    const m = B[id];
+    verifier(`${id} : formule ${m.formule} et M = ${m.M} g/mol comme le polycopié`, m.formule === sources[id].formule_attendue && Math.abs(m.M - sources[id].M_attendue) < 0.06);
+    const hors = [];
+    for (const [i, j, o] of m.liaisons) {
+      const els = [m.atomes[i].el, m.atomes[j].el].sort().join(o === 2 ? '=' : '-');
+      const L = d3(m.atomes[i].pos, m.atomes[j].pos);
+      if (!attendu[els] || L < attendu[els][0] || L > attendu[els][1]) hors.push(`${els} ${L.toFixed(0)}`);
+    }
+    verifier(`${id} : longueurs de liaison plausibles`, hors.length === 0, hors.join(', '));
+  }
+  verifier('paires de même formule brute', di.paires.every((p) => B[p.a].formule === B[p.b].formule));
+
+  // Stéréo des hormones. Atomes (ordre de la notation SMILES) : 1 = C13, 4 = C9, 5 = C8, 6 = C14, 9 = C17,
+  // 19 = C10 ; 0 et 20 = méthyles C18 et C19 ; 10 = O du C17 ; 35 = H du C17.
+  const T = B.testosterone, E = B.epitestosterone;
+  verifier('testostérone : (8R, 9S, 10R, 13S, 14S, 17S)', JSON.stringify(T.stereo) === JSON.stringify({ 1: 'S', 4: 'S', 5: 'R', 6: 'S', 9: 'S', 19: 'R' }), JSON.stringify(T.stereo));
+  verifier('épitestostérone : la même, sauf 17R', JSON.stringify(E.stereo) === JSON.stringify({ 1: 'S', 4: 'S', 5: 'R', 6: 'S', 9: 'R', 19: 'R' }), JSON.stringify(E.stereo));
+  verifier('les deux hormones ont le même enchaînement (mêmes atomes, mêmes liaisons)', JSON.stringify(T.liaisons) === JSON.stringify(E.liaisons) && T.atomes.every((a, i) => a.el === E.atomes[i].el));
+  const cote = (m) => {
+    const P = (i) => m.atomes[i].pos;
+    const b = [0, 1, 2].map((k) => P(0)[k] - P(1)[k] + P(20)[k] - P(19)[k]);
+    const n = Math.hypot(...b);
+    return { O: scal(sous(P(10), P(9)), b) / n, H: scal(sous(P(35), P(9)), b) / n };
+  };
+  const cT = cote(T), cE = cote(E);
+  verifier('testostérone (modèle 3D) : le OH du C17 penche du côté des méthyles (β), son H de l\'autre', cT.O > 30 && cT.H < -30, JSON.stringify(cT));
+  verifier('épitestostérone (modèle 3D) : le OH du C17 du côté opposé aux méthyles (α)', cE.O < -30 && cE.H > 30, JSON.stringify(cE));
+
+  // Superpositions calculées hors ligne : rotation sans miroir ; recompte indépendant des atomes qui coïncident.
+  const poser = (s, p) => { const R = s.rotation; return [0, 1, 2].map((k) => R[3 * k] * p[0] + R[3 * k + 1] * p[1] + R[3 * k + 2] * p[2] + s.translation[k]); };
+  const attendus = { sens: 9, c2h6o: 5, c3h8o: 9, hormones: 46 };
+  for (const p of di.paires) {
+    const s = di.superpositions.paires[p.id];
+    const R = s.rotation;
+    const orth = [0, 1, 2].every((i) => [0, 1, 2].every((j) => Math.abs(R[3 * i] * R[3 * j] + R[3 * i + 1] * R[3 * j + 1] + R[3 * i + 2] * R[3 * j + 2] - (i === j ? 1 : 0)) < 1e-4));
+    verifier(`${p.id} : rotation sans miroir (orthonormée, déterminant +1)`, orth && Math.abs(det3(R) - 1) < 1e-4, String(det3(R)));
+    const A = B[p.a].atomes, Bm = B[p.b].atomes;
+    const pris = new Set();
+    let n = 0;
+    Bm.forEach((x, i) => {
+      const q = poser(s, x.pos);
+      let best = -1, dmin = 40;
+      A.forEach((y, j) => { if (y.el === x.el && !pris.has(j) && d3(q, y.pos) <= dmin) { dmin = d3(q, y.pos); best = j; } });
+      if (best >= 0) { pris.add(best); n++; }
+    });
+    verifier(`${p.id} : ${attendus[p.id]} atomes sur ${Bm.length} coïncident (recompte)`, n === attendus[p.id] && s.coincident === n, `${n}, fichier ${s.coincident}`);
+  }
+  const S = di.superpositions.paires;
+  const posB = (id, i) => poser(S[id], B[di.paires.find((p) => p.id === id).b].atomes[i].pos);
+  verifier('même molécule : chaque atome retombe sur lui-même (< 0,5 pm)', B.ethanol.atomes.every((a, i) => d3(posB('sens', i), a.pos) < 0.5));
+  verifier('éthanol / méthoxyméthane : le O du méthoxyméthane tombe sur le C du milieu de l\'éthanol', d3(posB('c2h6o', 1), B.ethanol.atomes[1].pos) < 40 && B.methoxymethane.atomes[1].el === 'O' && B.ethanol.atomes[1].el === 'C');
+  verifier('propan-1-ol / propan-2-ol : les trois C coïncident, pas les O', [0, 1, 2].every((i) => d3(posB('c3h8o', i), B['propan-1-ol'].atomes[i].pos) < 5) && d3(posB('c3h8o', 3), B['propan-1-ol'].atomes[3].pos) > 40);
+  const lourdsOk = T.atomes.every((a, i) => a.el === 'H' || i === 10 || d3(posB('hormones', i), a.pos) < 10);
+  verifier('hormones : tous les atomes autres que H coïncident (< 10 pm), sauf le O du C17', lourdsOk && d3(posB('hormones', 10), T.atomes[10].pos) > 40);
+
+  // Formules planes.
+  const plan = (m) => formulePlane(m);
+  const oA = plan(B.ethanol)[2];
+  verifier('formule plane de CH₃–CH₂–OH : le O à droite', oA[0] > 100, JSON.stringify(oA));
+  const sc = new SceneIsomeres(di, null, null, null);
+  // Le dessin (sans contexte graphique ici) règle la caméra comme dans le navigateur.
+  const cadrer = (l, h) => sc.dessiner({ l, h, dpr: 1 });
+  cadrer(1280, 615);
+  const p1 = sc.paires[0], p4 = sc.paires[3];
+  verifier('paire 1 : HO–CH₂–CH₃ dessinée comme CH₃–CH₂–OH retournée de gauche à droite', p1.B.plan.every((q, i) => Math.abs(q[0] + p1.A.plan[i][0]) < 1e-9 && Math.abs(q[1] - p1.A.plan[i][1]) < 1e-9));
+  verifier('paire 4 : les deux hormones ont exactement le même dessin à plat', p4.B.plan.every((q, i) => q[0] === p4.A.plan[i][0] && q[1] === p4.A.plan[i][1]));
+  const lourdsPlan = p4.A.plan.filter((_, i) => T.atomes[i].el !== 'H');
+  const longPlan = T.liaisons.filter(([i, j]) => T.atomes[i].el !== 'H' && T.atomes[j].el !== 'H').map(([i, j]) => Math.hypot(p4.A.plan[i][0] - p4.A.plan[j][0], p4.A.plan[i][1] - p4.A.plan[j][1]));
+  verifier('formule topologique des hormones : toutes les liaisons de même longueur (± 5 %)', Math.max(...longPlan) / Math.min(...longPlan) < 1.05 && lourdsPlan.length === 21, `${Math.min(...longPlan).toFixed(0)} à ${Math.max(...longPlan).toFixed(0)}`);
+  const methyles = [0, 20].map((i) => p4.A.plan[i][1] - p4.A.plan[i === 0 ? 1 : 19][1]);
+  verifier('formule topologique des hormones : les deux méthyles dessinés vers le haut', methyles.every((dy) => dy > 0), JSON.stringify(methyles));
+
+  // Déroulé.
+  sc.allerEtape(0);
+  verifier('question 1 : scène figée, formule plane, Superposer et Formule plane cachés', sc.fige && sc.etat.plan === 1 && !sc.interrupteurVisible('superposer') && !sc.interrupteurVisible('plane'));
+  sc.basculer('superposer');
+  verifier('pendant une question, Superposer ne fait rien', !sc.etat.inter.superposer);
+  sc.allerEtape(1);
+  verifier('de la question à l\'observation : la formule plane se relève', sc.etat.plan === 1 && !sc.etat.inter.plane);
+  for (let k = 0; k < 30; k++) sc.avancer(0.05);
+  cadrer(1280, 615);
+  verifier('… en modèle 3D', sc.etat.plan === 0 && sc.rotationPermise);
+  const longueurs = (m) => m.liaisons.map(([i, j]) => d3(m.pos[i], m.pos[j]));
+  const LA = longueurs(p1.A), LB = longueurs(p1.B);
+  const centreA = p1.A.centre.slice(), RA = p1.A.R.slice();
+  const ecranA = sc.camera.projeter(p1.A.centre.map((v) => v * 1e-12)), ecranB = sc.camera.projeter(p1.B.centre.map((v) => v * 1e-12));
+  verifier('A à gauche, B à droite', ecranB.x - ecranA.x > 200, `${ecranA.x.toFixed(0)}, ${ecranB.x.toFixed(0)} px`);
+  sc.saisir(ecranB.x, ecranB.y);
+  sc.tourner(120, 40);
+  verifier('glisser sur B fait tourner B seule', p1.A.R.every((x, k) => x === RA[k]) && p1.B.R.some((x, k) => Math.abs(x - p1.B.R0[k]) > 0.05));
+  sc.saisir(ecranA.x, ecranA.y);
+  sc.tourner(-80, 60);
+  verifier('glisser sur A fait tourner A', p1.A.R.some((x, k) => Math.abs(x - RA[k]) > 0.05));
+  verifier('les rotations ne déforment pas les molécules', longueurs(p1.A).every((x, k) => Math.abs(x - LA[k]) < 0.01) && longueurs(p1.B).every((x, k) => Math.abs(x - LB[k]) < 0.01));
+  const largeurCote = sc.etat.largeur;
+  verifier('avant la superposition, pas de conclusion', sc.message().cle === 'message-tourner' || sc.message() === 'message-tourner', JSON.stringify(sc.message()));
+  sc.basculer('superposer');
+  sc.avancer(0.9);
+  verifier('pendant la superposition, B est encore en route', p1.B.pos.some((q, i) => d3(q, p1.A.pos[i]) > 20) && !sc.revele);
+  for (let k = 0; k < 30; k++) sc.avancer(0.05);
+  cadrer(1280, 615);
+  const ecartMax = Math.max(...p1.B.pos.map((q, i) => d3(q, p1.A.pos[i])));
+  verifier('Superposer : chaque atome de B sur l\'atome correspondant de A (< 0,5 pm)', sc.etat.sup === 1 && ecartMax < 0.5, `${ecartMax.toFixed(2)} pm`);
+  verifier('ordinateur : la vue ne rapetisse pas quand on superpose', sc.etat.largeur <= largeurCote * 1.001, `${(sc.etat.largeur * 1e12).toFixed(0)} pm contre ${(largeurCote * 1e12).toFixed(0)} pm`);
+  const bil1 = sc.bilanSuperposition();
+  verifier('compte : 9 atomes superposés sur 9', bil1.n === 9 && bil1.total === 9, JSON.stringify(bil1));
+  verifier('conclusion « même molécule » affichée', sc.revele && sc.message().cle === 'verdict-1' && sc.message().aide === 'detail-1', JSON.stringify(sc.message()));
+  sc.saisir(640, 300);
+  sc.tourner(90, -70);
+  const ecartTourne = Math.max(...p1.B.pos.map((q, i) => d3(q, p1.A.pos[i])));
+  verifier('superposées, elles tournent ensemble (B reste sur A)', sc.cible === 'ensemble' && ecartTourne < 0.5, `${ecartTourne.toFixed(2)} pm`);
+  sc.basculer('plane');
+  verifier('Formule plane éteint Superposer', sc.etat.inter.plane && !sc.etat.inter.superposer);
+  sc.basculer('plane');
+  sc.basculer('superposer');
+  for (let k = 0; k < 50; k++) sc.avancer(0.05);
+  sc.basculer('superposer');
+  const RBsup = sc.rotationAfficheeB(p1);
+  for (let k = 0; k < 50; k++) sc.avancer(0.05);
+  verifier('séparées de nouveau, B garde l\'orientation qu\'elle avait sur A', sc.etat.sup === 0 && p1.B.R.every((x, k) => Math.abs(x - RBsup[k]) < 1e-9) && centreA.length === 3);
+
+  const superposer = (i) => { sc.allerEtape(i); sc.basculer('superposer'); for (let k = 0; k < 50; k++) sc.avancer(0.05); return sc.bilanSuperposition(); };
+  const bil2 = superposer(3);
+  verifier('paire 2 : 5 atomes superposés sur 9, conclusion « isomères »', bil2.n === 5 && bil2.total === 9 && sc.message().cle === 'verdict-2', JSON.stringify(bil2));
+  sc.basculer('hydrogenes');
+  const bil2h = sc.bilanSuperposition();
+  verifier('paire 2 sans les H : 1 sur 3', bil2h.n === 1 && bil2h.total === 3, JSON.stringify(bil2h));
+  sc.basculer('hydrogenes');
+  verifier('paire 3 : 9 sur 12', JSON.stringify(superposer(5)) === JSON.stringify({ n: 9, total: 12 }));
+  verifier('paire 4 : 46 sur 49', JSON.stringify(superposer(7)) === JSON.stringify({ n: 46, total: 49 }));
+  sc.allerEtape(6);
+  verifier('en revenant à une question : molécules séparées, formule plane', sc.etat.sup === 0 && sc.etat.plan === 1 && sc.fige);
+  sc.allerEtape(8);
+  verifier('mise en commun : molécules cachées', sc.paireCourante === null);
+  // Toutes les étapes, molécules séparées puis superposées : chaque atome reste dans la vue, hors des réserves
+  // du haut (question, consigne, conclusion) et du bas (barre d'échelle, message sur un téléphone).
+  const etapesI = sc.etapes.length;
+  for (const [l, h] of [[390, 580], [1280, 615], [1920, 935], [1024, 520]]) {
+    const pire = [];
+    for (let i = 0; i < etapesI; i++) {
+      for (const sup of [false, true]) {
+        sc.allerEtape(i);
+        if (sup) sc.basculer('superposer');
+        for (let k = 0; k < 50; k++) sc.avancer(0.05);
+        cadrer(l + 1, h);
+        cadrer(l, h);
+        const p = sc.paireCourante;
+        if (!p) continue;
+        const pts = (sc.etat.sup > 0 ? p.A.pos : [...p.A.pos, ...p.B.pos]).map((q) => sc.camera.projeter(q.map((v) => v * 1e-12)));
+        const haut = Math.min(...pts.map((q) => q.y)), basP = Math.max(...pts.map((q) => q.y));
+        const gauche = Math.min(...pts.map((q) => q.x)), droite = Math.max(...pts.map((q) => q.x));
+        const reserveHaut = l < 600 ? (sc.fige ? 150 : 0) : (sc.fige ? 150 : 75);
+        const reserveBas = l < 600 ? (sc.revele ? 200 : 75) : 40;
+        if (!(gauche > 0 && droite < l - 50 && haut > reserveHaut && basP < h - reserveBas)) pire.push(`${sc.etape.id}${sup ? ' superposées' : ''} : x ${gauche.toFixed(0)}–${droite.toFixed(0)}, y ${haut.toFixed(0)}–${basP.toFixed(0)}`);
+      }
+    }
+    verifier(`vue ${l} × ${h} : molécules dans la vue, hors des réserves, à toutes les étapes`, pire.length === 0, pire.join(' ; '));
+  }
+  sc.allerEtape(1);
+  for (let k = 0; k < 40; k++) sc.avancer(0.05);
+  cadrer(390, 580);
+  const largeurTel = sc.etat.largeur;
+  sc.basculer('superposer');
+  for (let k = 0; k < 50; k++) sc.avancer(0.05);
+  cadrer(390, 580);
+  verifier('téléphone : la vue grandit quand on superpose', sc.etat.largeur < largeurTel * 0.9, `${(sc.etat.largeur * 1e12).toFixed(0)} pm contre ${(largeurTel * 1e12).toFixed(0)} pm`);
+  const I = [1, 0, 0, 0, 1, 0, 0, 0, 1];
+  const Rz = [0, -1, 0, 1, 0, 0, 0, 0, 1];
+  const mi = interpolerRotation(I, Rz, 0.5);
+  verifier('interpolation des rotations : extrémités exactes, rotation propre à mi-chemin (45°)', interpolerRotation(I, Rz, 0).every((x, k) => Math.abs(x - I[k]) < 1e-9) && interpolerRotation(I, Rz, 1).every((x, k) => Math.abs(x - Rz[k]) < 1e-9) && Math.abs(det3(mi) - 1) < 1e-9 && Math.abs(mi[0] - Math.SQRT1_2) < 1e-9);
 }
 
 console.log('Textes');

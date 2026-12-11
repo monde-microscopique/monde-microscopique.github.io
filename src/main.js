@@ -8,8 +8,9 @@ import { afficherScene } from './interface/vue-scene.js';
 import { SceneNaCl } from './scenes/nacl/scene.js';
 import { SceneHydrate } from './scenes/hydrate/scene.js';
 import { SceneMolecules } from './scenes/molecules/scene.js';
+import { SceneIsomeres } from './scenes/molecules/isomeres.js';
 
-const CLASSES = { nacl: SceneNaCl, hydrate: SceneHydrate, composition: SceneMolecules };
+const CLASSES = { nacl: SceneNaCl, hydrate: SceneHydrate, composition: SceneMolecules, isomeres: SceneIsomeres };
 
 const brouillon = new URLSearchParams(location.search).has('brouillon');
 const textes = new Textes(contenu, brouillon);

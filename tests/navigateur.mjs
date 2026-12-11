@@ -31,14 +31,28 @@ try {
   let page = await nouvellePage();
   await page.goto(url);
   await attendre(page);
-  verifier('accueil public : aucune scène brouillon listée', (await page.locator('.carte-scene').count()) === 0);
+  const cartesPubliques = await page.locator('.carte-scene').evaluateAll((l) => l.map((a) => a.getAttribute('href')));
+  verifier('accueil public : seule la scène validée (hydrate) est listée', cartesPubliques.length === 1 && cartesPubliques[0].endsWith('#hydrate'), JSON.stringify(cartesPubliques));
   await page.goto(url + '#nacl');
   await page.waitForTimeout(200);
   verifier('scène brouillon inaccessible sans ?brouillon', (await page.locator('.non-publiee').count()) === 1);
+  await page.goto(url + '#isomeres');
+  await page.waitForTimeout(200);
+  verifier('scène « isomères » (brouillon) inaccessible sans ?brouillon', (await page.locator('.non-publiee').count()) === 1);
+  await page.goto(url + '#hydrate');
+  await page.reload();
+  await attendre(page);
+  verifier('scène validée (hydrate) affichée sans ?brouillon, sans bandeau ni panneau « à contrôler »',
+    (await page.evaluate(() => window.__monde.sceneId)) === 'hydrate' && (await page.locator('.non-publiee').count()) === 0
+    && (await page.locator('.bandeau-brouillon').count()) === 0 && (await page.locator('.bouton-lien.controle').count()) === 0);
+  await page.goto(url + '?brouillon#hydrate');
+  await page.reload();
+  await attendre(page);
+  verifier('mode brouillon : pas de bandeau « brouillon » sur la scène validée', (await page.locator('.bandeau-brouillon').count()) === 0);
   await page.goto(url + '?brouillon');
   await page.reload();
   await attendre(page);
-  verifier('mode brouillon : les 3 scènes sont listées', (await page.locator('.carte-scene').count()) === 3);
+  verifier('mode brouillon : les 4 scènes sont listées', (await page.locator('.carte-scene').count()) === 4);
 
   console.log('Scène NaCl, temps 1 (WebGL)');
   await page.goto(url + '?brouillon#nacl');
@@ -452,6 +466,101 @@ try {
     return n;
   });
   verifier('composition, mode 2D : les molécules sont dessinées', pixC > 100, String(pixC));
+  await page.context().close();
+
+  console.log('Scène « Isomères » (fiche F-B)');
+  page = await nouvellePage();
+  await page.goto(url + '?brouillon#isomeres');
+  await page.reload();
+  await attendre(page);
+  const etatI = () => page.evaluate(() => {
+    const s = window.__monde.scene;
+    const p = s.paireCourante;
+    return {
+      etape: s.etape.id, fige: s.fige, inter: { ...s.etat.inter }, plan: s.etat.plan, sup: s.etat.sup, revele: s.revele,
+      RA: p ? p.A.R.slice() : null, RB: p ? p.B.R.slice() : null, bilan: s.bilanSuperposition(),
+    };
+  });
+  const centresI = () => page.evaluate(() => {
+    const s = window.__monde.scene, p = s.paireCourante, r = document.querySelector('.vue').getBoundingClientRect();
+    const c = (m) => { const q = s.camera.projeter(m.centre.map((v) => v * 1e-12)); return { x: r.x + q.x, y: r.y + q.y }; };
+    return { A: c(p.A), B: c(p.B) };
+  });
+  const glisser = async (x, y, dx, dy) => { await page.mouse.move(x, y); await page.mouse.down(); await page.mouse.move(x + dx, y + dy, { steps: 6 }); await page.mouse.up(); };
+  const bouge = (a, b) => a.some((x, k) => Math.abs(x - b[k]) > 0.05);
+  let eI = await etatI();
+  verifier('isomères : la scène commence par la question 1, figée, en formule plane', eI.etape === 'question-1' && eI.fige && eI.plan === 1 && await page.locator('.question').isVisible());
+  verifier('isomères : la question est en haut de la vue, sans « null »', await page.locator('.question.question-haut').count() === 1 && !(await page.locator('.question').innerText()).includes('null'));
+  const interQ = await page.locator('.inter:not([hidden])').allInnerTexts();
+  verifier('isomères : pendant la question, ni « Formule plane » ni « Superposer »', interQ.length === 3 && !interQ.some((t) => /Formule plane|Superposer/.test(t)), interQ.join(' | '));
+  await page.keyboard.press('s');
+  verifier('isomères : S ne fait rien pendant la question', !(await etatI()).inter.superposer);
+  await page.locator('.question button').click();
+  await page.waitForTimeout(1300);
+  eI = await etatI();
+  verifier('isomères : observer → la formule plane se relève en modèle 3D', eI.etape === 'paire-1' && eI.plan === 0 && !eI.fige, JSON.stringify({ e: eI.etape, plan: eI.plan }));
+  const interE = await page.locator('.inter:not([hidden])').allInnerTexts();
+  verifier('isomères : 5 interrupteurs en observation, dont « Superposer »', interE.length === 5 && interE.some((t) => /Superposer/.test(t)), interE.join(' | '));
+  let cI = await centresI();
+  verifier('isomères : molécule A à gauche, B à droite', cI.B.x - cI.A.x > 200, JSON.stringify(cI));
+  await glisser(cI.A.x, cI.A.y, 90, 30);
+  const eA = await etatI();
+  verifier('isomères : glisser sur A fait tourner A seule', bouge(eA.RA, eI.RA) && !bouge(eA.RB, eI.RB));
+  await glisser(cI.B.x, cI.B.y, -60, 70);
+  const eB = await etatI();
+  verifier('isomères : glisser sur B fait tourner B seule', bouge(eB.RB, eA.RB) && !bouge(eB.RA, eA.RA));
+  await page.keyboard.press('s');
+  await page.waitForTimeout(2400);
+  eI = await etatI();
+  const msg1 = await page.locator('.message').innerText();
+  verifier('isomères : Superposer pose B sur A, 9 atomes sur 9, conclusion « même molécule »', eI.sup === 1 && eI.revele && eI.bilan.n === 9 && eI.bilan.total === 9 && /même molécule/.test(msg1), JSON.stringify({ sup: eI.sup, bilan: eI.bilan, msg1 }));
+  const ecartSup = await page.evaluate(() => { const p = window.__monde.scene.paireCourante; return Math.max(...p.B.pos.map((q, i) => Math.hypot(q[0] - p.A.pos[i][0], q[1] - p.A.pos[i][1], q[2] - p.A.pos[i][2]))); });
+  verifier('isomères : chaque atome de B sur son atome de A (< 0,5 pm)', ecartSup < 0.5, ecartSup.toFixed(2));
+  cI = await centresI();
+  await glisser(cI.A.x, cI.A.y, 70, -40);
+  const ecartTourne = await page.evaluate(() => { const p = window.__monde.scene.paireCourante; return Math.max(...p.B.pos.map((q, i) => Math.hypot(q[0] - p.A.pos[i][0], q[1] - p.A.pos[i][1], q[2] - p.A.pos[i][2]))); });
+  verifier('isomères : superposées, elles tournent ensemble', bouge((await etatI()).RA, eI.RA) && ecartTourne < 0.5, ecartTourne.toFixed(2));
+  await page.keyboard.press('p');
+  eI = await etatI();
+  verifier('isomères : « Formule plane » sépare les molécules (Superposer s\'éteint)', eI.inter.plane && !eI.inter.superposer);
+  await page.keyboard.press('s');
+  eI = await etatI();
+  verifier('isomères : « Superposer » éteint « Formule plane »', eI.inter.superposer && !eI.inter.plane);
+  const nI = await page.evaluate(() => window.__monde.scene.etapes.length);
+  const attendusI = { 'paire-2': [5, 9, /isomères/], 'paire-3': [9, 12, /isomères/], 'paire-4': [46, 49, /isomères/] };
+  for (const [id, [n, tot, re]] of Object.entries(attendusI)) {
+    await page.locator('.pastille').nth(await page.evaluate((id) => window.__monde.scene.etapes.findIndex((e) => e.id === id), id)).click();
+    await page.waitForTimeout(100);
+    await page.keyboard.press('s');
+    await page.waitForTimeout(2300);
+    const e = await etatI();
+    const m = await page.locator('.message').innerText();
+    verifier(`isomères, ${id} : ${n} atomes superposés sur ${tot}, conclusion « isomères »`, e.bilan.n === n && e.bilan.total === tot && re.test(m), JSON.stringify({ bilan: e.bilan, m: m.slice(0, 50) }));
+  }
+  for (let i = 0; i < nI; i++) {
+    await page.evaluate((i) => { window.__monde.scene.allerEtape(i); }, i);
+    for (const k of ['e', 'h', 'f', 'p', 's']) { await page.keyboard.press(k); await page.waitForTimeout(30); await page.keyboard.press(k); }
+    await page.waitForTimeout(40);
+  }
+  verifier(`isomères : les interrupteurs fonctionnent aux ${nI} étapes, sans erreur`, erreurs.length === 0, erreurs.join(' | '));
+  await page.locator('.pastille').nth(nI - 1).click();
+  const finI = await page.locator('.question').innerText();
+  verifier('isomères : mise en commun affichée, sans « null »', /Comment savoir/.test(finI) && !finI.includes('null'), finI.slice(0, 60));
+  const [captureI] = await Promise.all([page.waitForEvent('download'), page.locator('button', { hasText: 'Capture' }).click()]);
+  verifier('isomères : capture téléchargée', /isomeres-mise-en-commun\.png$/.test(captureI.suggestedFilename()), captureI.suggestedFilename());
+  await page.goto(url + '?brouillon&2d#isomeres/paire-4');
+  await page.reload();
+  await attendre(page);
+  await page.keyboard.press('s');
+  await page.waitForTimeout(2300);
+  const pixI = await page.evaluate(() => {
+    const c = document.querySelector('.couche-gl');
+    const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
+    let n = 0;
+    for (let i = 3; i < d.length; i += 4 * 97) if (d[i] > 0) n++;
+    return n;
+  });
+  verifier('isomères, mode 2D : molécule et contours de la superposition dessinés', pixI > 100 && (await etatI()).sup === 1, String(pixI));
   await page.context().close();
 
   // Critère 6 : au doigt (écran tactile de téléphone).

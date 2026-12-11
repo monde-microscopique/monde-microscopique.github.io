@@ -97,6 +97,10 @@ a { color: var(--accent); }
 .question[hidden] { display: none; }
 .question-texte { background: #fff; border: 2px solid var(--accent); border-radius: var(--rayon); padding: 1rem 1.3rem; font-size: clamp(1.1rem, 2.4vw, 1.6rem); max-width: 720px; text-align: center; margin: 0; box-shadow: 0 6px 24px rgba(0,0,0,0.08); }
 .question-note { font-size: 0.85rem; color: var(--discret); background: rgba(255,255,255,0.85); padding: 0.2rem 0.6rem; border-radius: 6px; margin: 0; }
+/* Question en haut, sans voile : ce qui est dessiné dessous reste lisible (formules planes). */
+.question.question-haut { justify-content: flex-start; background: transparent; padding-top: 0.6rem; pointer-events: none; }
+.question.question-haut > * { pointer-events: auto; }
+.question.question-haut .question-texte { font-size: clamp(1rem, 1.8vw, 1.3rem); padding: 0.6rem 1rem; }
 
 .barre-bas { display: flex; justify-content: space-between; align-items: center; gap: 0.6rem; padding: 0.4rem 0.7rem; border-top: 1px solid var(--trait); flex-wrap: wrap; }
 .interrupteurs { display: flex; gap: 0.4rem; flex-wrap: wrap; }

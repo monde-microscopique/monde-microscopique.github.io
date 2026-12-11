@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Calcule hors ligne les coordonnées des molécules du site (fiche F-A, règle 4 du protocole).
 
-Entrée : molecules/sources.json (nom, notation SMILES, formule et masse molaire attendues).
+Entrée : molecules/sources.json (nom, notation SMILES, formule et masse molaire attendues ;
+"plan_sans_h": true pour calculer la formule plane sans les H, puis placer les H autour de leur atome).
 Sortie : molecules/<id>.json, avec, pour chaque atome, l'élément, les coordonnées 3D (pm) et la
 position dans la formule plane (pm) ; les liaisons et leur ordre (1, 2, 3, cycles aromatiques écrits
 avec trois liaisons doubles alternées) ; la formule brute et la masse molaire (masses du polycopié).
@@ -29,9 +30,19 @@ def calculer(cle, src):
         raise SystemExit(f'{cle} : géométrie 3D impossible')
     AllChem.MMFFOptimizeMolecule(molH, maxIters=2000)
     conf = molH.GetConformer()
-    plan = Chem.Mol(molH)
     rdDepictor.SetPreferCoordGen(True)
-    rdDepictor.Compute2DCoords(plan)
+    if src.get('plan_sans_h'):
+        # Grandes molécules (stéroïdes) : la formule plane est calculée sans les H, qui sont ensuite placés
+        # autour de leur atome ; avec les H, CoordGen étire certaines liaisons (méthyle deux fois trop long).
+        squelette = Chem.Mol(mol)
+        rdDepictor.Compute2DCoords(squelette)
+        plan = Chem.AddHs(squelette, addCoords=True)
+        if [a.GetSymbol() for a in plan.GetAtoms()] != [a.GetSymbol() for a in molH.GetAtoms()] or \
+                [(b.GetBeginAtomIdx(), b.GetEndAtomIdx()) for b in plan.GetBonds()] != [(b.GetBeginAtomIdx(), b.GetEndAtomIdx()) for b in molH.GetBonds()]:
+            raise SystemExit(f'{cle} : numérotation des atomes différente entre le modèle 3D et la formule plane')
+    else:
+        plan = Chem.Mol(molH)
+        rdDepictor.Compute2DCoords(plan)
     conf2 = plan.GetConformer()
     atomes = []
     n = molH.GetNumAtoms()
@@ -65,7 +76,8 @@ def calculer(cle, src):
         'formule': formule, 'compte': compte, 'M': round(M, 2),
         'stereo': cip,
         'atomes': atomes, 'liaisons': liaisons,
-        'source': "coordonnées calculées par RDKit (ETKDG puis champ de force MMFF94, graine fixe) à partir de la notation SMILES ; formule plane : RDKit (CoordGen)",
+        'source': "coordonnées calculées par RDKit (ETKDG puis champ de force MMFF94, graine fixe) à partir de la notation SMILES ; formule plane : RDKit (CoordGen"
+                  + (", sans les H, placés ensuite)" if src.get('plan_sans_h') else ")"),
     }
 
 def main():

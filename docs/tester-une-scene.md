@@ -21,6 +21,8 @@ Durée : 15 à 20 minutes par livraison. Le but n'est pas de chercher des bugs i
 | Interrupteurs | touches E, V, C, T, M (maille), I (zoom dans l'ion), A (avancé), Q (équation), D (δ+ δ−, en avancé) ou boutons du bas | boutons du bas (faire défiler la rangée) |
 | Lecture / pause d'une étape | barre d'espace ou bouton Lecture | bouton Lecture |
 | Marquer un ion (dissolution) | cliquer sur l'ion | toucher l'ion |
+| Isomères : tourner une molécule | cliquer-glisser sur elle (sur l'une, puis sur l'autre) | glisser un doigt sur elle |
+| Isomères : poser B sur A, puis les séparer | touche S ou bouton Superposer | bouton Superposer |
 | Image pour le polycopié | bouton Capture (PNG sur fond blanc) | — |
 
 ## 3. Le parcours
