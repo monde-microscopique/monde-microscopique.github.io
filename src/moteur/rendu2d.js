@@ -39,6 +39,20 @@ function spriteHalo(rvb) {
   return c;
 }
 
+// Nuage : tache floue (densité gaussienne), sans contour ; l'intensité du lot règle son opacité au dessin.
+function spriteNuage(rvb) {
+  const c = document.createElement('canvas');
+  c.width = c.height = TAILLE_SPRITE;
+  const ctx = c.getContext('2d');
+  const r = TAILLE_SPRITE / 2;
+  const [R, V, B] = rvb.map((x) => Math.round(x * 255));
+  const g = ctx.createRadialGradient(r, r, 0, r, r, r);
+  for (const u of [0, 0.2, 0.4, 0.6, 0.8, 1]) g.addColorStop(u, `rgba(${R},${V},${B},${(Math.exp(-3.2 * u * u) * (u > 0.8 ? 1 - (u - 0.8) / 0.2 : 1)).toFixed(3)})`);
+  ctx.fillStyle = g;
+  ctx.beginPath(); ctx.arc(r, r, r, 0, Math.PI * 2); ctx.fill();
+  return c;
+}
+
 const rgb = (c) => `rgb(${c.map((v) => Math.round(v * 255)).join(',')})`;
 
 class Lot2D {
@@ -101,11 +115,15 @@ export class Rendu2D {
     const lot = new Lot2D(spheres, !!options.dynamique);
     lot.halo = !!options.halo;
     lot.fantome = !!options.fantome;
+    lot.nuage = !!options.nuage;
+    lot.devant = !!options.devant;
+    lot.intensite = options.intensite ?? 0.16;
     // Fantômes : contours en tirets dessinés directement (pas d'image préparée).
     if (lot.fantome) { this.lots.push(lot); return lot; }
     for (const s of spheres) {
-      const cle = (lot.halo ? 'halo:' : '') + s.couleur.join(',');
-      if (!this.sprites.has(cle)) this.sprites.set(cle, lot.halo ? spriteHalo(s.couleur) : spriteSphere(s.couleur));
+      const prefixe = lot.halo ? 'halo:' : lot.nuage ? 'nuage:' : '';
+      const cle = prefixe + s.couleur.join(',');
+      if (!this.sprites.has(cle)) this.sprites.set(cle, lot.halo ? spriteHalo(s.couleur) : lot.nuage ? spriteNuage(s.couleur) : spriteSphere(s.couleur));
     }
     this.lots.push(lot);
     return lot;
@@ -160,7 +178,7 @@ export class Rendu2D {
         const s = lot.spheres[i];
         const e = lot.etats[i];
         if (e[0] >= 0.98) continue;
-        const r = s.rayon * (lot.halo || lot.fantome ? 1 : vue.facteur) * k;
+        const r = s.rayon * (lot.halo || lot.fantome || lot.nuage ? 1 : vue.facteur) * k;
         if (r < 0.3) continue;
         const p = lot.positions;
         const [x, y, z] = proj(p[i * 3], p[i * 3 + 1], p[i * 3 + 2], s.phase);
@@ -168,6 +186,7 @@ export class Rendu2D {
         // Un fantôme passe juste devant l'atome qu'il entoure (même centre) : son contour reste visible.
         if (lot.fantome) liste.push({ type: 'f', x, y, z: z - 1, r, s, e });
         else if (lot.halo) liste.push({ type: 'h', x, y, z: z + 1e-3, r, s, e });
+        else if (lot.nuage) liste.push({ type: 'n', x, y, z: lot.devant ? -1e12 : z, r, s, e, intensite: lot.intensite });
         else liste.push({ type: 's', x, y, z, r, s, e, i, jeux });
       }
     }
@@ -199,6 +218,11 @@ export class Rendu2D {
       if (p.type === 'h') {
         ctx.globalAlpha = (1 - p.e[0]) * (1 - 0.6 * brume(p.z));
         ctx.drawImage(this.sprites.get('halo:' + p.s.couleur.join(',')), p.x - p.r, p.y - p.r, p.r * 2, p.r * 2);
+        continue;
+      }
+      if (p.type === 'n') {
+        ctx.globalAlpha = Math.min(1, p.intensite) * (1 - p.e[0]) * (1 - 0.6 * brume(p.z));
+        ctx.drawImage(this.sprites.get('nuage:' + p.s.couleur.join(',')), p.x - p.r, p.y - p.r, p.r * 2, p.r * 2);
         continue;
       }
       if (p.type === 'f') {

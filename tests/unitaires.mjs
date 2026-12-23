@@ -17,6 +17,9 @@ import { SceneMolecules } from '../src/scenes/molecules/scene.js';
 import { orientationPrincipale, rapportSimple, formuleIndices, appliquer, interpolerRotation } from '../src/scenes/molecules/visionneuse.js';
 import { SceneIsomeres, formulePlane } from '../src/scenes/molecules/isomeres.js';
 import { planChauffage, etatChauffage, controler as controlerChauffage, temperature, relierAttente } from '../src/scenes/hydrate/deshydratation.js';
+import { parametresCuivre, blocCuivre, trancheCuivre, trancheSel, creerNuage, positionsNuage, voisinsA } from '../src/scenes/metal/reseau.js';
+import { SceneMetal } from '../src/scenes/metal/scene.js';
+import { calculerGrains, calculerMarches } from '../src/scenes/metal/macro.js';
 
 let echecs = 0, total = 0;
 function verifier(nom, condition, detail = '') {
@@ -643,6 +646,136 @@ console.log('Hydrate (fiche F-E)');
   const Rz = [0, -1, 0, 1, 0, 0, 0, 0, 1];
   const mi = interpolerRotation(I, Rz, 0.5);
   verifier('interpolation des rotations : extrémités exactes, rotation propre à mi-chemin (45°)', interpolerRotation(I, Rz, 0).every((x, k) => Math.abs(x - I[k]) < 1e-9) && interpolerRotation(I, Rz, 1).every((x, k) => Math.abs(x - Rz[k]) < 1e-9) && Math.abs(det3(mi) - 1) < 1e-9 && Math.abs(mi[0] - Math.SQRT1_2) < 1e-9);
+}
+
+console.log('Scène du métal');
+{
+  const dm = JSON.parse(readFileSync(join(RACINE, 'scenes/metal/donnees.json'), 'utf8'));
+  const a = dm.cuivre.arete_pm;
+  const { b, d: dc } = parametresCuivre(a);
+  verifier('cuivre : voisins à 255,6 pm, couches à 208,7 pm', proche(b, 255.6, 0.1) && proche(dc, 208.7, 0.1), `${b.toFixed(2)} / ${dc.toFixed(2)}`);
+  const bloc = blocCuivre(a, 2600, 2200, 5);
+  const v = voisinsA(bloc, b, 1);
+  const zMin = Math.min(...bloc.map((x) => x.pos[2]));
+  const interieurs = bloc.map((x, i) => i).filter((i) => {
+    const p = bloc[i].pos;
+    return Math.abs(p[0]) < 1300 - 2 * b && Math.abs(p[1]) < 1100 - 2 * b && p[2] < -1 && p[2] > zMin + 1;
+  });
+  verifier('empilement compact : chaque atome intérieur a 12 voisins', interieurs.length > 20 && interieurs.every((i) => v[i].length === 12), `${interieurs.length} intérieurs`);
+  // Pas d'autre atome plus près que la distance entre voisins.
+  let plusPres = Infinity;
+  for (let i = 0; i < bloc.length; i++) for (let j = i + 1; j < bloc.length; j++) {
+    const p = bloc[i].pos, q = bloc[j].pos;
+    plusPres = Math.min(plusPres, Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]));
+  }
+  verifier('aucun atome plus près que 255,6 pm', plusPres > b - 0.5, plusPres.toFixed(1));
+
+  // Glissement du cuivre : la moitié du haut décalée d'un cran retombe sur des places du réseau.
+  const tr = trancheCuivre(a, 1300, 460, 6);
+  const cle = (p) => p.map((x) => Math.round(x * 10)).join(',');
+  const grand = trancheCuivre(a, 4000, 460, 6);
+  const places = new Set(grand.map((x) => cle(x.pos)));
+  const hauts = tr.filter((x) => x.haut);
+  verifier('cuivre : après un cran, chaque atome du haut est sur une place du réseau', hauts.every((x) => places.has(cle([x.pos[0] + b, x.pos[1], x.pos[2]]))));
+  // La première couche du haut garde 3 voisins dans la couche du dessous, à 255,6 pm (même place qu'avant).
+  const k3 = Math.min(...hauts.map((x) => x.couche));
+  const dessous = grand.filter((x) => x.couche === k3 - 1);
+  const voisinsDessous = (p) => dessous.filter((q) => proche(Math.hypot(p[0] - q.pos[0], p[1] - q.pos[1], p[2] - q.pos[2]), b, 0.5)).length;
+  const milieu = hauts.filter((x) => x.couche === k3 && Math.abs(x.pos[0]) < 300 && x.pos[1] > 150 && x.pos[1] < 320);
+  verifier('cuivre : avant et après le glissement, 3 voisins dans la couche du dessous', milieu.length > 0 && milieu.every((x) => voisinsDessous(x.pos) === 3 && voisinsDessous([x.pos[0] + b, x.pos[1], x.pos[2]]) === 3), `${milieu.length} atomes testés`);
+
+  // Glissement du sel : avant, chaque ion du plan du haut est au-dessus d'un ion de charge opposée ; après un cran,
+  // au-dessus d'un ion de même charge.
+  const sel = trancheSel(dm.sel.arete_pm, ...dm.sel.ions);
+  const kt = dm.sel.ions[2] / 2;
+  const espece = new Map(sel.map((x) => [`${x.i},${x.j},${x.k}`, x.espece]));
+  const plan = sel.filter((x) => x.k === kt);
+  const avant = plan.every((x) => espece.get(`${x.i},${x.j},${kt - 1}`) !== x.espece);
+  const apres = plan.filter((x) => x.i + 1 < dm.sel.ions[0]).every((x) => espece.get(`${x.i + 1},${x.j},${kt - 1}`) === x.espece);
+  verifier('sel : charges opposées face à face avant, mêmes charges après un cran', avant && apres);
+
+  // Nuage : reste dans sa boîte (rebond en z), une tache par atome, dérive comprise.
+  const nu = creerNuage(300, [-1000, -800, -900], [1000, 800, 100], 3, [70, 190], { rebond: [false, false, true] });
+  let dehors = 0;
+  for (const t of [0, 1.3, 7.7, 55, 600]) {
+    const P = positionsNuage(nu, t, [t * 260, 0, 0]);
+    for (let k = 0; k < 300; k++) {
+      const x = P[k * 3], y = P[k * 3 + 1], z = P[k * 3 + 2];
+      if (x < -1000 - 1e-6 || x > 1000 + 1e-6 || y < -800 - 1e-6 || y > 800 + 1e-6 || z < -900 - 1e-6 || z > 100 + 1e-6) dehors++;
+    }
+  }
+  verifier('nuage : les taches restent dans leur boîte, courant compris', dehors === 0, `${dehors} hors de la boîte`);
+
+  // Grains et marches : le point visé est loin d'un joint de grain et d'une marche.
+  const grains = calculerGrains();
+  const centre = grains.find((g) => g.centre);
+  const dSeg = (p, q) => { // distance de l'origine au segment [p, q]
+    const dx = q[0] - p[0], dy = q[1] - p[1];
+    const t = Math.max(0, Math.min(1, -(p[0] * dx + p[1] * dy) / (dx * dx + dy * dy)));
+    return Math.hypot(p[0] + t * dx, p[1] + t * dy);
+  };
+  const dJoint = Math.min(...centre.poly.map((p, i) => dSeg(p, centre.poly[(i + 1) % centre.poly.length])));
+  verifier('grains : le point visé est à plus de 14 µm d\'un joint', dJoint > 14e-6, `${(dJoint * 1e6).toFixed(1)} µm`);
+  const marches = calculerMarches();
+  verifier('terrasses : le point visé est à plus de 18 nm d\'une marche (demi-diagonale de l\'écran quand les atomes apparaissent)', Math.min(...marches.map((m) => Math.abs(m.s) - m.amp)) > 18e-9);
+
+  // Scène : toutes les étapes, messages, chorégraphie, cadrage.
+  const sm = new SceneMetal(dm, null, null, null);
+  verifier('scène : une tache du nuage par atome du bloc', sm.nuageBloc.taches.length === sm.bloc.length);
+  const erreurs = [];
+  for (let i = 0; i < sm.etapes.length; i++) {
+    sm.allerEtape(i);
+    try { for (let k = 0; k < 40; k++) { sm.avancer(0.05); sm.dessiner({ l: 1280, h: 615, dpr: 1 }); } } catch (e) { erreurs.push(`${sm.etape.id} : ${e.message}`); }
+  }
+  verifier('scène : toutes les étapes avancent et se dessinent sans erreur', erreurs.length === 0, erreurs.join(' ; '));
+  sm.allerEtape(1);
+  const sansMessage = [];
+  for (let lw = -1; lw >= -8.9; lw -= 0.05) { sm.etat.largeur = 10 ** lw; if (!sm.message() || !sm.instrument()) sansMessage.push(lw.toFixed(2)); }
+  verifier('zoom : un message et un instrument à chaque échelle', sansMessage.length === 0, sansMessage.join(' '));
+  sm.allerEtape(0);
+  sm.allerEtape(1);
+  sm.basculerLecture();
+  let n = 0;
+  while (sm.etat.lecture && n < 2000) { sm.avancer(0.05); n++; }
+  verifier('zoom : la lecture va du fil aux atomes en 25 à 40 s', n * 0.05 > 25 && n * 0.05 < 40 && proche(sm.etat.largeur, dm.etapes[1].fin_lecture_m, 1e-12), `${(n * 0.05).toFixed(1)} s`);
+  sm.allerEtape(4);
+  verifier('glissement : la lecture démarre seule', sm.etat.lecture);
+  n = 0;
+  while (sm.etat.lecture && n < 1000) { sm.avancer(0.05); n++; }
+  verifier('glissement : la chorégraphie s\'arrête à la fin', sm.etat.tc === dm.glissement.fin && !sm.etat.lecture);
+  verifier('glissement : le cuivre a glissé d\'un cran, le haut du sel s\'est soulevé', proche(sm.glisseCu, b, 1e-6)
+    && sm.trSel.every((x, k) => !x.haut || sm.posTrSel[k * 3 + 2] > x.pos[2] + 100));
+  sm.allerEtape(2);
+  verifier('temps 1 : étiquettes et tailles réelles éteintes', !sm.etat.inter.etiquettes && !sm.etat.inter.tailles);
+  sm.basculer('courant');
+  verifier('courant : allume aussi les électrons', sm.etat.inter.courant && sm.etat.inter.electrons);
+  sm.basculer('electrons');
+  verifier('électrons éteints : plus de courant', !sm.etat.inter.courant && !sm.etat.inter.electrons);
+  sm.basculer('electrons');
+  sm.allerEtape(3);
+  verifier('temps 2 : étiquettes et tailles réelles allumées au départ', sm.etat.inter.etiquettes && sm.etat.inter.tailles);
+  // Cadrage du temps 2 : tous les ions et atomes dans la vue, hors des réserves, à toutes les étapes du temps 2.
+  for (const [l, h] of [[1280, 615], [1920, 935], [1024, 520], [390, 560]]) {
+    const pire = [];
+    for (const i of [3, 4, 5]) {
+      sm.allerEtape(i);
+      sm.dessiner({ l, h, dpr: 1 });
+      const e = sm.etape;
+      const tel = l <= 640 ? 1 : 0;
+      const haut = Math.min(e.reserve_haut_px[tel], 0.6 * h), bas = e.reserve_bas_px[tel];
+      const r = 181 * 1e-12 * sm.camera.pxParMetre;
+      for (const tc of [0, dm.glissement.fin]) {
+        sm.etat.tc = tc;
+        sm.appliquerGlissement();
+        const pts = [];
+        for (const A of [sm.posTrCu, sm.posTrSel]) for (let k = 0; k < A.length; k += 3) pts.push(sm.camera.projeter([A[k] * 1e-12, A[k + 1] * 1e-12, A[k + 2] * 1e-12]));
+        const x0 = Math.min(...pts.map((p) => p.x)) - r, x1 = Math.max(...pts.map((p) => p.x)) + r;
+        const y0 = Math.min(...pts.map((p) => p.y)) - r, y1 = Math.max(...pts.map((p) => p.y)) + r;
+        if (!(x0 > 0 && x1 < l - (tel ? 100 : 140) && y0 > haut - 2 && y1 < h - bas - 40)) pire.push(`${e.id} (tc ${tc}) : x ${x0.toFixed(0)}–${x1.toFixed(0)}, y ${y0.toFixed(0)}–${y1.toFixed(0)}`);
+      }
+    }
+    verifier(`métal, vue ${l} × ${h} : les deux cristaux dans la vue, hors des réserves`, pire.length === 0, pire.join(' ; '));
+  }
 }
 
 console.log('Textes');

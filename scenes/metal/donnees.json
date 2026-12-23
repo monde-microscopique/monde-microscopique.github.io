@@ -1,0 +1,267 @@
+{
+  "id": "metal",
+  "mode": "structure",
+  "interrupteurs": [
+    "etiquettes",
+    "electrons",
+    "courant",
+    "tailles"
+  ],
+  "affichage": {
+    "facteur_reduction": 0.28,
+    "vibration_pm": 10,
+    "vitesse_vibration": 0.45,
+    "fond": "#E2E9F0",
+    "couleur_support": "#CBD6E1",
+    "fond_capture": "#FFFFFF"
+  },
+  "echelle": {
+    "regle_max_m": 0.1,
+    "regle_min_m": 1e-10
+  },
+  "especes": {
+    "Cu+": {
+      "element": "Cu",
+      "charge": 1,
+      "rayon_pm": 128,
+      "couleur": "#E8731A",
+      "etiquette": "Cu⁺",
+      "source_rayon": "rayon métallique du cuivre : moitié de la distance entre deux atomes voisins dans le métal (2 × 128 = 256 pm)"
+    },
+    "Na+": {
+      "element": "Na",
+      "charge": 1,
+      "rayon_pm": 102,
+      "couleur": "#AB5CF2",
+      "etiquette": "Na⁺",
+      "source_rayon": "rayon ionique, coordinence 6 (même valeur que la scène NaCl)"
+    },
+    "Cl-": {
+      "element": "Cl",
+      "charge": -1,
+      "rayon_pm": 181,
+      "couleur": "#1E9E1E",
+      "etiquette": "Cl⁻",
+      "source_rayon": "rayon ionique, coordinence 6 (même valeur que la scène NaCl)"
+    },
+    "e-": {
+      "charge": -1,
+      "rayon_pm": 230,
+      "couleur": "#0B6E7A",
+      "etiquette": "e⁻",
+      "source_rayon": "taille d'affichage d'une tache du nuage d'électrons : une image, pas une mesure"
+    }
+  },
+  "cuivre": {
+    "arete_pm": 361.5,
+    "source_arete": "arête de la maille cubique à faces centrées du cuivre à 20 °C (361,5 pm)",
+    "bloc_pm": [
+      2600,
+      1600
+    ],
+    "couches_bloc": 5,
+    "surface_rayon_pm": 7500,
+    "couches_surface": 3,
+    "tranche_pm": [
+      1300,
+      460
+    ],
+    "couches_tranche": 6
+  },
+  "sel": {
+    "arete_pm": 564,
+    "ions": [
+      5,
+      3,
+      6
+    ],
+    "source_arete": "arête de la maille du chlorure de sodium (564 pm, même valeur que la scène NaCl)"
+  },
+  "nuage": {
+    "par_atome": 1,
+    "intensite": 0.11,
+    "vitesse_pm_s": [
+      70,
+      190
+    ],
+    "derive_pm_s": 260,
+    "intensite_tranche": 0.075
+  },
+  "zoom": {
+    "instruments": [
+      {
+        "de_m": 0.15,
+        "a_m": 0.005,
+        "texte": "instrument-oeil"
+      },
+      {
+        "de_m": 0.005,
+        "a_m": 0.0002,
+        "texte": "instrument-loupe"
+      },
+      {
+        "de_m": 0.0002,
+        "a_m": 1e-05,
+        "texte": "instrument-microscope"
+      },
+      {
+        "de_m": 1e-05,
+        "a_m": 1e-07,
+        "texte": "instrument-electronique"
+      },
+      {
+        "de_m": 1e-07,
+        "a_m": 1.2e-08,
+        "texte": "instrument-effet-tunnel"
+      },
+      {
+        "de_m": 1.2e-08,
+        "a_m": 1e-15,
+        "texte": "instrument-modele"
+      }
+    ],
+    "messages": [
+      {
+        "de_m": 0.15,
+        "a_m": 0.0016,
+        "texte": "message-fil"
+      },
+      {
+        "de_m": 0.0016,
+        "a_m": 1.2e-05,
+        "texte": "message-grains"
+      },
+      {
+        "de_m": 1.2e-05,
+        "a_m": 1.2e-08,
+        "texte": "message-terrasses"
+      },
+      {
+        "de_m": 1.2e-08,
+        "a_m": 1e-15,
+        "texte": "message-couches"
+      }
+    ]
+  },
+  "glissement": {
+    "glisse": [
+      0.8,
+      2.8
+    ],
+    "repousse": [
+      2.9,
+      3.7
+    ],
+    "fente": [
+      3.9,
+      6.0
+    ],
+    "fin": 8.5,
+    "soulevement_pm": 300,
+    "inclinaison_deg": 3.5,
+    "ecart_pm": 700,
+    "messages": [
+      {
+        "de": 0,
+        "a": 2.9,
+        "texte": "message-glissement"
+      },
+      {
+        "de": 2.9,
+        "a": 3.9,
+        "texte": "message-repulsion"
+      },
+      {
+        "de": 3.9,
+        "a": 1000,
+        "texte": "message-resultat"
+      }
+    ]
+  },
+  "etapes": [
+    {
+      "id": "question-1",
+      "type": "question",
+      "texte": "question-1",
+      "largeur_m": 0.1,
+      "temps": 1
+    },
+    {
+      "id": "zoom",
+      "type": "zoom",
+      "titre": "etape-zoom",
+      "depart_m": 0.1,
+      "min_m": 1e-09,
+      "max_m": 0.1,
+      "fin_lecture_m": 3.2e-09,
+      "duree_s": 32,
+      "temps": 1
+    },
+    {
+      "id": "electrons",
+      "type": "exploration",
+      "titre": "etape-electrons",
+      "largeur_m": 4.8e-09,
+      "min_m": 1.5e-09,
+      "max_m": 1.2e-08,
+      "temps": 1,
+      "reserve_haut_px": [
+        95,
+        20
+      ],
+      "reserve_bas_px": [
+        40,
+        110
+      ]
+    },
+    {
+      "id": "question-2",
+      "type": "question",
+      "texte": "question-2",
+      "question_haut": true,
+      "temps": 2,
+      "reserve_haut_px": [
+        205,
+        260
+      ],
+      "reserve_bas_px": [
+        24,
+        24
+      ]
+    },
+    {
+      "id": "glissement",
+      "type": "choregraphie",
+      "titre": "etape-glissement",
+      "debut": 0,
+      "fin": 8.5,
+      "min_m": 2e-09,
+      "max_m": 1.5e-08,
+      "temps": 2,
+      "reserve_haut_px": [
+        160,
+        100
+      ],
+      "reserve_bas_px": [
+        44,
+        110
+      ]
+    },
+    {
+      "id": "mise-en-commun",
+      "type": "question",
+      "texte": "question-mise-en-commun",
+      "question_haut": true,
+      "sans_note": true,
+      "temps": 2,
+      "reserve_haut_px": [
+        215,
+        250
+      ],
+      "reserve_bas_px": [
+        24,
+        24
+      ]
+    }
+  ]
+}

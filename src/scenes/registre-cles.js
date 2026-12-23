@@ -39,6 +39,16 @@ export const SCENES = {
       ...clesReferencees(d.etapes || []),
     ])],
   },
+  metal: {
+    cles: (d) => [...new Set([
+      'titre', 'sous-titre', 'simplifications', 'instrument-modele',
+      'message-electrons', 'message-courant', 'message-sans-electrons', 'aide-electrons', 'aide-courant',
+      'legende-cuivre', 'legende-sel', 'resultat-cuivre', 'resultat-sel', 'sens-electrons',
+      ...clesReferencees(d.etapes || []),
+      ...clesReferencees(d.zoom || {}),
+      ...clesReferencees(d.glissement || {}),
+    ])],
+  },
   isomeres: {
     cles: (d) => [...new Set([
       'titre', 'sous-titre', 'simplifications', 'instrument-modele', 'molecule-a', 'molecule-b', 'atomes-superposes', 'sans-h',

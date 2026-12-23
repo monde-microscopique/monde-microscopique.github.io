@@ -115,6 +115,25 @@ void main() {
   gl_FragColor = vec4(vCouleur * a, a);
 }`;
 
+// Nuage : tache floue et translucide, sans contour (densité gaussienne). Des centaines de taches qui dérivent
+// forment le « nuage » d'électrons mobiles d'un métal ; aucune ne se lit comme une bille. Elle n'écrit pas
+// dans la profondeur : les cations placés devant la cachent.
+const FS_NUAGE = `
+precision mediump float;
+uniform vec3 uBrume;
+uniform float uIntensite;
+varying vec2 vUV;
+varying float vZ, vR, vRpx;
+varying vec3 vCouleur, vEtat;
+void main() {
+  float r = length(vUV);
+  if (r > 1.0) discard;
+  float a = uIntensite * exp(-3.2 * r * r) * (1.0 - smoothstep(0.8, 1.0, r)) * (1.0 - vEtat.x);
+  a *= 1.0 - smoothstep(uBrume.x, uBrume.y, vZ) * uBrume.z * 0.6;
+  if (a < 0.003) discard;
+  gl_FragColor = vec4(vCouleur * a, a);
+}`;
+
 // Bâton : aCoin.x = position le long du bâton (0 en A, 1 en B), aCoin.y = côté (−1 ou 1).
 const VS_BATON = `
 attribute vec3 aA;
@@ -457,6 +476,7 @@ export class Rendu {
     this.prSphere = programme(gl, VS_SPHERE, FS_SPHERE(!!ext));
     this.prHalo = programme(gl, VS_SPHERE, FS_HALO);
     this.prFantome = programme(gl, VS_SPHERE, FS_FANTOME);
+    this.prNuage = programme(gl, VS_SPHERE, FS_NUAGE);
     this.prBaton = programme(gl, VS_BATON, FS_BATON(!!ext));
     this.prEtiq = programme(gl, VS_ETIQ, FS_ETIQ);
     this.prBoite = programme(gl, VS_BOITE, FS_BOITE);
@@ -469,11 +489,16 @@ export class Rendu {
 
   // options.halo : sphères dessinées en halos translucides, de rayon fixe (non réduit par le facteur).
   // options.fantome : contours en tirets, de rayon fixe (non réduit par le facteur).
+  // options.nuage : taches floues (électrons mobiles), de rayon fixe ; lot.intensite règle leur densité ;
+  // options.devant : le nuage passe devant tout (voile), sans être caché par les sphères.
   creerLot(spheres, options = {}) {
     const lot = new Lot(this.gl, spheres, !!options.dynamique);
     lot.spheres = spheres;
     lot.halo = !!options.halo;
     lot.fantome = !!options.fantome;
+    lot.nuage = !!options.nuage;
+    lot.devant = !!options.devant;
+    lot.intensite = options.intensite ?? 0.16;
     this.lots.push(lot);
     return lot;
   }
@@ -623,7 +648,7 @@ export class Rendu {
     gl.useProgram(ps.p);
     communs(ps);
     gl.depthMask(true);
-    for (const lot of this.lots) if (lot.visible && lot.n && !lot.halo && !lot.fantome) dessinerLot(ps, lot);
+    for (const lot of this.lots) if (lot.visible && lot.n && !lot.halo && !lot.fantome && !lot.nuage) dessinerLot(ps, lot);
     detacher(ps);
 
     // Fantômes après les sphères, sans écrire la profondeur : cachés par les atomes placés devant eux.
@@ -636,6 +661,24 @@ export class Rendu {
       gl.depthMask(false);
       for (const lot of fantomes) dessinerLot(pf, lot);
       detacher(pf);
+      gl.depthMask(true);
+    }
+
+    // Nuages après les sphères, sans écrire la profondeur : cachés par les cations placés devant eux.
+    const nuages = this.lots.filter((lot) => lot.visible && lot.n && lot.nuage);
+    if (nuages.length) {
+      const pn = this.prNuage;
+      gl.useProgram(pn.p);
+      communs(pn);
+      gl.uniform1f(pn.uniformes.uFacteur, 1);
+      gl.depthMask(false);
+      for (const lot of nuages) {
+        gl.uniform1f(pn.uniformes.uIntensite, lot.intensite);
+        if (lot.devant) gl.disable(gl.DEPTH_TEST);
+        dessinerLot(pn, lot);
+        if (lot.devant) gl.enable(gl.DEPTH_TEST);
+      }
+      detacher(pn);
       gl.depthMask(true);
     }
 

@@ -39,6 +39,9 @@ try {
   await page.goto(url + '#isomeres');
   await page.waitForTimeout(200);
   verifier('scène « isomères » (brouillon) inaccessible sans ?brouillon', (await page.locator('.non-publiee').count()) === 1);
+  await page.goto(url + '#metal');
+  await page.waitForTimeout(200);
+  verifier('scène « métal » (brouillon) inaccessible sans ?brouillon', (await page.locator('.non-publiee').count()) === 1);
   await page.goto(url + '#hydrate');
   await page.reload();
   await attendre(page);
@@ -52,7 +55,7 @@ try {
   await page.goto(url + '?brouillon');
   await page.reload();
   await attendre(page);
-  verifier('mode brouillon : les 4 scènes sont listées', (await page.locator('.carte-scene').count()) === 4);
+  verifier('mode brouillon : les 5 scènes sont listées', (await page.locator('.carte-scene').count()) === 5);
 
   console.log('Scène NaCl, temps 1 (WebGL)');
   await page.goto(url + '?brouillon#nacl');
@@ -561,6 +564,105 @@ try {
     return n;
   });
   verifier('isomères, mode 2D : molécule et contours de la superposition dessinés', pixI > 100 && (await etatI()).sup === 1, String(pixI));
+  await page.context().close();
+
+
+  console.log('Scène « Le métal » (fiche L-E)');
+  page = await nouvellePage();
+  await page.goto(url + '?brouillon#metal');
+  await attendre(page);
+  const etatM = () => page.evaluate(() => {
+    const s = window.__monde.scene;
+    return { etape: s.etape.id, fige: s.fige, inter: { ...s.etat.inter }, largeur: s.etat.largeur, lecture: s.etat.lecture, tc: s.etat.tc, avant: s.camera.base.avant.slice() };
+  });
+  // Pixels dessinés dans une couche (un pixel sur 7). Couche WebGL : on redessine et on lit dans la même tâche,
+  // avant que le navigateur n'efface l'image.
+  const pixelsCouche = (classe) => page.evaluate((classe) => {
+    const c = document.querySelector(classe);
+    const t = document.createElement('canvas'); t.width = c.width; t.height = c.height;
+    const k = t.getContext('2d');
+    if (classe === '.couche-gl' && !window.__monde.rendu.mode2d) window.__monde.scene.dessiner(window.__monde.ecran());
+    k.drawImage(c, 0, 0);
+    const d = k.getImageData(0, 0, c.width, c.height).data;
+    let n = 0;
+    for (let i = 3; i < d.length; i += 4 * 7) if (d[i] > 0) n++;
+    return n;
+  }, classe);
+  let eM = await etatM();
+  verifier('métal : la scène commence par la question 1, figée', eM.etape === 'question-1' && eM.fige && await page.locator('.question').isVisible() && !(await page.locator('.question').innerText()).includes('null'));
+  let interM = await page.locator('.inter:not([hidden])').allInnerTexts();
+  verifier('métal : pendant la question, ni « Électrons mobiles » ni « Courant »', interM.length === 2 && !interM.some((t) => /Électrons|Courant/.test(t)), interM.join(' | '));
+  await page.locator('.question button').click();
+  await page.keyboard.press(' ');
+  await page.waitForTimeout(1200);
+  eM = await etatM();
+  verifier('métal : « Lecture » lance le zoom depuis 10 cm', eM.etape === 'zoom' && eM.lecture && eM.largeur < 0.06, JSON.stringify({ e: eM.etape, l: eM.largeur }));
+  verifier('métal : message du fil au début du zoom', /fil de cuivre/.test(await page.locator('.message').innerText()));
+  await page.evaluate(() => { const s = window.__monde.scene; s.etat.lecture = false; s.etat.largeur = 1e-4; });
+  await page.waitForTimeout(250);
+  verifier('métal : à 100 µm, les grains (message et instrument)', /grains/.test(await page.locator('.message').innerText()) && /microscope/.test(await page.locator('.instrument').innerText()));
+  await page.evaluate(() => { window.__monde.scene.etat.largeur = 3.2e-9; });
+  await page.waitForTimeout(300);
+  verifier('métal : à 3,2 nm, les atomes sont dessinés et le dessin du fil a disparu', Number(await page.locator('.couche-gl').evaluate((c) => c.style.opacity)) > 0.99 && await pixelsCouche('.couche-gl') > 100);
+  await page.keyboard.press('ArrowRight');
+  await page.waitForTimeout(2000);
+  eM = await etatM();
+  verifier('métal : étape « électrons », vue de biais et nuage allumé', eM.etape === 'electrons' && eM.avant[2] < -0.5 && eM.avant[1] > 0.4 && eM.inter.electrons, JSON.stringify(eM.avant));
+  interM = await page.locator('.inter:not([hidden])').allInnerTexts();
+  verifier('métal : 4 interrupteurs à l\'étape « électrons »', interM.length === 4 && interM.some((t) => /Courant/.test(t)), interM.join(' | '));
+  const vide = await pixelsCouche('.couche-atome');
+  await page.keyboard.press('b');
+  await page.waitForTimeout(300);
+  eM = await etatM();
+  verifier('métal : « Courant » (B) : bornes dessinées, message de la pile', eM.inter.courant && eM.inter.electrons && /pile/.test(await page.locator('.message').innerText()) && await pixelsCouche('.couche-atome') > vide + 200);
+  await page.keyboard.press('n');
+  await page.waitForTimeout(200);
+  eM = await etatM();
+  verifier('métal : sans électrons (N), plus de courant, message de la liaison métallique', !eM.inter.electrons && !eM.inter.courant && /liaison métallique/.test(await page.locator('.message').innerText()));
+  await page.keyboard.press('n');
+  await page.keyboard.press('ArrowRight');
+  await page.waitForTimeout(300);
+  eM = await etatM();
+  verifier('métal : question 2 en haut de la vue, étiquettes et tailles réelles allumées', eM.etape === 'question-2' && await page.locator('.question.question-haut').count() === 1 && eM.inter.etiquettes && eM.inter.tailles);
+  verifier('métal : légendes « cuivre » et « chlorure de sodium » dessinées sous les cristaux', await pixelsCouche('.couche-atome') > 150);
+  await page.locator('.question button').click();
+  await page.waitForTimeout(400);
+  eM = await etatM();
+  verifier('métal : le glissement démarre seul', eM.etape === 'glissement' && eM.lecture && eM.tc > 0.1);
+  verifier('métal : l\'adresse suit l\'étape', (await page.evaluate(() => location.hash)) === '#metal/glissement');
+  await page.evaluate(() => { const s = window.__monde.scene; s.etat.tc = 8.5; s.etat.lecture = false; });
+  await page.waitForTimeout(200);
+  verifier('métal : à la fin, « Le sel se fend »', /sel se fend/.test(await page.locator('.message').innerText()));
+  await page.keyboard.press('ArrowRight');
+  await page.waitForTimeout(200);
+  const finM = await page.locator('.question').innerText();
+  verifier('métal : mise en commun affichée, sans « null » ni bouton « observer »', /conduit-il le courant/.test(finM) && !finM.includes('null') && await page.locator('.question button').count() === 0, finM.slice(0, 60));
+  const [captureM] = await Promise.all([page.waitForEvent('download'), page.locator('button', { hasText: 'Capture' }).click()]);
+  verifier('métal : capture téléchargée', /metal-mise-en-commun\.png$/.test(captureM.suggestedFilename()), captureM.suggestedFilename());
+  const nM = await page.evaluate(() => window.__monde.scene.etapes.length);
+  for (let i = 0; i < nM; i++) {
+    await page.evaluate((i) => { window.__monde.scene.allerEtape(i); }, i);
+    for (const k of ['e', 't', 'n', 'b']) { await page.keyboard.press(k); await page.waitForTimeout(30); await page.keyboard.press(k); }
+    await page.waitForTimeout(40);
+  }
+  verifier(`métal : les interrupteurs fonctionnent aux ${nM} étapes, sans erreur`, erreurs.length === 0, erreurs.join(' | '));
+  await page.goto(url + '?brouillon&2d#metal/electrons');
+  await page.reload();
+  await attendre(page);
+  await page.waitForTimeout(1900);
+  verifier('métal, mode 2D : cations et nuage dessinés', await pixelsCouche('.couche-gl') > 100);
+  await page.context().close();
+  page = await nouvellePage({ viewport: { width: 390, height: 760 }, hasTouch: true, isMobile: true });
+  await page.goto(url + '?brouillon#metal/glissement');
+  await attendre(page);
+  await page.waitForTimeout(300);
+  const dansVue = await page.evaluate(() => {
+    const s = window.__monde.scene, r = document.querySelector('.vue').getBoundingClientRect();
+    const pts = [];
+    for (const A of [s.posTrCu, s.posTrSel]) for (let k = 0; k < A.length; k += 3) pts.push(s.camera.projeter([A[k] * 1e-12, A[k + 1] * 1e-12, A[k + 2] * 1e-12]));
+    return pts.every((p) => p.x > 0 && p.x < r.width && p.y > 0 && p.y < r.height);
+  });
+  verifier('métal, téléphone : les deux cristaux du glissement sont dans la vue', dansVue);
   await page.context().close();
 
   // Critère 6 : au doigt (écran tactile de téléphone).
