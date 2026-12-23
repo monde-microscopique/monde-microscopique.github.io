@@ -1,6 +1,6 @@
 # Avancement
 
-Mis à jour le 11 décembre 2026. Documents de référence (hors dépôt) : `monde-micro-protocole-execution.md`, `monde-micro-dossier-de-conception.md` (v0.3), `monde-micro-fiche-scene-nacl.md` (v0.6), `monde-micro-fiches-lot1-ch4-ch5.md` (fiches du chapitre 4), `monde-micro-revision-2026-11-16.md`, `monde-micro-insertion-polycopie.md`.
+Mis à jour le 23 décembre 2026. Documents de référence (hors dépôt) : `monde-micro-protocole-execution.md`, `monde-micro-dossier-de-conception.md` (v0.3), `monde-micro-fiche-scene-nacl.md` (v0.6), `monde-micro-fiches-lot1-ch4-ch5.md` (fiches du chapitre 4), `monde-micro-revision-2026-11-16.md`, `monde-micro-insertion-polycopie.md`.
 
 ## Scènes
 
@@ -15,8 +15,9 @@ Mis à jour le 11 décembre 2026. Documents de référence (hors dépôt) : `mon
 
 1. **J1a — le zoom, seul (accepté).** C'est le point le plus risqué du projet : il est livré en premier. À relire : https://monde-microscopique.github.io/?brouillon#nacl
 2. J1b — la dissolution (temps 2) : première version le 16.11.2026 (refusée : « voyageurs dans un train ») ; refaite le même jour sur le modèle de la diffusion, puis retouchée (eau compacte, vraies tailles, 6 molécules par ion, étiquettes O et H), en relecture.
-3. **Chapitre 4 (rang 1 du protocole), dans l'ordre décidé par Roger le 18.11.2026 : F-E (hydrate, livrée le 18.11.2026, validée le 11.12.2026), F-D avec la visionneuse F-A (livrée le 20.11.2026), puis F-C, F-B.** F-B (isomères) livrée le 11.12.2026 à la demande de Roger, avant F-C.
-4. J1c — finitions : niveau avancé, suivre une particule, fichier HTML unique de repli, réglages de fluidité sur téléphone réel.
+3. **Chapitre 4 (rang 1 du protocole), dans l'ordre décidé par Roger le 18.11.2026 : F-E (hydrate, livrée le 18.11.2026, validée le 11.12.2026), F-D avec la visionneuse F-A (livrée le 20.11.2026), puis F-C, F-B.** F-B (isomères) livrée le 11.12.2026 à la demande de Roger, avant F-C. **F-C (H cachés) abandonnée le 23.12.2026** : chapitre 4 terminé en classe, activité déjà faite. Composition et isomères ne servent plus qu'en révision : leur validation n'est pas urgente.
+4. **Chapitre 5 (rang 2), décisions de Roger du 23.12.2026.** Ordre : (1) le métal, `#metal` (fiche L-E : zoom sur un fil de cuivre, couche qui glisse dans le cuivre puis dans le sel, conduction), en premier car rien d'autre ne montre la cause ; (2) du transfert d'électrons au réseau, `#ionique` (fiche L-B corrigée par la révision du 16.11). Au 5.4, le temps 1 de la scène NaCl sert tel quel (à valider par Roger avant le cours). Au 5.5, simulation PhET « Polarité des molécules » (externe). Reportées : H₂ et liaisons multiples (L-A), degrés d'oxydation (L-F). Abandonnée : liaison dative (L-G), notion non essentielle. Les adresses `#nacl`, `#ionique` et `#metal` sont imprimées en codes QR dans `ch5-liaisons_v4.tex` : **ne plus les changer**.
+5. J1c — finitions : niveau avancé, suivre une particule, fichier HTML unique de repli, réglages de fluidité sur téléphone réel.
 
 ## Contrôles automatiques
 
@@ -51,4 +52,8 @@ Non vérifiable automatiquement : fluidité sur un vrai téléphone d'entrée de
 - Scène des isomères : garder la paire des hormones ? noms cachés jusqu'à la superposition ? formule topologique au chapitre 4 ? formulations de la question 4 et de sa conclusion ? contours en tirets lisibles au beamer ?
 
 - Isotope du chlore : ³⁵Cl repris de l'artefact de Roger (défi 2) ; à confirmer.
+- Scène NaCl : à valider avant le cours du 5.4 (le code QR du polycopié ouvre `#nacl` sans `?brouillon`) ; sinon, séparer le temps 1 en scène à part.
+- Simulations PhET (liste envoyée à Roger le 23.12.2026) : page du site pour chacune, ou code QR direct vers PhET dans le polycopié (recommandé : QR direct, rien à construire).
+- Dates des cours de janvier et février 2027 : à fournir pour caler les scènes du chapitre 5.
+- Réglé le 23.12.2026 : le site s'ouvre sur les laptops des apprentis ; contrôle des valeurs « de mémoire » contre les tables CRM jugé sans importance réelle (elles restent signalées dans les panneaux).
 - Retour sur le temps 1 : voir le panneau « À contrôler par Roger » et `docs/tester-une-scene.md`.
