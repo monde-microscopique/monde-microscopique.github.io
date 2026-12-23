@@ -10,8 +10,9 @@ import { SceneHydrate } from './scenes/hydrate/scene.js';
 import { SceneMolecules } from './scenes/molecules/scene.js';
 import { SceneIsomeres } from './scenes/molecules/isomeres.js';
 import { SceneMetal } from './scenes/metal/scene.js';
+import { SceneIonique } from './scenes/ionique/scene.js';
 
-const CLASSES = { nacl: SceneNaCl, hydrate: SceneHydrate, composition: SceneMolecules, isomeres: SceneIsomeres, metal: SceneMetal };
+const CLASSES = { nacl: SceneNaCl, hydrate: SceneHydrate, composition: SceneMolecules, isomeres: SceneIsomeres, metal: SceneMetal, ionique: SceneIonique };
 
 const brouillon = new URLSearchParams(location.search).has('brouillon');
 const textes = new Textes(contenu, brouillon);

@@ -19,6 +19,7 @@ import { SceneIsomeres, formulePlane } from '../src/scenes/molecules/isomeres.js
 import { planChauffage, etatChauffage, controler as controlerChauffage, temperature, relierAttente } from '../src/scenes/hydrate/deshydratation.js';
 import { parametresCuivre, blocCuivre, trancheCuivre, trancheSel, creerNuage, positionsNuage, voisinsA } from '../src/scenes/metal/reseau.js';
 import { SceneMetal } from '../src/scenes/metal/scene.js';
+import { SceneIonique } from '../src/scenes/ionique/scene.js';
 import { calculerGrains, calculerMarches } from '../src/scenes/metal/macro.js';
 
 let echecs = 0, total = 0;
@@ -775,6 +776,105 @@ console.log('Scène du métal');
       }
     }
     verifier(`métal, vue ${l} × ${h} : les deux cristaux dans la vue, hors des réserves`, pire.length === 0, pire.join(' ; '));
+  }
+}
+
+console.log('Scène « Du transfert d\'électrons au réseau »');
+{
+  const di = JSON.parse(readFileSync(join(RACINE, 'scenes/ionique/donnees.json'), 'utf8'));
+  const esp = di.especes;
+  const si = new SceneIonique(di, null, null, null);
+  // Transferts : charge conservée, tailles qui changent dans le bon sens, ions au contact à la fin.
+  for (const [nom, t] of Object.entries(di.transferts)) {
+    const charge = t.atomes.reduce((x, a) => x + esp[a.ion].charge, 0);
+    const cedes = t.electrons.length;
+    const parDonneur = t.atomes.map((a, q) => t.electrons.filter((e) => e.de[0] === q).length);
+    const parAccepteur = t.atomes.map((a, q) => t.electrons.filter((e) => e.vers[0] === q).length);
+    const chargesOk = t.atomes.every((a, q) => esp[a.ion].charge === parDonneur[q] - parAccepteur[q]);
+    verifier(`${nom} : charge totale nulle, chaque ion a la charge des électrons cédés ou captés`, charge === 0 && chargesOk && cedes === parAccepteur.reduce((x, y) => x + y, 0));
+    const tailles = t.atomes.every((a) => (esp[a.ion].charge > 0 ? esp[a.ion].rayon_pm < esp[a.espece].rayon_pm : esp[a.ion].rayon_pm > esp[a.espece].rayon_pm));
+    verifier(`${nom} : le cation est plus petit que l'atome, l'anion plus gros`, tailles);
+    // Notation de Lewis : électrons de valence (point 1, trait 2) avant ; octet de l'anion et cation sans électron après.
+    const compte = (m) => Object.values(m).reduce((x, v) => x + (v === 'point' ? 1 : 2), 0);
+    const valence = { Na: 1, Cl: 7, Ca: 2 };
+    verifier(`${nom} : électrons de valence corrects en notation de Lewis (Na 1, Cl 7, Ca 2)`, t.atomes.every((a) => compte(a.lewis) === valence[a.espece]));
+    const g = si.groupes[nom];
+    si.appliquerTransfert(g, t.fin);
+    const apres = si.marques(g);
+    verifier(`${nom} : après le transfert, l'anion a 8 électrons, le cation aucun`, t.atomes.every((a, q) => compte(apres[q]) === (esp[a.ion].charge < 0 ? 8 : 0)));
+    const contacts = [];
+    for (let q = 0; q + 1 < t.atomes.length; q++) contacts.push(Math.abs(g.pos[(q + 1) * 3] - g.pos[q * 3]) - g.rayons[q] - g.rayons[q + 1]);
+    verifier(`${nom} : à la fin, les ions voisins se touchent (± 1 pm)`, contacts.every((x) => Math.abs(x) < 1), contacts.map((x) => x.toFixed(1)).join(' '));
+    si.appliquerTransfert(g, 0);
+    const avant = [];
+    for (let q = 0; q + 1 < t.atomes.length; q++) avant.push(Math.abs(g.pos[(q + 1) * 3] - g.pos[q * 3]) - g.rayons[q] - g.rayons[q + 1]);
+    verifier(`${nom} : au départ, les atomes sont séparés (plus de 250 pm entre leurs bords)`, avant.every((x) => x > 250), avant.map((x) => x.toFixed(0)).join(' '));
+  }
+  // Cristal : 1728 ions, autant de Na⁺ que de Cl⁻ ; chaque ion intérieur a 6 voisins de charge opposée à 282 pm ;
+  // la paire du départ est au centre, et le partenaire du Na⁺ n'est qu'un de ses 6 voisins.
+  const n = di.cristal.ions_par_arete;
+  const na = si.cristal.filter((x) => x.espece === 'Na+').length;
+  verifier('cristal : 12 × 12 × 12 ions, autant de Na⁺ que de Cl⁻', si.cristal.length === n ** 3 && na * 2 === n ** 3);
+  const interieurs = si.cristal.map((x, q) => q).filter((q) => { const x = si.cristal[q]; return [x.i, x.j, x.k].every((v) => v > 0 && v < n - 1); });
+  const okVoisins = interieurs.every((q) => si.voisins[q].length === 6 && si.voisins[q].every((v) => si.cristal[v].espece !== si.cristal[q].espece
+    && proche(Math.hypot(...si.cristal[v].pos.map((c, k) => c - si.cristal[q].pos[k])), 282, 0.01)));
+  verifier('cristal : chaque ion intérieur a 6 voisins de charge opposée, à 282 pm', okVoisins);
+  const [qa, qb] = si.paire;
+  verifier('cristal : la paire du départ (Na⁺, Cl⁻) est au centre, aux positions de la fin du transfert', si.cristal[qa].espece === 'Na+' && si.cristal[qb].espece === 'Cl-'
+    && proche(si.cristal[qa].pos[0], -141, 0.5) && proche(si.cristal[qb].pos[0], 141, 0.5) && si.voisins[qa].includes(qb) && si.voisins[qa].length === 6);
+  verifier('cristal : tous les ions sont arrivés avant la fin de la construction', si.vols.every((v) => v.debut + di.cristal.vol_s <= si.finCristal - 2));
+  // Déroulé complet, messages, compteurs.
+  const ecranI = { l: 1280, h: 615, dpr: 1 };
+  const erreursI = [];
+  for (let i = 0; i < si.etapes.length; i++) {
+    si.allerEtape(i);
+    try { for (let k = 0; k < 40; k++) { si.avancer(0.05); si.dessiner(ecranI); } } catch (e) { erreursI.push(`${si.etape.id} : ${e.message}`); }
+  }
+  verifier('ionique : toutes les étapes avancent et se dessinent sans erreur', erreursI.length === 0, erreursI.join(' ; '));
+  si.allerEtape(1);
+  verifier('ionique : le transfert démarre seul', si.etat.lecture);
+  let k = 0;
+  while (si.etat.lecture && k < 1000) { si.avancer(0.05); k++; }
+  const l1 = si.lignesCompteurs((c) => c).lignes;
+  verifier('NaCl : à la fin, 1 électron cédé, 1 capté', l1[0].valeur === 1 && l1[1].valeur === 1);
+  si.allerEtape(2);
+  k = 0;
+  while (si.etat.lecture && k < 1000) { si.avancer(0.05); k++; }
+  const l2 = si.lignesCompteurs((c) => c).lignes;
+  verifier('CaCl₂ : à la fin, 2 électrons cédés, 2 captés', l2[0].valeur === 2 && l2[1].valeur === 2);
+  si.allerEtape(4);
+  k = 0;
+  while (si.etat.lecture && k < 2000) { si.avancer(0.05); si.dessiner(ecranI); k++; }
+  const l3 = si.lignesCompteurs((c) => c).lignes;
+  verifier('construction : à la fin, 864 Na⁺, 864 Cl⁻, charge totale nulle', l3[0].valeur === 864 && l3[1].valeur === 864 && l3[2] && l3[2].valeur === 0, JSON.stringify(l3));
+  const W = si.etat.largeur;
+  verifier('construction : la vue finit resserrée sur la paire (moins de 5 nm)', W < 5e-9, `${(W * 1e9).toFixed(2)} nm`);
+  si.allerEtape(5);
+  verifier('voisins : « Voisins » allumé, Na⁺ du départ choisi, message des 6 Cl⁻', si.etat.inter.voisins && si.selection === qa && si.message().cle === 'message-voisins-na');
+  const cible = si.voisins[qa][2];
+  const pc = si.camera.projeter(si.cristal[cible].pos.map((v) => v * 1e-12));
+  const choisi = si.cliquer(pc.x, pc.y);
+  verifier('voisins : toucher un ion le choisit (ou un ion devant lui)', choisi && si.cristal[si.selection].espece !== undefined);
+  // Cadrage : au temps 1, atomes et ions dans la vue, hors des réserves, notation de Lewis comprise.
+  for (const [l, h] of [[1280, 615], [1920, 935], [1024, 520], [390, 560]]) {
+    const pire = [];
+    for (const i of [0, 1, 2]) {
+      si.allerEtape(i);
+      si.dessiner({ l, h, dpr: 1 });
+      const e = si.etape;
+      const t = l <= 640 ? 1 : 0;
+      const haut = Math.min(e.reserve_haut_px[t], 0.6 * h), bas = e.reserve_bas_px[t];
+      const g = si.groupe;
+      for (const tc of [0, g.t.fin]) {
+        si.appliquerTransfert(g, tc);
+        const kpx = si.camera.pxParMetre * 1e-12;
+        const bords = g.t.atomes.map((a, q) => { const p = si.camera.projeter([g.pos[q * 3] * 1e-12, 0, 0]); const r = g.rayons[q] * kpx + 20; return [p.x - r, p.x + r, p.y - r, p.y + r]; });
+        const x0 = Math.min(...bords.map((b) => b[0])), x1 = Math.max(...bords.map((b) => b[1]));
+        const y0 = Math.min(...bords.map((b) => b[2])), y1 = Math.max(...bords.map((b) => b[3]));
+        if (!(x0 > 0 && x1 < l - (t ? 100 : 140) && y0 > haut && y1 < h - bas)) pire.push(`${e.id} (tc ${tc}) : x ${x0.toFixed(0)}–${x1.toFixed(0)}, y ${y0.toFixed(0)}–${y1.toFixed(0)}`);
+      }
+    }
+    verifier(`ionique, vue ${l} × ${h} : atomes et notation de Lewis dans la vue, hors des réserves`, pire.length === 0, pire.join(' ; '));
   }
 }
 

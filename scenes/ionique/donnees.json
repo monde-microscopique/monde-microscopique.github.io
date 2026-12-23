@@ -1,0 +1,421 @@
+{
+  "id": "ionique",
+  "mode": "structure",
+  "interrupteurs": [
+    "etiquettes",
+    "voisins",
+    "compteurs",
+    "tailles"
+  ],
+  "affichage": {
+    "facteur_reduction": 0.28,
+    "vibration_pm": 10,
+    "vitesse_vibration": 0.45,
+    "fond": "#E2E9F0",
+    "couleur_support": "#CBD6E1",
+    "fond_capture": "#FFFFFF"
+  },
+  "echelle": {
+    "regle_max_m": 1e-07,
+    "regle_min_m": 1e-10
+  },
+  "especes": {
+    "Na": {
+      "element": "Na",
+      "charge": 0,
+      "rayon_pm": 166,
+      "couleur": "#AB5CF2",
+      "etiquette": "Na",
+      "source_rayon": "rayon covalent, de mémoire (ordre de grandeur, à contrôler) : on ne tire de la scène que des comparaisons"
+    },
+    "Cl": {
+      "element": "Cl",
+      "charge": 0,
+      "rayon_pm": 102,
+      "couleur": "#1E9E1E",
+      "etiquette": "Cl",
+      "source_rayon": "rayon covalent, de mémoire (ordre de grandeur, à contrôler) : on ne tire de la scène que des comparaisons"
+    },
+    "Ca": {
+      "element": "Ca",
+      "charge": 0,
+      "rayon_pm": 176,
+      "couleur": "#4F7FD8",
+      "etiquette": "Ca",
+      "source_rayon": "rayon covalent, de mémoire (ordre de grandeur, à contrôler) : on ne tire de la scène que des comparaisons"
+    },
+    "Na+": {
+      "element": "Na",
+      "charge": 1,
+      "rayon_pm": 102,
+      "couleur": "#AB5CF2",
+      "etiquette": "Na⁺",
+      "source_rayon": "rayon ionique, coordinence 6 (même valeur que les scènes NaCl et du métal)"
+    },
+    "Cl-": {
+      "element": "Cl",
+      "charge": -1,
+      "rayon_pm": 181,
+      "couleur": "#1E9E1E",
+      "etiquette": "Cl⁻",
+      "source_rayon": "rayon ionique, coordinence 6 (même valeur que les scènes NaCl et du métal)"
+    },
+    "Ca2+": {
+      "element": "Ca",
+      "charge": 2,
+      "rayon_pm": 100,
+      "couleur": "#4F7FD8",
+      "etiquette": "Ca²⁺",
+      "source_rayon": "rayon ionique, coordinence 6 (même valeur que les scènes NaCl et du métal)"
+    }
+  },
+  "transferts": {
+    "nacl": {
+      "atomes": [
+        {
+          "espece": "Na",
+          "ion": "Na+",
+          "x0": -420,
+          "x1": -141.5,
+          "lewis": {
+            "droite": "point"
+          }
+        },
+        {
+          "espece": "Cl",
+          "ion": "Cl-",
+          "x0": 420,
+          "x1": 141.5,
+          "lewis": {
+            "gauche": "point",
+            "haut": "trait",
+            "droite": "trait",
+            "bas": "trait"
+          }
+        }
+      ],
+      "electrons": [
+        {
+          "de": [
+            0,
+            "droite"
+          ],
+          "vers": [
+            1,
+            "gauche"
+          ],
+          "t": [
+            0.8,
+            2.8
+          ]
+        }
+      ],
+      "morph": [
+        2.9,
+        4.5
+      ],
+      "attraction": [
+        4.6,
+        6.6
+      ],
+      "fin": 9.5,
+      "messages": [
+        {
+          "de": 0,
+          "a": 0.8,
+          "texte": "message-nacl-depart"
+        },
+        {
+          "de": 0.8,
+          "a": 2.9,
+          "texte": "message-nacl-transfert"
+        },
+        {
+          "de": 2.9,
+          "a": 4.6,
+          "texte": "message-nacl-ions"
+        },
+        {
+          "de": 4.6,
+          "a": 6.8,
+          "texte": "message-nacl-attraction"
+        },
+        {
+          "de": 6.8,
+          "a": 1000,
+          "texte": "message-nacl-fin"
+        }
+      ]
+    },
+    "cacl2": {
+      "atomes": [
+        {
+          "espece": "Cl",
+          "ion": "Cl-",
+          "x0": -560,
+          "x1": -281,
+          "lewis": {
+            "droite": "point",
+            "haut": "trait",
+            "gauche": "trait",
+            "bas": "trait"
+          }
+        },
+        {
+          "espece": "Ca",
+          "ion": "Ca2+",
+          "x0": 0,
+          "x1": 0,
+          "lewis": {
+            "gauche": "point",
+            "droite": "point"
+          }
+        },
+        {
+          "espece": "Cl",
+          "ion": "Cl-",
+          "x0": 560,
+          "x1": 281,
+          "lewis": {
+            "gauche": "point",
+            "haut": "trait",
+            "droite": "trait",
+            "bas": "trait"
+          }
+        }
+      ],
+      "electrons": [
+        {
+          "de": [
+            1,
+            "gauche"
+          ],
+          "vers": [
+            0,
+            "droite"
+          ],
+          "t": [
+            0.8,
+            2.6
+          ]
+        },
+        {
+          "de": [
+            1,
+            "droite"
+          ],
+          "vers": [
+            2,
+            "gauche"
+          ],
+          "t": [
+            2.8,
+            4.6
+          ]
+        }
+      ],
+      "morph": [
+        4.7,
+        6.3
+      ],
+      "attraction": [
+        6.4,
+        8.4
+      ],
+      "fin": 11.5,
+      "messages": [
+        {
+          "de": 0,
+          "a": 0.8,
+          "texte": "message-cacl2-depart"
+        },
+        {
+          "de": 0.8,
+          "a": 4.7,
+          "texte": "message-cacl2-transfert"
+        },
+        {
+          "de": 4.7,
+          "a": 6.4,
+          "texte": "message-cacl2-ions"
+        },
+        {
+          "de": 6.4,
+          "a": 8.6,
+          "texte": "message-cacl2-attraction"
+        },
+        {
+          "de": 8.6,
+          "a": 1000,
+          "texte": "message-cacl2-fin"
+        }
+      ]
+    }
+  },
+  "cristal": {
+    "arete_pm": 564,
+    "ions_par_arete": 12,
+    "paire": [
+      [
+        5,
+        5,
+        5
+      ],
+      [
+        6,
+        5,
+        5
+      ]
+    ],
+    "ion_au_coin": "Cl-",
+    "source_arete": "arête de la maille du chlorure de sodium (564 pm, même valeur que la scène NaCl)",
+    "reduction": [
+      0.0,
+      1.5
+    ],
+    "construction": [
+      1.5,
+      11.0
+    ],
+    "vol_s": 1.2,
+    "depart_pm": 2200,
+    "attenuation": [
+      12.6,
+      14.2
+    ],
+    "messages": [
+      {
+        "de": 0,
+        "a": 1.5,
+        "texte": "message-reseau-petit"
+      },
+      {
+        "de": 1.5,
+        "a": 12.4,
+        "texte": "message-reseau-croissance"
+      },
+      {
+        "de": 12.4,
+        "a": 1000,
+        "texte": "message-reseau-paire"
+      }
+    ]
+  },
+  "etapes": [
+    {
+      "id": "question-1",
+      "type": "question",
+      "texte": "question-1",
+      "question_haut": true,
+      "temps": 1,
+      "transfert": "nacl",
+      "reserve_haut_px": [
+        200,
+        270
+      ],
+      "reserve_bas_px": [
+        150,
+        150
+      ]
+    },
+    {
+      "id": "transfert-nacl",
+      "type": "choregraphie",
+      "titre": "etape-transfert-nacl",
+      "transfert": "nacl",
+      "debut": 0,
+      "fin": 9.5,
+      "temps": 1,
+      "reserve_haut_px": [
+        110,
+        20
+      ],
+      "reserve_bas_px": [
+        150,
+        150
+      ]
+    },
+    {
+      "id": "transfert-cacl2",
+      "type": "choregraphie",
+      "titre": "etape-transfert-cacl2",
+      "transfert": "cacl2",
+      "debut": 0,
+      "fin": 11.5,
+      "temps": 1,
+      "reserve_haut_px": [
+        110,
+        20
+      ],
+      "reserve_bas_px": [
+        150,
+        150
+      ]
+    },
+    {
+      "id": "question-2",
+      "type": "question",
+      "texte": "question-2",
+      "question_haut": true,
+      "temps": 2,
+      "reserve_haut_px": [
+        200,
+        270
+      ],
+      "reserve_bas_px": [
+        30,
+        30
+      ]
+    },
+    {
+      "id": "reseau",
+      "type": "choregraphie",
+      "titre": "etape-reseau",
+      "debut": 0,
+      "fin": 15,
+      "min_m": 1e-09,
+      "max_m": 2e-08,
+      "temps": 2,
+      "reserve_haut_px": [
+        110,
+        20
+      ],
+      "reserve_bas_px": [
+        50,
+        120
+      ]
+    },
+    {
+      "id": "voisins",
+      "type": "exploration",
+      "titre": "etape-voisins",
+      "min_m": 1e-09,
+      "max_m": 2e-08,
+      "temps": 2,
+      "reserve_haut_px": [
+        110,
+        20
+      ],
+      "reserve_bas_px": [
+        50,
+        120
+      ]
+    },
+    {
+      "id": "mise-en-commun",
+      "type": "question",
+      "texte": "question-mise-en-commun",
+      "question_haut": true,
+      "sans_note": true,
+      "temps": 2,
+      "reserve_haut_px": [
+        190,
+        240
+      ],
+      "reserve_bas_px": [
+        30,
+        30
+      ]
+    }
+  ]
+}

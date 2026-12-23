@@ -42,6 +42,9 @@ try {
   await page.goto(url + '#metal');
   await page.waitForTimeout(200);
   verifier('scène « métal » (brouillon) inaccessible sans ?brouillon', (await page.locator('.non-publiee').count()) === 1);
+  await page.goto(url + '#ionique');
+  await page.waitForTimeout(200);
+  verifier('scène « ionique » (brouillon) inaccessible sans ?brouillon', (await page.locator('.non-publiee').count()) === 1);
   await page.goto(url + '#hydrate');
   await page.reload();
   await attendre(page);
@@ -55,7 +58,7 @@ try {
   await page.goto(url + '?brouillon');
   await page.reload();
   await attendre(page);
-  verifier('mode brouillon : les 5 scènes sont listées', (await page.locator('.carte-scene').count()) === 5);
+  verifier('mode brouillon : les 6 scènes sont listées', (await page.locator('.carte-scene').count()) === 6);
 
   console.log('Scène NaCl, temps 1 (WebGL)');
   await page.goto(url + '?brouillon#nacl');
@@ -663,6 +666,96 @@ try {
     return pts.every((p) => p.x > 0 && p.x < r.width && p.y > 0 && p.y < r.height);
   });
   verifier('métal, téléphone : les deux cristaux du glissement sont dans la vue', dansVue);
+  await page.context().close();
+
+
+  console.log('Scène « Du transfert d\'électrons au réseau » (fiche L-B)');
+  page = await nouvellePage();
+  await page.goto(url + '?brouillon#ionique');
+  await attendre(page);
+  const etatI2 = () => page.evaluate(() => {
+    const s = window.__monde.scene;
+    return { etape: s.etape.id, fige: s.fige, inter: { ...s.etat.inter }, lecture: s.etat.lecture, tc: s.etat.tc, selection: s.selection, largeur: s.etat.largeur };
+  });
+  const pixelsDessus = () => page.evaluate(() => {
+    const c = document.querySelector('.couche-atome');
+    const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
+    let n = 0;
+    for (let i = 3; i < d.length; i += 4 * 7) if (d[i] > 0) n++;
+    return n;
+  });
+  let eI2 = await etatI2();
+  verifier('ionique : la scène commence par la question 1, en haut de la vue', eI2.etape === 'question-1' && eI2.fige && await page.locator('.question.question-haut').count() === 1 && !(await page.locator('.question').innerText()).includes('null'));
+  verifier('ionique : notation de Lewis dessinée autour des atomes pendant la question', await pixelsDessus() > 40);
+  const interI2 = await page.locator('.inter:not([hidden])').allInnerTexts();
+  verifier('ionique : au temps 1, seulement « Étiquettes » et « Compteurs »', interI2.length === 2, interI2.join(' | '));
+  await page.locator('.question button').click();
+  await page.waitForTimeout(1600);
+  eI2 = await etatI2();
+  verifier('ionique : le transfert NaCl démarre seul, électron en route', eI2.etape === 'transfert-nacl' && eI2.lecture && eI2.tc > 1 && /cède son électron/.test(await page.locator('.message').innerText()));
+  await page.evaluate(() => { const s = window.__monde.scene; s.etat.tc = 9.5; s.etat.lecture = false; });
+  await page.waitForTimeout(250);
+  const cpt1 = await page.locator('.compteurs').innerText();
+  verifier('ionique : fin du transfert NaCl, 1 électron cédé, 1 capté (compteurs)', /cédés : 1/.test(cpt1) && /captés : 1/.test(cpt1), cpt1);
+  await page.keyboard.press('ArrowRight');
+  await page.evaluate(() => { const s = window.__monde.scene; s.etat.tc = 11.5; s.etat.lecture = false; });
+  await page.waitForTimeout(250);
+  const cpt2 = await page.locator('.compteurs').innerText();
+  verifier('ionique : fin du transfert CaCl₂, 2 électrons cédés, 2 captés, formule CaCl₂', /cédés : 2/.test(cpt2) && /captés : 2/.test(cpt2) && /CaCl₂/.test(await page.locator('.message').innerText()), cpt2);
+  await page.keyboard.press('ArrowRight');
+  await page.waitForTimeout(250);
+  eI2 = await etatI2();
+  verifier('ionique : question 2 (temps 2), compteurs éteints par défaut', eI2.etape === 'question-2' && !eI2.inter.compteurs && eI2.inter.etiquettes);
+  await page.locator('.question button').click();
+  await page.waitForTimeout(500);
+  eI2 = await etatI2();
+  verifier('ionique : la construction du cristal démarre seule', eI2.etape === 'reseau' && eI2.lecture);
+  await page.evaluate(() => { const s = window.__monde.scene; s.etat.tc = 15; s.etat.lecture = false; s.avancer(0); });
+  await page.waitForTimeout(250);
+  verifier('ionique : à la fin, « où est passée la paire » et vue resserrée', /paire du départ/.test(await page.locator('.message').innerText()) && (await etatI2()).largeur < 5e-9);
+  await page.keyboard.press('ArrowRight');
+  await page.waitForTimeout(250);
+  eI2 = await etatI2();
+  verifier('ionique : voisins allumés, message des 6 Cl⁻', eI2.etape === 'voisins' && eI2.inter.voisins && /6 ions Cl⁻/.test(await page.locator('.message').innerText()));
+  const pcI = await page.evaluate(() => {
+    const s = window.__monde.scene, r = document.querySelector('.vue').getBoundingClientRect();
+    const q = s.voisins[s.paire[0]][0];
+    const p = s.camera.projeter(s.cristal[q].pos.map((v) => v * 1e-12));
+    return { x: r.x + p.x, y: r.y + p.y, q };
+  });
+  await page.mouse.click(pcI.x, pcI.y);
+  await page.waitForTimeout(200);
+  eI2 = await etatI2();
+  verifier('ionique : toucher un voisin le choisit, message des 6 Na⁺', eI2.selection !== (await page.evaluate(() => window.__monde.scene.paire[0])) && /6 ions Na⁺/.test(await page.locator('.message').innerText()), JSON.stringify({ sel: eI2.selection, cible: pcI.q }));
+  await page.keyboard.press('c');
+  await page.waitForTimeout(150);
+  const cpt3 = await page.locator('.compteurs').innerText();
+  verifier('ionique : compteurs du cristal, 864 Na⁺ et 864 Cl⁻, charge nulle', /Na⁺ : 864/.test(cpt3) && /Cl⁻ : 864/.test(cpt3) && /: 0/.test(cpt3), cpt3);
+  await page.keyboard.press('ArrowRight');
+  await page.waitForTimeout(200);
+  const finI2 = await page.locator('.question').innerText();
+  verifier('ionique : mise en commun affichée, sans « null »', /molécule de NaCl/.test(finI2) && !/\bnull\b/.test(finI2), `${await page.evaluate(() => window.__monde.scene.etape.id)} : ${finI2.slice(0, 80)}`);
+  const [captureI2] = await Promise.all([page.waitForEvent('download'), page.locator('button', { hasText: 'Capture' }).click()]);
+  verifier('ionique : capture téléchargée', /ionique-mise-en-commun\.png$/.test(captureI2.suggestedFilename()), captureI2.suggestedFilename());
+  const nI2 = await page.evaluate(() => window.__monde.scene.etapes.length);
+  for (let i = 0; i < nI2; i++) {
+    await page.evaluate((i) => { window.__monde.scene.allerEtape(i); }, i);
+    for (const k of ['e', 'c', 't', 'v']) { await page.keyboard.press(k); await page.waitForTimeout(30); await page.keyboard.press(k); }
+    await page.waitForTimeout(40);
+  }
+  verifier(`ionique : les interrupteurs fonctionnent aux ${nI2} étapes, sans erreur`, erreurs.length === 0, erreurs.join(' | '));
+  await page.goto(url + '?brouillon&2d#ionique/voisins');
+  await page.reload();
+  await attendre(page);
+  await page.waitForTimeout(400);
+  const pixI2 = await page.evaluate(() => {
+    const c = document.querySelector('.couche-gl');
+    const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
+    let n = 0;
+    for (let i = 3; i < d.length; i += 4 * 97) if (d[i] > 0) n++;
+    return n;
+  });
+  verifier('ionique, mode 2D : le cristal est dessiné', pixI2 > 100, String(pixI2));
   await page.context().close();
 
   // Critère 6 : au doigt (écran tactile de téléphone).

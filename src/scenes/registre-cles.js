@@ -49,6 +49,15 @@ export const SCENES = {
       ...clesReferencees(d.glissement || {}),
     ])],
   },
+  ionique: {
+    cles: (d) => [...new Set([
+      'titre', 'sous-titre', 'simplifications', 'instrument-modele',
+      'message-cristal', 'message-voisins-na', 'message-voisins-cl', 'aide-voisins', 'compteur-cedes', 'compteur-captes',
+      ...clesReferencees(d.etapes || []),
+      ...clesReferencees(d.transferts || {}),
+      ...clesReferencees(d.cristal || {}),
+    ])],
+  },
   isomeres: {
     cles: (d) => [...new Set([
       'titre', 'sous-titre', 'simplifications', 'instrument-modele', 'molecule-a', 'molecule-b', 'atomes-superposes', 'sans-h',

@@ -67,6 +67,7 @@ class Lot2D {
   }
   majPositions(p) { if (p !== this.positions) this.positions.set(p); }
   definirEtats(etats) { this.etats = etats.map((e) => e.slice()); }
+  majRayons(rayons) { this.spheres.forEach((s, i) => { s.rayon = rayons[i]; }); }
 }
 
 class Batons2D {
@@ -95,6 +96,7 @@ class Etiquettes2D {
     this.parIndice = new Map(items.map((it, k) => [it.index, k]));
   }
   fondre(f) { this.fondus.set(f); }
+  majRayons() { /* en 2D, l'étiquette suit déjà la taille de la boule */ }
 }
 
 export class Rendu2D {

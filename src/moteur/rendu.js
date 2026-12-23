@@ -311,6 +311,7 @@ class Lot {
     this.fixe = gl.createBuffer();
     gl.bindBuffer(gl.ARRAY_BUFFER, this.fixe);
     gl.bufferData(gl.ARRAY_BUFFER, d, gl.STATIC_DRAW);
+    this.donneesFixes = d;
     this.positions = new Float32Array(this.n * 3);
     spheres.forEach((s, i) => this.positions.set(s.pos, i * 3));
     this.positionsSommets = new Float32Array(this.n * 4 * 3);
@@ -338,6 +339,15 @@ class Lot {
   definirEtats(etats) {
     for (let i = 0; i < this.n; i++) for (let k = 0; k < 4; k++) this.etat.set(etats[i], (i * 4 + k) * 3);
     this.envoyerEtat();
+  }
+
+  // rayons : un rayon (pm) par sphère (un atome qui devient un ion change de taille).
+  majRayons(rayons) {
+    const d = this.donneesFixes;
+    for (let i = 0; i < this.n; i++) for (let k = 0; k < 4; k++) d[(i * 4 + k) * 9 + 2] = rayons[i];
+    const gl = this.gl;
+    gl.bindBuffer(gl.ARRAY_BUFFER, this.fixe);
+    gl.bufferData(gl.ARRAY_BUFFER, d, gl.DYNAMIC_DRAW);
   }
 
   envoyerEtat() {
@@ -458,6 +468,15 @@ class JeuEtiquettes {
 
   fondre(fondus) {
     for (let i = 0; i < this.n; i++) for (let k = 0; k < 4; k++) this.donnees[(i * 4 + k) * this.F + 11] = fondus[i];
+    const gl = this.gl;
+    gl.bindBuffer(gl.ARRAY_BUFFER, this.fixe);
+    gl.bufferData(gl.ARRAY_BUFFER, this.donnees, gl.DYNAMIC_DRAW);
+  }
+
+  // rayons : rayon (pm) de chaque sphère du lot, quand le lot a changé de tailles (majRayons) : l'étiquette reste
+  // devant la boule et garde une taille en rapport.
+  majRayons(rayons) {
+    for (let i = 0; i < this.n; i++) for (let k = 0; k < 4; k++) this.donnees[(i * 4 + k) * this.F + 7] = rayons[this.items[i].index];
     const gl = this.gl;
     gl.bindBuffer(gl.ARRAY_BUFFER, this.fixe);
     gl.bufferData(gl.ARRAY_BUFFER, this.donnees, gl.DYNAMIC_DRAW);
