@@ -121,4 +121,4 @@ Clavier : ← → étapes, ↑ ↓ ou + − zoom, espace lecture, E étiquettes,
 La 3D est désactivée sur cet appareil : affichage simplifié en 2D.
 
 ## pied-de-page
-Code sous licence MIT, contenus sous licence CC BY 4.0.
+Code sous licence [MIT](https://github.com/monde-microscopique/monde-microscopique.github.io/blob/main/LICENSE) ; contenus sous licence [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.fr) : partage et adaptation à des fins non commerciales, en citant « Monde microscopique », sous la même licence.

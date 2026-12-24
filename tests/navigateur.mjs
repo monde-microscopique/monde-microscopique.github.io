@@ -1,7 +1,9 @@
 // Contrôles dans un vrai navigateur (Chrome sans écran) : critères d'acceptation de la fiche NaCl, temps 1.
 // Usage : node outils/construire.mjs && node tests/navigateur.mjs
 
-import { servir, lancer } from './outils-navigateur.mjs';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { servir, lancer, RACINE } from './outils-navigateur.mjs';
 
 let echecs = 0, total = 0;
 function verifier(nom, condition, detail = '') {
@@ -31,26 +33,24 @@ try {
   let page = await nouvellePage();
   await page.goto(url);
   await attendre(page);
-  const cartesPubliques = await page.locator('.carte-scene').evaluateAll((l) => l.map((a) => a.getAttribute('href')));
-  verifier('accueil public : seule la scène validée (hydrate) est listée', cartesPubliques.length === 1 && cartesPubliques[0].endsWith('#hydrate'), JSON.stringify(cartesPubliques));
-  await page.goto(url + '#nacl');
-  await page.waitForTimeout(200);
-  verifier('scène brouillon inaccessible sans ?brouillon', (await page.locator('.non-publiee').count()) === 1);
-  await page.goto(url + '#isomeres');
-  await page.waitForTimeout(200);
-  verifier('scène « isomères » (brouillon) inaccessible sans ?brouillon', (await page.locator('.non-publiee').count()) === 1);
-  await page.goto(url + '#metal');
-  await page.waitForTimeout(200);
-  verifier('scène « métal » (brouillon) inaccessible sans ?brouillon', (await page.locator('.non-publiee').count()) === 1);
-  await page.goto(url + '#ionique');
-  await page.waitForTimeout(200);
-  verifier('scène « ionique » (brouillon) inaccessible sans ?brouillon', (await page.locator('.non-publiee').count()) === 1);
-  await page.goto(url + '#hydrate');
-  await page.reload();
-  await attendre(page);
-  verifier('scène validée (hydrate) affichée sans ?brouillon, sans bandeau ni panneau « à contrôler »',
-    (await page.evaluate(() => window.__monde.sceneId)) === 'hydrate' && (await page.locator('.non-publiee').count()) === 0
-    && (await page.locator('.bandeau-brouillon').count()) === 0 && (await page.locator('.bouton-lien.controle').count()) === 0);
+  // Publication : d'après le catalogue, chaque scène validée est listée et s'ouvre sans ?brouillon (sans bandeau
+  // ni panneau « à contrôler ») ; chaque scène en brouillon affiche « scène non publiée ».
+  const catalogue = JSON.parse(readFileSync(join(RACINE, 'scenes/catalogue.json'), 'utf8')).scenes;
+  const validees = catalogue.filter((x) => x.statut === 'validee').map((x) => x.id);
+  const cartesPubliques = await page.locator('.carte-scene').evaluateAll((l) => l.map((a) => a.getAttribute('href').replace(/^.*#/, '')));
+  verifier(`accueil public : les ${validees.length} scènes validées sont listées, et elles seules`, cartesPubliques.length === validees.length && validees.every((id) => cartesPubliques.includes(id)), JSON.stringify(cartesPubliques));
+  const piedLiens = await page.locator('footer.pied a').evaluateAll((l) => l.map((a) => a.getAttribute('href')));
+  verifier('accueil public : pied de page avec les liens des licences (MIT, CC BY-NC-SA 4.0)', piedLiens.some((h) => /LICENSE$/.test(h)) && piedLiens.some((h) => /by-nc-sa\/4\.0/.test(h)), JSON.stringify(piedLiens));
+  for (const x of catalogue) {
+    await page.goto(url + '#' + x.id);
+    await page.reload();
+    await page.waitForFunction(() => window.__monde && window.__monde.pret);
+    const vu = await page.evaluate(() => ({ id: window.__monde.sceneId, np: document.querySelectorAll('.non-publiee').length,
+      bandeau: document.querySelectorAll('.bandeau-brouillon').length, controle: document.querySelectorAll('.bouton-lien.controle').length }));
+    if (x.statut === 'validee') verifier(`scène validée « ${x.id} » affichée sans ?brouillon, sans bandeau ni panneau « à contrôler »`, vu.id === x.id && vu.np === 0 && vu.bandeau === 0 && vu.controle === 0, JSON.stringify(vu));
+    else verifier(`scène « ${x.id} » (brouillon) inaccessible sans ?brouillon`, vu.np === 1, JSON.stringify(vu));
+  }
+  verifier('description de la page neutre', (await page.locator('meta[name="description"]').getAttribute('content')) === 'Monde microscopique : voir la chimie à l\'échelle des particules.');
   await page.goto(url + '?brouillon#hydrate');
   await page.reload();
   await attendre(page);
@@ -66,7 +66,8 @@ try {
   await attendre(page);
   const etat = () => page.evaluate(() => ({ ...window.__monde.scene.etat, etape: window.__monde.scene.etape.id, type: window.__monde.scene.etape.type }));
   verifier('rendu WebGL actif', await page.evaluate(() => !window.__monde.rendu.mode2d));
-  verifier('bandeau brouillon affiché', (await page.locator('.bandeau-brouillon').count()) === 1);
+  const naclBrouillon = catalogue.find((x) => x.id === 'nacl').statut !== 'validee';
+  verifier(naclBrouillon ? 'bandeau brouillon affiché' : 'scène validée : pas de bandeau brouillon', (await page.locator('.bandeau-brouillon').count()) === (naclBrouillon ? 1 : 0));
   verifier('la scène commence par la question 1', (await etat()).etape === 'question-1');
   const textesInter = await page.locator('.inter').allInnerTexts();
   verifier('NaCl : aucun interrupteur des molécules (H, formule brute, compact, formule plane)', !textesInter.some((t) => /Afficher les H|Formule brute|Compact|Formule plane/.test(t)), textesInter.join(' | '));

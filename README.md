@@ -38,4 +38,4 @@ Chaque envoi sur `main` déclenche la construction, les contrôles, puis la publ
 ## Licences
 
 - Code (`src/`, `outils/`, `tests/`) : [MIT](LICENSE).
-- Contenus (`scenes/`, `textes/`, `docs/`) : [CC BY 4.0](LICENSE-CONTENU).
+- Contenus (`scenes/`, `textes/`, `docs/`, `molecules/`) : [CC BY-NC-SA 4.0](LICENSE-CONTENU) depuis le 24.12.2026 (CC BY 4.0 auparavant).

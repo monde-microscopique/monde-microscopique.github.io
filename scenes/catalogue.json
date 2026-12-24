@@ -8,27 +8,27 @@
     {
       "id": "composition",
       "chapitre": 4,
-      "statut": "brouillon"
+      "statut": "validee"
     },
     {
       "id": "isomeres",
       "chapitre": 4,
-      "statut": "brouillon"
+      "statut": "validee"
     },
     {
       "id": "ionique",
       "chapitre": 5,
-      "statut": "brouillon"
+      "statut": "validee"
     },
     {
       "id": "metal",
       "chapitre": 5,
-      "statut": "brouillon"
+      "statut": "validee"
     },
     {
       "id": "nacl",
       "chapitre": 8,
-      "statut": "brouillon"
+      "statut": "validee"
     }
   ]
 }

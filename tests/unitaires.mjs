@@ -7,7 +7,7 @@ import { RACINE } from './outils-navigateur.mjs';
 import { genererCristal, genererSurface, voisins, bilan } from '../src/scenes/nacl/reseau.js';
 import { SceneNaCl } from '../src/scenes/nacl/scene.js';
 import { ecrireLongueur, barreEchelle } from '../src/moteur/echelle.js';
-import { lireTextes } from '../outils/markdown.mjs';
+import { lireTextes, markdownVersHtml } from '../outils/markdown.mjs';
 import { norme, soustraire } from '../src/moteur/vec.js';
 import { positionsElectrons } from '../src/scenes/nacl/atome.js';
 import { planDissolution, etatDissolution, controler, positionIon, roleMolecule } from '../src/scenes/nacl/dissolution.js';
@@ -876,6 +876,13 @@ console.log('Scène « Du transfert d\'électrons au réseau »');
     }
     verifier(`ionique, vue ${l} × ${h} : atomes et notation de Lewis dans la vue, hors des réserves`, pire.length === 0, pire.join(' ; '));
   }
+}
+
+console.log('Liens dans les textes');
+{
+  const h = markdownVersHtml('Voir [la licence](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.fr) et [ceci](javascript:alert(1)).');
+  verifier('lien https rendu, ouvert dans un nouvel onglet', h.includes('<a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.fr" target="_blank" rel="noopener">la licence</a>'), h);
+  verifier('lien autre que http(s) laissé en texte', !h.includes('javascript:alert(1)"') && !/<a [^>]*javascript/.test(h), h);
 }
 
 console.log('Textes');

@@ -10,7 +10,9 @@ function echapper(s) {
 function enLigne(s) {
   return echapper(s)
     .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
-    .replace(/`(.+?)`/g, '<code>$1</code>');
+    .replace(/`(.+?)`/g, '<code>$1</code>')
+    // Lien [texte](https://…) : seulement vers une adresse http ou https, ouvert dans un nouvel onglet.
+    .replace(/\[([^\]]+)\]\((https?:\/\/[^\s)"]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
 }
 
 // Rendu d'un bloc Markdown simple : titres ##, listes « - » et « 1. », tableaux, paragraphes.
