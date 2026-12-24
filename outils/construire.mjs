@@ -2,7 +2,7 @@
 // Usage : node outils/construire.mjs
 // En cas d'erreur, le message est en français et la construction s'arrête (rien n'est publié).
 
-import { readFileSync, writeFileSync, mkdirSync, rmSync, copyFileSync, existsSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, rmSync, copyFileSync, existsSync, readdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { build } from 'esbuild';
@@ -151,5 +151,13 @@ await build({
 
 copyFileSync(join(RACINE, 'src/index.html'), join(DIST, 'index.html'));
 copyFileSync(join(RACINE, 'src/style.css'), join(DIST, 'style.css'));
+copyFileSync(join(RACINE, 'src/favicon.svg'), join(DIST, 'favicon.svg'));
+// Polices (licence OFL) et images de l'accueil.
+for (const dossier of ['polices', 'images']) {
+  const source = join(RACINE, 'src', dossier);
+  if (!existsSync(source)) continue;
+  mkdirSync(join(DIST, dossier), { recursive: true });
+  for (const f of readdirSync(source)) copyFileSync(join(source, f), join(DIST, dossier, f));
+}
 writeFileSync(join(DIST, '.nojekyll'), '');
 console.log(`Construction réussie : ${Object.keys(scenes).length} scène(s), version ${contenu.version}.`);

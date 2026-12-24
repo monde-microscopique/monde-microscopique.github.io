@@ -16,6 +16,8 @@ import { SceneFlocon } from './scenes/flocon/scene.js';
 const CLASSES = { nacl: SceneNaCl, hydrate: SceneHydrate, composition: SceneMolecules, isomeres: SceneIsomeres, metal: SceneMetal, ionique: SceneIonique, flocon: SceneFlocon };
 
 const brouillon = new URLSearchParams(location.search).has('brouillon');
+// Essai d'un nouveau look (24.12.2026) : seulement en mode brouillon tant que Roger ne l'a pas validé.
+if (brouillon) document.documentElement.classList.add('look-2027');
 const textes = new Textes(contenu, brouillon);
 const racine = document.getElementById('app');
 let arreter = null;

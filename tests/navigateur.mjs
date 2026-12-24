@@ -50,6 +50,8 @@ try {
     if (x.statut === 'validee') verifier(`scène validée « ${x.id} » affichée sans ?brouillon, sans bandeau ni panneau « à contrôler »`, vu.id === x.id && vu.np === 0 && vu.bandeau === 0 && vu.controle === 0, JSON.stringify(vu));
     else verifier(`scène « ${x.id} » (brouillon) inaccessible sans ?brouillon`, vu.np === 1, JSON.stringify(vu));
   }
+  verifier('page publique : ancien look (pas de classe look-2027, pas de descente)',
+    !(await page.evaluate(() => document.documentElement.classList.contains('look-2027'))) && (await page.locator('.descente').count()) === 0);
   verifier('description de la page neutre', (await page.locator('meta[name="description"]').getAttribute('content')) === 'Monde microscopique : voir la chimie à l\'échelle des particules.');
   await page.goto(url + '?brouillon#hydrate');
   await page.reload();
@@ -59,6 +61,22 @@ try {
   await page.reload();
   await attendre(page);
   verifier(`mode brouillon : les ${catalogue.length} scènes sont listées`, (await page.locator('.carte-scene').count()) === catalogue.length);
+  // Essai du nouveau look (24.12.2026) : seulement en mode brouillon.
+  await page.waitForTimeout(600);
+  const look = await page.evaluate(async () => {
+    await document.fonts.ready;
+    const imgs = [...document.querySelectorAll('.descente img, .vignette')];
+    return {
+      classe: document.documentElement.classList.contains('look-2027'),
+      descente: document.querySelectorAll('.descente img').length,
+      vignettes: document.querySelectorAll('.vignette').length,
+      chargees: imgs.every((i) => i.complete && i.naturalWidth > 0) || imgs.filter((i) => i.loading !== 'lazy').every((i) => i.naturalWidth > 0),
+      police: document.fonts.check('17px "Atkinson Hyperlegible Next"'),
+      axes: document.querySelectorAll('.axe-echelles').length,
+    };
+  });
+  verifier('nouveau look (brouillon) : police, descente en 6 images, une vignette et un axe des échelles par scène',
+    look.classe && look.descente === 6 && look.vignettes === catalogue.length && look.axes === catalogue.length && look.chargees && look.police, JSON.stringify(look));
 
   console.log('Scène NaCl, temps 1 (WebGL)');
   await page.goto(url + '?brouillon#nacl');

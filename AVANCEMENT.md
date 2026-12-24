@@ -15,6 +15,10 @@ Mis à jour le 24 décembre 2026. Documents de référence (hors dépôt) : `mon
 - Transfert d'électrons : remarque de Roger (« 147 kJ/mol, une énergie d'activation forcément élevée ? ») ; la première correction suggérait une bosse d'énergie. Messages refaits : l'électron saute quand les atomes sont assez proches, l'attraction des ions formés compense aussitôt le coût du transfert (mécanisme du harpon) ; ligne ajoutée au bandeau.
 - Essai « eau à sa vraie densité » dans la scène NaCl, **visible seulement avec ?brouillon** : au début de l'étape 1 du temps 2, l'eau à sa vraie densité (33,4 molécules par nm³) cache le cristal, puis s'efface ; voile bleu ; interrupteur « Toute l'eau » (touche W). En attente de la validation de Roger.
 
+**24.12.2026, surprise de Noël et nouveau look (tout en brouillon).**
+- Nouvelle scène « Le flocon de neige » (`#flocon`, chapitre 8, brouillon) : zoom du flocon (4 mm) aux molécules du coin d'une plaque (hexagones de la glace), ponts hydrogène et voisines, puis glace et eau liquide (245 et 267 molécules dans 8 nm³) : la glace flotte. Données : `outils/glace.py`.
+- Essai d'un nouveau look, visible seulement avec ?brouillon : police Atkinson Hyperlegible Next, papier froid, encre bleu nuit, rouge du repère pour l'étape en cours ; accueil avec une descente en images à travers les échelles et, pour chaque scène, une vignette et la plage d'échelles parcourue (`outils/vignettes.mjs`). Icône de l'onglet (molécule d'eau) pour toutes les pages.
+
 ## Scènes
 
 | Scène | Statut | Fait | Reste |
