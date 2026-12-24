@@ -21,6 +21,8 @@ import { parametresCuivre, blocCuivre, trancheCuivre, trancheSel, creerNuage, po
 import { SceneMetal } from '../src/scenes/metal/scene.js';
 import { SceneIonique } from '../src/scenes/ionique/scene.js';
 import { calculerGrains, calculerMarches } from '../src/scenes/metal/macro.js';
+import { SceneFlocon } from '../src/scenes/flocon/scene.js';
+import { partNuit } from '../src/scenes/flocon/flocon2d.js';
 import { genererEauReelle } from '../src/scenes/nacl/eau-reelle.js';
 import { baseDepuisVisee } from '../src/moteur/vec.js';
 
@@ -389,6 +391,71 @@ console.log('Eau à sa vraie densité (essai du 24.12.2026, mode brouillon)');
   sp.basculer('touteleau');
   verifier('mode public : pas d\'eau réelle, pas de voile, pas d\'interrupteur « Toute l\'eau », le film part tout de suite',
     sp.etat.tc > 0.9 && sp.message() === 'message-grain-dans-eau' && sp.voile === 0 && !sp.interrupteurVisible('touteleau') && !sp.etat.inter.touteleau && !sp.eauDenseVisible);
+}
+
+console.log('Flocon (surprise de Noël du 24.12.2026)');
+{
+  const df = JSON.parse(readFileSync(join(RACINE, 'scenes/flocon/donnees.json'), 'utf8'));
+  const gl = JSON.parse(readFileSync(join(RACINE, 'scenes/flocon/glace.json'), 'utf8'));
+  df.glace = gl;
+  const c = gl.coin;
+  const nC = c.O.length;
+  // Distances O–O des voisines, géométrie de chaque molécule, règles de la glace.
+  let ecartOO = 0, malH = 0, deuxH = 0, sansH = 0;
+  const cle = (i, j) => (i < j ? `${i},${j}` : `${j},${i}`);
+  const hSurLiaison = new Map();
+  c.voisins.forEach((vs, i) => vs.forEach((j) => { ecartOO = Math.max(ecartOO, Math.abs(norme(soustraire(c.O[i], c.O[j])) - 276)); }));
+  for (let k = 0; k < nC; k++) {
+    for (const h of [c.H[2 * k], c.H[2 * k + 1]]) {
+      if (Math.abs(norme(soustraire(h, c.O[k])) - gl.OH_pm) > 0.2) malH++;
+      // L'H pointe vers une voisine (si elle est dans le coin) : H···O = 276 − 100 pm.
+      for (const j of c.voisins[k]) if (Math.abs(norme(soustraire(h, c.O[j])) - 176.3) < 1.5) hSurLiaison.set(cle(k, j), (hSurLiaison.get(cle(k, j)) || 0) + 1);
+    }
+  }
+  c.voisins.forEach((vs, i) => vs.forEach((j) => { if (i < j) { const n = hSurLiaison.get(cle(i, j)) || 0; if (n > 1) deuxH++; if (n === 0) sansH++; } }));
+  verifier('glace : 4 voisines au plus, O–O = 276 pm (à 1 pm près), O–H = 100 pm', c.voisins.every((v) => v.length <= 4) && ecartOO < 1 && malH === 0, `écart O–O ${ecartOO.toFixed(2)} pm, ${malH} H mal placés`);
+  verifier('glace : règles de la glace (un seul H sur chaque liaison O···O, aucune liaison sans H)', deuxH === 0 && sansH === 0, `${deuxH} liaisons à 2 H, ${sansH} sans H`);
+  verifier('glace : un pont hydrogène pour chaque liaison du coin', c.ponts.length === [...hSurLiaison.values()].reduce((a, b) => a + b, 0), `${c.ponts.length} ponts`);
+  verifier('glace : coin de 120° (pointe en +x), dessus à z = 0', c.O.every((p) => p[0] * 0.866 + p[1] * 0.5 <= 1 && p[0] * 0.866 - p[1] * 0.5 <= 1 && p[2] <= 1));
+  const dG = gl.cube_glace.n / 8, dL = gl.cube_liquide.n / 8;
+  let dminL = Infinity;
+  const OL = gl.cube_liquide.O;
+  for (let i = 0; i < OL.length; i++) for (let j = i + 1; j < OL.length; j++) dminL = Math.min(dminL, norme(soustraire(OL[i], OL[j])));
+  verifier('cubes de 2 nm : 245 molécules de glace (30,6 par nm³), 267 d\'eau liquide (33,4 par nm³), O–O ≥ 250 pm dans le liquide',
+    gl.cube_glace.n === 245 && gl.cube_liquide.n === 267 && Math.abs(dG - 30.64) < 0.2 && Math.abs(dL - 33.43) < 0.2 && dminL >= 250 - 1e-6
+    && [gl.cube_glace, gl.cube_liquide].every((cu) => cu.O.every((p) => p.every((x) => Math.abs(x) <= 1000.01))), `glace ${dG}, liquide ${dL}, O–O min ${dminL.toFixed(1)} pm`);
+  verifier('glace : masse volumique 0,917 g/cm³ (maille a = 452,4 pm, c = 736,6 pm)', Math.abs(gl.masse_volumique_glace_g_cm3 - 0.917) < 0.002);
+
+  // Déroulé.
+  const sf = new SceneFlocon(df, null, null);
+  verifier('flocon : six étapes, question → zoom → réseau → question → comparaison → mise en commun',
+    sf.etapes.map((e) => e.type).join(',') === 'question,zoom,exploration,question,choregraphie,question');
+  sf.allerEtape(1);
+  const lectureDepart = sf.etat.lecture;
+  const messages = new Set();
+  for (let k = 0; k < 400 && sf.etat.lecture; k++) { sf.avancer(0.1); messages.add(sf.message()); }
+  verifier('zoom : il démarre seul et s\'arrête sur les molécules (4,6 nm), en passant par les quatre messages',
+    lectureDepart && !sf.etat.lecture && Math.abs(sf.etat.largeur - 4.6e-9) < 1e-15 && ['message-flocon', 'message-plaque', 'message-coin', 'message-molecules'].every((m) => messages.has(m)), [...messages].join(' '));
+  verifier('zoom : instrument selon l\'échelle (œil, loupe, microscope, électronique, modèle)',
+    [[5e-3, 'instrument-oeil'], [1e-3, 'instrument-loupe'], [5e-5, 'instrument-microscope'], [1e-6, 'instrument-electronique'], [5e-9, 'instrument-modele']]
+      .every(([W, cle]) => { sf.etat.largeur = W; return sf.instrument() === cle; }));
+  const c1 = sf.centreZoom(6e-3), c2 = sf.centreZoom(4.6e-9);
+  verifier('zoom : de loin le centre du flocon, de près juste derrière la pointe du coin', Math.hypot(...c1) < 1e-9 && Math.abs(c2[0] - (2e-3 - 0.3 * 4.6e-9)) < 1e-15);
+  verifier('fond : nuit au loin, clair de près', partNuit(6e-3) === 1 && partNuit(1e-6) === 0);
+  sf.allerEtape(2);
+  const sel = sf.etat.selection;
+  verifier('réseau : la molécule choisie au départ a 4 voisines ; rotation permise', c.voisins[sel].length === 4 && sf.rotationPermise && sf.interrupteurVisible('voisins'));
+  sf.allerEtape(4);
+  sf.disposerCubes({ l: 1280, h: 720 });
+  const paysage = sf.centresCubes.map((p) => p.slice());
+  sf.disposerCubes({ l: 390, h: 760 });
+  const portrait = sf.centresCubes.map((p) => p.slice());
+  verifier('comparaison : cubes côte à côte sur un écran large, l\'un sur l\'autre sur un téléphone',
+    paysage[0][0] < 0 && paysage[1][0] > 0 && paysage[0][1] === 0 && portrait[0][1] > 0 && portrait[1][1] < 0 && portrait[0][0] === 0);
+  const msgsC = [];
+  for (let k = 0; k < 200 && sf.etat.lecture; k++) { sf.avancer(0.1); msgsC.push(sf.message()); }
+  verifier('comparaison : trois messages, le dernier dit que la glace flotte ; tailles réelles',
+    msgsC.includes('message-comparaison-depart') && msgsC.includes('message-comparaison-glace') && msgsC.at(-1) === 'message-comparaison-liquide' && sf.facteurTaille === 1 && !sf.interrupteurVisible('tailles'));
 }
 
 console.log('Hydrate (fiche F-E)');

@@ -58,7 +58,7 @@ try {
   await page.goto(url + '?brouillon');
   await page.reload();
   await attendre(page);
-  verifier('mode brouillon : les 6 scènes sont listées', (await page.locator('.carte-scene').count()) === 6);
+  verifier(`mode brouillon : les ${catalogue.length} scènes sont listées`, (await page.locator('.carte-scene').count()) === catalogue.length);
 
   console.log('Scène NaCl, temps 1 (WebGL)');
   await page.goto(url + '?brouillon#nacl');
@@ -341,6 +341,66 @@ try {
   const pub = await page.evaluate(() => { const s = window.__monde.scene; return { etape: s.etape.id, tc: s.etat.tc, prologue: !!s.prologue, voile: s.voile, eau: !!s.eauReelle }; });
   verifier('mode public : ni eau réelle ni voile, le film part tout de suite, pas de « Toute l\'eau »',
     pub.etape === 'grain-dans-eau' && pub.tc > 0.5 && !pub.prologue && pub.voile === 0 && !pub.eau && !(await page.locator('.inter', { hasText: "Toute l'eau" }).isVisible()), JSON.stringify(pub));
+  await page.context().close();
+
+  console.log('Scène « flocon » (surprise de Noël, brouillon)');
+  page = await nouvellePage();
+  const erreursFlocon = [];
+  page.on('pageerror', (e) => erreursFlocon.push(String(e)));
+  await page.goto(url + '?brouillon#flocon');
+  await page.reload();
+  await attendre(page);
+  verifier('flocon : la question 1 s\'affiche sur le flocon', await page.locator('.question').isVisible() && /six branches/.test(await page.locator('.question-texte').innerText()));
+  await page.locator('.question button').click();
+  await page.waitForTimeout(700);
+  const z1 = await page.evaluate(() => { const s = window.__monde.scene; return { etape: s.etape.id, lecture: s.etat.lecture, W: s.etat.largeur }; });
+  verifier('flocon : le zoom démarre seul', z1.etape === 'zoom' && z1.lecture && z1.W < 6e-3, JSON.stringify(z1));
+  await page.evaluate(() => { const s = window.__monde.scene; s.etat.lecture = false; s.etat.largeur = 4.6e-9; });
+  await page.waitForTimeout(400);
+  verifier('flocon : au bout du zoom, les molécules et leurs hexagones', /hexagones/.test(await page.locator('.message').innerText())
+    && await page.evaluate(() => Number(window.__monde.scene.rendu.canvas.style.opacity) > 0.99));
+  await page.keyboard.press('ArrowRight');
+  await page.waitForTimeout(400);
+  const ponts1 = await page.evaluate(() => window.__monde.scene.lotPonts.visible);
+  await page.locator('.inter', { hasText: 'Ponts hydrogène' }).click();
+  await page.waitForTimeout(200);
+  const ponts2 = await page.evaluate(() => window.__monde.scene.lotPonts.visible);
+  verifier('flocon : ponts hydrogène dessinés, puis cachés par l\'interrupteur', ponts1 && !ponts2 && /hexagones/.test(await page.locator('.message').innerText()));
+  await page.locator('.inter', { hasText: 'Ponts hydrogène' }).click();
+  await page.keyboard.press('v');
+  await page.waitForTimeout(2000);
+  const choix = await page.evaluate(() => {
+    const s = window.__monde.scene;
+    const r = document.querySelector('.vue').getBoundingClientRect();
+    // La molécule du dessus la plus proche du milieu de la vue (autre que la molécule choisie).
+    let autre = -1, dm = Infinity;
+    s.coin.O.forEach((p, k) => {
+      if (k === s.etat.selection || p[2] < -200 || s.fonduMol[k] > 0) return;
+      const e = s.ecranDe(p);
+      const d = Math.hypot(e.x - r.width / 2, e.y - r.height / 2);
+      if (d < dm) { dm = d; autre = k; }
+    });
+    const q = s.ecranDe(s.coin.O[autre]);
+    return { autre, x: r.left + q.x, y: r.top + q.y, avant: s.etat.selection };
+  });
+  await page.mouse.click(choix.x, choix.y);
+  await page.waitForTimeout(200);
+  verifier('flocon : « Voisins », un clic choisit une autre molécule', await page.evaluate(() => window.__monde.scene.etat.selection) !== choix.avant, JSON.stringify(choix));
+  await page.keyboard.press('ArrowRight');
+  await page.waitForTimeout(300);
+  verifier('flocon : question 2 (le glaçon qui flotte)', /glaçon flotte/.test(await page.locator('.question-texte').innerText()));
+  await page.locator('.question button').click();
+  await page.waitForTimeout(300);
+  await page.evaluate(() => { const s = window.__monde.scene; s.etat.tc = 16; s.etat.lecture = false; });
+  await page.waitForTimeout(300);
+  const cmp = await page.evaluate(() => { const s = window.__monde.scene; return { n: s.cubes.map((c) => c.n), visibles: s.lotsCubes.map((l) => l.visible), coin: s.lotCoin.visible }; });
+  verifier('flocon : comparaison, 245 molécules de glace et 267 d\'eau liquide, « la glace flotte »',
+    cmp.n.join() === '245,267' && cmp.visibles.every(Boolean) && !cmp.coin && /la glace flotte/.test(await page.locator('.message').innerText()), JSON.stringify(cmp));
+  verifier('flocon : aucune erreur dans la page', erreursFlocon.length === 0, erreursFlocon.join(' | '));
+  await page.goto(url + '#flocon');
+  await page.reload();
+  await page.waitForTimeout(800);
+  verifier('flocon : non publiée sans ?brouillon', await page.locator('.non-publiee').isVisible());
   await page.context().close();
 
   console.log('Scène hydrate (fiche F-E)');

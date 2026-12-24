@@ -94,7 +94,7 @@ for (const s of catalogue.scenes) {
   }
   // Données calculées hors ligne, dans le dossier de la scène : structures cristallines
   // (outils/hydrate_structures.py), superpositions de molécules (outils/superpositions.py).
-  for (const [champ, outil] of [['structures', 'hydrate_structures.py'], ['superpositions', 'superpositions.py']]) {
+  for (const [champ, outil] of [['structures', 'hydrate_structures.py'], ['superpositions', 'superpositions.py'], ['glace', 'glace.py']]) {
     if (typeof donnees[champ] !== 'string') continue;
     const f = donnees[champ];
     try { donnees[champ] = JSON.parse(lire(`${dossier}/${f}`)); }

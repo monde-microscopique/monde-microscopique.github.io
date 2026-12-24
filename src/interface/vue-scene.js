@@ -26,6 +26,7 @@ const INTERRUPTEURS_TOUS = [
   { nom: 'electrons', cle: 'inter-electrons', touche: 'n' },
   { nom: 'courant', cle: 'inter-courant', touche: 'b' },
   { nom: 'touteleau', cle: 'inter-touteleau', touche: 'w' },
+  { nom: 'ponts', cle: 'inter-ponts', touche: 'o' },
 ];
 
 export function afficherScene(racine, contenu, textes, brouillon, id, ClasseScene, sousEtape) {

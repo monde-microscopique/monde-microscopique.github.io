@@ -50,6 +50,14 @@ export const SCENES = {
       ...clesReferencees(d.glissement || {}),
     ])],
   },
+  flocon: {
+    cles: (d) => [...new Set([
+      'titre', 'sous-titre', 'simplifications', 'instrument-modele', 'message-sans-ponts', 'aide-voisins', 'aide-reseau',
+      'legende-glace', 'legende-liquide', 'legende-nombre', 'encart-flocon', 'encart-glacon',
+      ...clesReferencees(d.etapes || []),
+      ...clesReferencees(d.zoom || {}),
+    ])],
+  },
   ionique: {
     cles: (d) => [...new Set([
       'titre', 'sous-titre', 'simplifications', 'instrument-modele',

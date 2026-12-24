@@ -1,0 +1,195 @@
+{
+  "id": "flocon",
+  "mode": "structure",
+  "interrupteurs": [
+    "ponts",
+    "voisins",
+    "etiquettes",
+    "tailles"
+  ],
+  "affichage": {
+    "facteur_reduction": 0.3,
+    "vibration_pm": 8,
+    "vitesse_vibration": 0.45,
+    "fond": "#E2E9F0",
+    "fond_capture": "#FFFFFF",
+    "couleur_ponts": "#2F7BD8",
+    "rayon_baton_pm": 15,
+    "rayon_point_pm": 11
+  },
+  "echelle": {
+    "regle_max_m": 0.01,
+    "regle_min_m": 1e-10
+  },
+  "especes": {
+    "O": {
+      "element": "O",
+      "charge": 0,
+      "rayon_pm": 152,
+      "couleur": "#FF0D0D",
+      "etiquette": "O",
+      "source_rayon": "rayon de van der Waals de l'oxygène (même valeur que l'eau de la scène NaCl)"
+    },
+    "H": {
+      "element": "H",
+      "charge": 0,
+      "rayon_pm": 120,
+      "couleur": "#FFFFFF",
+      "etiquette": "H",
+      "source_rayon": "rayon de van der Waals de l'hydrogène (même valeur que l'eau de la scène NaCl)"
+    }
+  },
+  "glace": "glace.json",
+  "exploration": {
+    "centre_pm": [
+      -1500,
+      0,
+      -650
+    ],
+    "largeur_m": 5.2e-09
+  },
+  "zoom": {
+    "instruments": [
+      {
+        "de_m": 0.01,
+        "a_m": 0.004,
+        "texte": "instrument-oeil"
+      },
+      {
+        "de_m": 0.004,
+        "a_m": 0.0002,
+        "texte": "instrument-loupe"
+      },
+      {
+        "de_m": 0.0002,
+        "a_m": 1e-05,
+        "texte": "instrument-microscope"
+      },
+      {
+        "de_m": 1e-05,
+        "a_m": 3e-08,
+        "texte": "instrument-electronique"
+      },
+      {
+        "de_m": 3e-08,
+        "a_m": 1e-15,
+        "texte": "instrument-modele"
+      }
+    ],
+    "messages": [
+      {
+        "de_m": 0.01,
+        "a_m": 0.0009,
+        "texte": "message-flocon"
+      },
+      {
+        "de_m": 0.0009,
+        "a_m": 2.5e-05,
+        "texte": "message-plaque"
+      },
+      {
+        "de_m": 2.5e-05,
+        "a_m": 3e-08,
+        "texte": "message-coin"
+      },
+      {
+        "de_m": 3e-08,
+        "a_m": 1e-15,
+        "texte": "message-molecules"
+      }
+    ]
+  },
+  "comparaison": {
+    "ecart_pm": 3500,
+    "compte_s": 3,
+    "fin": 16,
+    "part_emergee": 0.083,
+    "source_part_emergee": "1 − 0,917 / 0,9998 ≈ 8 % du glaçon au-dessus de l'eau (masses volumiques à 0 °C)"
+  },
+  "etapes": [
+    {
+      "id": "question-1",
+      "type": "question",
+      "texte": "question-1",
+      "largeur_m": 0.006,
+      "temps": 1
+    },
+    {
+      "id": "zoom",
+      "type": "zoom",
+      "titre": "etape-zoom",
+      "depart_m": 0.006,
+      "min_m": 3e-09,
+      "max_m": 0.006,
+      "fin_lecture_m": 4.6e-09,
+      "duree_s": 26,
+      "temps": 1
+    },
+    {
+      "id": "reseau",
+      "type": "exploration",
+      "titre": "etape-reseau",
+      "message": "message-reseau",
+      "aide": "aide-reseau",
+      "largeur_m": 5.2e-09,
+      "min_m": 2e-09,
+      "max_m": 1.2e-08,
+      "temps": 1
+    },
+    {
+      "id": "question-2",
+      "type": "question",
+      "texte": "question-2",
+      "question_haut": true,
+      "temps": 2
+    },
+    {
+      "id": "comparaison",
+      "type": "choregraphie",
+      "titre": "etape-comparaison",
+      "debut": 0,
+      "fin": 16,
+      "temps": 2,
+      "reserve_haut_px": [
+        110,
+        30
+      ],
+      "reserve_bas_px": [
+        70,
+        205
+      ],
+      "messages": [
+        {
+          "de": 0,
+          "a": 6,
+          "texte": "message-comparaison-depart"
+        },
+        {
+          "de": 6,
+          "a": 13,
+          "texte": "message-comparaison-glace"
+        },
+        {
+          "de": 13,
+          "a": 1000,
+          "texte": "message-comparaison-liquide"
+        }
+      ]
+    },
+    {
+      "id": "mise-en-commun",
+      "type": "question",
+      "texte": "question-mise-en-commun",
+      "question_haut": true,
+      "temps": 2,
+      "reserve_haut_px": [
+        150,
+        245
+      ],
+      "reserve_bas_px": [
+        40,
+        60
+      ]
+    }
+  ]
+}
