@@ -1,6 +1,6 @@
 # À contrôler par Roger : scène « Du transfert d'électrons au réseau » (fiche L-B)
 
-Scène en **brouillon** (`brouillon` dans `scenes/catalogue.json`) : elle n'apparaît pas sur la page d'accueil publique. Relecture : `https://monde-microscopique.github.io/?brouillon#ionique`. L'adresse `#ionique` est celle du code QR du chapitre 5 (section 5.4, après l'activité « Du transfert d'électrons à la formule ») : elle ne doit pas changer.
+Scène **publiée le 24.12.2026** (« publie tout » de Roger) : `validee` dans `scenes/catalogue.json`. Les choix ci-dessous restent en l'état tant que Roger ne demande pas de changement. L'adresse `#ionique` est celle du code QR du chapitre 5 (section 5.4, après l'activité « Du transfert d'électrons à la formule ») : elle ne doit pas changer.
 
 ## Déroulé
 1. **Prédiction** : un atome Na et un atome Cl, en notation de Lewis autour des boules. Que fait l'électron de valence du sodium ? (comparaison avec les flèches de l'activité)

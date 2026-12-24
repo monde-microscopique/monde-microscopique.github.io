@@ -4,7 +4,7 @@ Ce fichier se modifie comme les textes (Markdown simple).
 -->
 
 ## Ce qui est à relire dans cette livraison
-Le **temps 2 refait** (dissolution, décisions du 16.11.2026, fiche §12). Le temps 1 est accepté et n'a pas changé.
+Scène **publiée le 24.12.2026** (« publie tout » de Roger). Dernière livraison relue : le **temps 2 refait** (dissolution, décisions du 16.11.2026, fiche §12) ; le temps 1 était accepté.
 
 Mode d'emploi du test : `docs/tester-une-scene.md` dans le dépôt.
 

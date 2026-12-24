@@ -1,6 +1,6 @@
 # À contrôler par Roger : scène « Isomères » (fiche F-B)
 
-Scène en **brouillon**. Seul Roger la passe à `validee` (fichier `scenes/catalogue.json`).
+Scène **publiée le 24.12.2026** (« publie tout » de Roger) : `validee` dans `scenes/catalogue.json`. Les questions ci-dessous restent ouvertes.
 
 Ancrage : chapitre 4, section 4.5 (définition des isomères, encadré « Attention » : CH₃–CH₂–OH et HO–CH₂–CH₃ sont la même molécule ; activité « Une formule, deux substances » et son bonus C₃H₈O). La 4ᵉ paire accompagne l'enquête antidopage (2/3), question 2.
 

@@ -1,6 +1,6 @@
 # À contrôler par Roger : scène du métal (fiche L-E)
 
-Scène en **brouillon** (`brouillon` dans `scenes/catalogue.json`) : elle n'apparaît pas sur la page d'accueil publique. Relecture : `https://monde-microscopique.github.io/?brouillon#metal`. L'adresse `#metal` est celle du code QR du chapitre 5 (section 5.6) : elle ne doit pas changer.
+Scène **publiée le 24.12.2026** (« publie tout » de Roger) : `validee` dans `scenes/catalogue.json`. Les choix ci-dessous restent en l'état tant que Roger ne demande pas de changement. L'adresse `#metal` est celle du code QR du chapitre 5 (section 5.6) : elle ne doit pas changer.
 
 ## Déroulé
 1. **Prédiction** : un fil de cuivre. Que verrait-on en zoomant sans limite ? Le cuivre est-il fait de molécules ?

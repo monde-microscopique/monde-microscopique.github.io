@@ -1,6 +1,6 @@
 # À contrôler par Roger : scène « Même composition, substances différentes » (fiches F-D et F-A)
 
-Scène en **brouillon**. Seul Roger la passe à `validee` (fichier `scenes/catalogue.json`).
+Scène **publiée le 24.12.2026** (« publie tout » de Roger) : `validee` dans `scenes/catalogue.json`. Les questions ci-dessous restent ouvertes.
 
 Ancrage : chapitre 4, section 4.3, activité « Même composition, substances différentes » (w(C) = 40,00 %, w(H) = 6,714 %, w(O) = 53,29 % ; M = 30,03, 60,05, 90,08 et 180,2 g/mol).
 
