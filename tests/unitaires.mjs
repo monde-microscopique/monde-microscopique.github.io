@@ -611,8 +611,9 @@ console.log('Hydrate (fiche F-E)');
   verifier('en revenant à une question : molécules séparées, formule plane', sc.etat.sup === 0 && sc.etat.plan === 1 && sc.fige);
   sc.allerEtape(8);
   verifier('mise en commun : molécules cachées', sc.paireCourante === null);
-  // Toutes les étapes, molécules séparées puis superposées : chaque atome reste dans la vue, hors des réserves
-  // du haut (question, consigne, conclusion) et du bas (barre d'échelle, message sur un téléphone).
+  // Toutes les étapes, molécules séparées puis superposées : chaque atome dessiné reste dans la vue, hors des
+  // réserves du haut (question, consigne, conclusion) et du bas (barre d'échelle, message sur un téléphone).
+  // Dans la formule topologique dessinée à plat, les H ne sont pas écrits : ils ne comptent pas.
   const etapesI = sc.etapes.length;
   for (const [l, h] of [[390, 580], [1280, 615], [1920, 935], [1024, 520]]) {
     const pire = [];
@@ -625,7 +626,8 @@ console.log('Hydrate (fiche F-E)');
         cadrer(l, h);
         const p = sc.paireCourante;
         if (!p) continue;
-        const pts = (sc.etat.sup > 0 ? p.A.pos : [...p.A.pos, ...p.B.pos]).map((q) => sc.camera.projeter(q.map((v) => v * 1e-12)));
+        const dessines = (m) => m.pos.filter((_, a) => !(p.style === 'topologique' && sc.etat.plan > 0.5 && m.atomes[a].el === 'H'));
+        const pts = (sc.etat.sup > 0 ? dessines(p.A) : [...dessines(p.A), ...dessines(p.B)]).map((q) => sc.camera.projeter(q.map((v) => v * 1e-12)));
         const haut = Math.min(...pts.map((q) => q.y)), basP = Math.max(...pts.map((q) => q.y));
         const gauche = Math.min(...pts.map((q) => q.x)), droite = Math.max(...pts.map((q) => q.x));
         const reserveHaut = l < 600 ? (sc.fige ? 150 : 0) : (sc.fige ? 150 : 75);

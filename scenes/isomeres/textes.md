@@ -6,7 +6,6 @@ Comment modifier :
 - modifie seulement le texte en dessous, puis clique sur « Commit changes » ;
 - **mot** met un mot en gras ; une ligne qui commence par « - » fait une puce.
 Si une ligne « ## » est abîmée, la publication est refusée et le site garde la version précédente.
-Dans « atomes-superposes », garder {n} et {total} : ils sont remplacés par les nombres.
 -->
 
 ## titre
@@ -64,22 +63,16 @@ Les trois C se superposent, pas le O : ce sont des **isomères**.
 Dans le propan-1-ol, le groupe OH est au bout de la chaîne ; dans le propan-2-ol, il est sur le C du milieu, là où le propan-1-ol porte un H. Le propan-1-ol bout à 97 °C, le propan-2-ol à 82 °C.
 
 ## verdict-4
-Les cycles se superposent, pas le groupe OH : ce sont des **isomères**.
+Les cycles se superposent, pas le groupe OH : ce sont des **isomères**, presque identiques.
 
 ## detail-4
-Même enchaînement, mais le groupe OH ne part pas du même côté des cycles : du côté des deux CH₃ dans la testostérone, de l'autre côté dans l'épitestostérone. Le dessin à plat ne le montre pas. Fais tourner pour regarder les cycles par la tranche.
+Le groupe OH part du côté des deux CH₃ dans la testostérone, de l'autre côté dans l'épitestostérone : fais tourner pour regarder les cycles par la tranche. Une petite différence de structure peut changer beaucoup les propriétés : la testostérone développe entre autres les muscles, l'épitestostérone n'a pas cet effet.
 
 ## molecule-a
 molécule A
 
 ## molecule-b
 molécule B
-
-## atomes-superposes
-atomes superposés : {n} sur {total}
-
-## sans-h
-(sans les H)
 
 ## nom-ethanol
 éthanol

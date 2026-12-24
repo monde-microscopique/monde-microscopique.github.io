@@ -145,34 +145,34 @@
   },
   "glissement": {
     "glisse": [
-      0.8,
-      2.8
+      1.2,
+      4.2
     ],
     "repousse": [
-      2.9,
-      3.7
+      4.3,
+      5.1
     ],
     "fente": [
-      3.9,
-      6.0
+      10.3,
+      12.4
     ],
-    "fin": 8.5,
+    "fin": 15.0,
     "soulevement_pm": 300,
     "inclinaison_deg": 3.5,
     "ecart_pm": 700,
     "messages": [
       {
         "de": 0,
-        "a": 2.9,
+        "a": 4.3,
         "texte": "message-glissement"
       },
       {
-        "de": 2.9,
-        "a": 3.9,
+        "de": 4.3,
+        "a": 10.3,
         "texte": "message-repulsion"
       },
       {
-        "de": 3.9,
+        "de": 10.3,
         "a": 1000,
         "texte": "message-resultat"
       }
@@ -234,7 +234,7 @@
       "type": "choregraphie",
       "titre": "etape-glissement",
       "debut": 0,
-      "fin": 8.5,
+      "fin": 15.0,
       "min_m": 2e-09,
       "max_m": 1.5e-08,
       "temps": 2,

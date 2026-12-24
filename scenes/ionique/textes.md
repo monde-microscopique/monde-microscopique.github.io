@@ -41,28 +41,28 @@ Les voisins d'un ion
 Un atome de sodium (1 électron de valence) et un atome de chlore (7 électrons de valence).
 
 ## message-nacl-transfert
-Le sodium cède son électron de valence au chlore.
+Le sodium cède son électron de valence au chlore. À lui seul, ce transfert coûte de l'énergie.
 
 ## message-nacl-ions
 Na⁺ n'a plus que deux couches d'électrons : il est plus petit que l'atome Na. Cl⁻ a un électron de plus : il est plus gros que l'atome Cl.
 
 ## message-nacl-attraction
-Les deux ions, de charges opposées, s'attirent : c'est la liaison ionique.
+Les deux ions, de charges opposées, s'attirent : c'est la liaison ionique. Cette attraction libère plus d'énergie que le transfert n'en a coûté.
 
 ## message-nacl-fin
-Un électron cédé, un électron capté : la charge totale reste nulle. Na⁺ et Cl⁻ ont chacun 8 électrons sur leur couche externe.
+Un électron cédé, un électron capté : la charge totale reste nulle. Na⁺ et Cl⁻ ont chacun 8 électrons sur leur couche externe, mais c'est leur attraction, encore plus forte dans le cristal, qui libère de l'énergie.
 
 ## message-cacl2-depart
 Un atome de calcium (2 électrons de valence) et deux atomes de chlore.
 
 ## message-cacl2-transfert
-Le calcium cède un électron à chacun des deux atomes de chlore.
+Le calcium cède un électron à chacun des deux atomes de chlore. Comme pour le sodium, ce transfert coûte de l'énergie.
 
 ## message-cacl2-ions
 Ca²⁺ est plus petit que l'atome Ca ; chaque Cl⁻ est plus gros que l'atome Cl.
 
 ## message-cacl2-attraction
-Les ions de charges opposées s'attirent.
+Les ions de charges opposées s'attirent : l'énergie libérée dépasse le coût du transfert.
 
 ## message-cacl2-fin
 Deux électrons cédés, deux électrons captés : la charge totale reste nulle. Un Ca²⁺ pour deux Cl⁻ : la formule est CaCl₂.

@@ -7,7 +7,7 @@ Scène **publiée le 24.12.2026** (« publie tout » de Roger) : `validee` dans 
 2. **Du fil aux atomes** : zoom continu de 10 cm à 3 nm (environ 30 s avec « Lecture ») : le fil ; sa surface polie puis attaquée à l'acide (grains) ; l'intérieur d'un grain (terrasses séparées par des marches de la hauteur d'un atome) ; les couches d'atomes.
 3. **Les électrons mobiles** : le bloc vu de biais, les cations Cu⁺ dans le nuage d'électrons. Interrupteurs « Électrons mobiles » (touche N) et « Courant » (touche B : bornes − et +, les électrons dérivent vers la borne +).
 4. **Prédiction** : on décale d'un cran la moitié du haut d'un morceau de cuivre et d'un morceau de sel, côte à côte.
-5. **Une couche glisse** (8,5 s) : glissement ; dans le sel, des ions de même charge face à face et flèches de répulsion ; le sel se fend, le cuivre tient.
+5. **Une couche glisse** (15 s) : expérience de pensée ; glissement ; dans le sel, des ions de même charge face à face et flèches de répulsion, affichées 6 s ; le sel se fend, le cuivre glisse.
 6. **Mise en commun** : déformation et cassure, conduction, molécules.
 
 ## Choix de l'exécutant à valider
@@ -31,6 +31,15 @@ Scène **publiée le 24.12.2026** (« publie tout » de Roger) : `validee` dans 
 | Agitation des atomes | 10 pm (dessin) ; environ 8 pm à 20 °C | ordre de grandeur |
 
 Symboles : I, intensité du courant ; n, nombre d'électrons mobiles par m³ ; e, charge d'un électron (1,6 × 10⁻¹⁹ C) ; S, section du fil.
+
+## Correction du 24.12.2026 : une expérience de pensée
+Roger a jugé discutable de montrer le sel qui glisse exactement comme le cuivre, alors qu'un vrai cristal de sel se fend surtout le long des faces du cube (clivage) et peut d'abord glisser un peu dans d'autres directions, qui ne mettent pas face à face des ions de même charge. Changements :
+- question 2 et premier message : « Expérience de pensée : on décale d'un cran… » ;
+- répulsion : « ce décalage mettrait face à face des ions de même charge : ils se repoussent, le glissement est bloqué » ;
+- résultat : « Le sel ne peut pas glisser ainsi : il se fend. Le cuivre glisse… » ;
+- bandeau des simplifications : une ligne sur le vrai comportement du sel ;
+- séquence allongée (8,5 → 15 s) : le message de répulsion reste 6 s au lieu de 1 s.
+La phrase de la section 5.6 du polycopié porte la même simplification. Formulation possible : « Imaginons qu'on décale une couche d'ions d'un cran : des ions de même charge se retrouveraient face à face et se repousseraient. Le cristal ne peut pas se déformer ainsi : il se fend. »
 
 ## Ce que montre le glissement
 - **Cuivre** : les couches serrées sont horizontales ; la moitié du haut glisse d'une distance entre voisins (255,6 pm), dans la direction où les atomes se touchent. Chaque atome retrouve une place identique : même nombre de voisins, mêmes distances. Seuls les bords du morceau gardent une marche.

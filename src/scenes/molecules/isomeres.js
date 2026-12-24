@@ -209,7 +209,7 @@ export class SceneIsomeres {
     // explication, plus haute). En bas : la barre d'échelle ; sur un téléphone, la consigne puis la conclusion,
     // qui ne prend sa place qu'avec la superposition (la vue grandit alors moins). Sur un ordinateur, la place
     // de la conclusion est réservée dès le début : la vue ne rapetisse jamais quand on superpose.
-    // Sous chaque molécule : trois lignes.
+    // Sous chaque molécule : deux lignes.
     const v = this.revele ? 1 : e;
     let haut, bas;
     if (etroit) {
@@ -221,7 +221,7 @@ export class SceneIsomeres {
       haut = hautV + Math.max(0, Math.min(0.3 * h, 200) - hautV) * q;
       bas = Math.min(64, 0.1 * h);
     }
-    const texte = 3 * 19 * k + 10;
+    const texte = 2 * 19 * k + 10;
     const demi = (m) => [m.rayon + (m.demiPlan[0] - m.rayon) * plan, m.rayon + (m.demiPlan[1] - m.rayon) * plan];
     const [wA, hA] = demi(p.A), [wB, hB] = demi(p.B);
     const rMax = Math.max(p.A.rayon, p.B.rayon);
@@ -357,6 +357,7 @@ export class SceneIsomeres {
   }
 
   // Atomes de B qui tombent sur un atome du même élément de A (H comptés seulement s'ils sont affichés).
+  // N'est plus affiché depuis le 24.12.2026 ; sert aux tests, pour vérifier les superpositions.
   bilanSuperposition(p = this.paireCourante) {
     if (!p) return { n: 0, total: 0 };
     const visible = (m, a) => m.atomes[a].el !== 'H' || this.etat.inter.hydrogenes;
@@ -555,7 +556,8 @@ export class SceneIsomeres {
   }
 
   // Sous chaque molécule : son nom (une fois superposées) ou « molécule A / B », puis la formule brute et M.
-  // Superposées : légende (boules = A, contours = B) et nombre d'atomes qui tombent les uns sur les autres.
+  // Superposées : légende (boules = A, contours = B), puis la formule brute et M. Pas de score de
+  // ressemblance (décision de Roger du 24.12.2026) : deux molécules sont identiques ou ne le sont pas.
   dessinerTextes() {
     const p = this.paireCourante;
     const ctx = this.ctx;
@@ -601,13 +603,6 @@ export class SceneIsomeres {
       ctx.fillText(tB, x, y);
       y += pas + 1;
       ctx.textAlign = 'center';
-      const b = this.bilanSuperposition(p);
-      ctx.font = police(14, true);
-      ctx.fillStyle = '#1F5FA8';
-      let ligne = this.texte('atomes-superposes', 'atomes superposés : {n} sur {total}').replace('{n}', b.n).replace('{total}', b.total);
-      if (!this.etat.inter.hydrogenes) ligne += ' ' + this.texte('sans-h', '(sans les H)');
-      ctx.fillText(ligne, bas.x, y);
-      y += pas;
       if (this.etat.inter.formule) { ctx.font = police(14); ctx.fillStyle = ENCRE; ctx.fillText(formule(p.A), bas.x, y); }
     }
     ctx.restore();

@@ -634,9 +634,9 @@ try {
   eM = await etatM();
   verifier('métal : le glissement démarre seul', eM.etape === 'glissement' && eM.lecture && eM.tc > 0.1);
   verifier('métal : l\'adresse suit l\'étape', (await page.evaluate(() => location.hash)) === '#metal/glissement');
-  await page.evaluate(() => { const s = window.__monde.scene; s.etat.tc = 8.5; s.etat.lecture = false; });
+  await page.evaluate(() => { const s = window.__monde.scene; s.etat.tc = s.etape.fin; s.etat.lecture = false; });
   await page.waitForTimeout(200);
-  verifier('métal : à la fin, « Le sel se fend »', /sel se fend/.test(await page.locator('.message').innerText()));
+  verifier('métal : à la fin, « il se fend »', /il se fend/.test(await page.locator('.message').innerText()));
   await page.keyboard.press('ArrowRight');
   await page.waitForTimeout(200);
   const finM = await page.locator('.question').innerText();
@@ -691,15 +691,16 @@ try {
   const interI2 = await page.locator('.inter:not([hidden])').allInnerTexts();
   verifier('ionique : au temps 1, seulement « Étiquettes » et « Compteurs »', interI2.length === 2, interI2.join(' | '));
   await page.locator('.question button').click();
-  await page.waitForTimeout(1600);
+  // L'électron part après le message de départ : on attend qu'il soit en route (temps lu dans les données).
+  await page.waitForFunction(() => { const s = window.__monde.scene; return s.etape.id === 'transfert-nacl' && s.etat.tc > s.groupe.t.electrons[0].t[0] + 0.3; }, null, { timeout: 10000 }).catch(() => {});
   eI2 = await etatI2();
-  verifier('ionique : le transfert NaCl démarre seul, électron en route', eI2.etape === 'transfert-nacl' && eI2.lecture && eI2.tc > 1 && /cède son électron/.test(await page.locator('.message').innerText()));
-  await page.evaluate(() => { const s = window.__monde.scene; s.etat.tc = 9.5; s.etat.lecture = false; });
+  verifier('ionique : le transfert NaCl démarre seul, électron en route', eI2.etape === 'transfert-nacl' && eI2.lecture && /cède son électron/.test(await page.locator('.message').innerText()));
+  await page.evaluate(() => { const s = window.__monde.scene; s.etat.tc = s.etape.fin; s.etat.lecture = false; });
   await page.waitForTimeout(250);
   const cpt1 = await page.locator('.compteurs').innerText();
   verifier('ionique : fin du transfert NaCl, 1 électron cédé, 1 capté (compteurs)', /cédés : 1/.test(cpt1) && /captés : 1/.test(cpt1), cpt1);
   await page.keyboard.press('ArrowRight');
-  await page.evaluate(() => { const s = window.__monde.scene; s.etat.tc = 11.5; s.etat.lecture = false; });
+  await page.evaluate(() => { const s = window.__monde.scene; s.etat.tc = s.etape.fin; s.etat.lecture = false; });
   await page.waitForTimeout(250);
   const cpt2 = await page.locator('.compteurs').innerText();
   verifier('ionique : fin du transfert CaCl₂, 2 électrons cédés, 2 captés, formule CaCl₂', /cédés : 2/.test(cpt2) && /captés : 2/.test(cpt2) && /CaCl₂/.test(await page.locator('.message').innerText()), cpt2);

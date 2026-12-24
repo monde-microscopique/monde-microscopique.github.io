@@ -6,16 +6,16 @@ Ancrage : chapitre 4, section 4.5 (définition des isomères, encadré « Attent
 
 ## Déroulé
 Quatre paires, chacune en deux étapes : **prédiction** sur les formules planes (molécules figées, noms cachés : « molécule A », « molécule B »), puis **observation** : la formule plane se relève en modèle 3D ; on fait tourner chaque molécule (glisser sur l'une, puis sur l'autre) ; **Superposer** (touche S) pose B sur A. Les noms et la conclusion n'apparaissent qu'une fois la superposition terminée.
-1. et 2. CH₃–CH₂–OH et HO–CH₂–CH₃ (la même molécule, écrite dans l'autre sens) : **même molécule**, 9 atomes superposés sur 9.
-3. et 4. Éthanol et méthoxyméthane (C₂H₆O) : **isomères**, 5 sur 9. Températures d'ébullition et renvoi « Pourquoi ? Réponse au chapitre 8 » (fiche I-B).
-5. et 6. Propan-1-ol et propan-2-ol (C₃H₈O) : **isomères**, 9 sur 12. Températures d'ébullition.
-7. et 8. Testostérone et épitestostérone (C₁₉H₂₈O₂), dessinées par la **même** formule topologique : **isomères**, 46 sur 49.
+1. et 2. CH₃–CH₂–OH et HO–CH₂–CH₃ (la même molécule, écrite dans l'autre sens) : **même molécule**.
+3. et 4. Éthanol et méthoxyméthane (C₂H₆O) : **isomères**. Températures d'ébullition et renvoi « Pourquoi ? Réponse au chapitre 8 » (fiche I-B).
+5. et 6. Propan-1-ol et propan-2-ol (C₃H₈O) : **isomères**. Températures d'ébullition.
+7. et 8. Testostérone et épitestostérone (C₁₉H₂₈O₂), dessinées par la **même** formule topologique : **isomères**, presque identiques ; « Une petite différence de structure peut changer beaucoup les propriétés : la testostérone développe entre autres les muscles, l'épitestostérone n'a pas cet effet. »
 9. Mise en commun : « Deux molécules ont la même formule brute. Comment savoir si c'est la même molécule, ou deux isomères ? Justifiez avec un des exemples. »
 
 ## Ce que montre « Superposer »
 - B glisse et tourne (1,8 s) jusqu'à la position calculée, puis n'est plus dessinée qu'en **contours en tirets**, de la couleur de ses atomes (gris pour H) ; A garde ses boules et bâtons. Pendant la superposition, la vue grandit pour que la molécule superposée occupe la place libérée.
 - Lecture : une boule entourée d'un contour de sa couleur = atome de B qui coïncide avec un atome du même élément de A. Un contour vide, ou autour d'une boule d'une autre couleur = atome de B qui ne coïncide pas.
-- Sous la molécule : « atomes superposés : n sur total », où n = nombre d'atomes de B tombés à moins de 40 pm d'un atome du même élément de A, et total = nombre d'atomes de B affichés. « Afficher les H » éteint : les H ne sont pas comptés, et la ligne le dit (« sans les H »).
+- **Plus de score sous la molécule** (décision de Roger du 24.12.2026) : la ligne « atomes superposés : n sur total » est supprimée. Deux molécules sont identiques ou ne le sont pas ; un score laissait croire à une ressemblance mesurée en pourcentage. Le décompte reste calculé dans les contrôles automatiques (tableau ci-dessous).
 - Une fois superposées, on fait tourner l'ensemble. « Superposer » une deuxième fois sépare les molécules ; B garde l'orientation qu'elle avait sur A, pour comparer atome par atome.
 - Pendant les questions, « Formule plane » et « Superposer » sont cachés. En observation, l'un éteint l'autre.
 
@@ -51,6 +51,8 @@ Calcul hors ligne : `outils/superpositions.py` → `scenes/isomeres/superpositio
 | testostérone / épitestostérone | 46 sur 49 | O du C17 (sur le H du C17 de A, à 31 pm) ; H du C17 (sur le O de A, à 31 pm) ; H du groupe OH |
 
 **Écart à la fiche** : la fiche demandait « le squelette des liaisons mis en évidence ». Choix : A garde ses bâtons, B n'a que des contours. Un essai de liaisons de B en pointillés a été abandonné : cachées par les boules et les contours, elles n'apparaissaient presque jamais.
+
+Source pour l'effet de l'épitestostérone : elle a longtemps été décrite comme un épimère inactif de la testostérone ; on lui connaît aujourd'hui un faible effet antagoniste du récepteur des androgènes, et aucun effet sur la performance n'a été montré (Wikipedia, « Epitestosterone » ; fiche Sigma-Aldrich E5878).
 
 ## Questions pour Roger
 1. **Paire des hormones ajoutée** (la fiche prévoyait trois paires). Elle montre que la formule plane ne suffit pas toujours (question 2 de l'enquête antidopage 2/3). Le mot « stéréo-isomère » n'est pas employé : la conclusion dit seulement « isomères ». Garder ?

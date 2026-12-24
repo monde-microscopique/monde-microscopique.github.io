@@ -4,12 +4,30 @@ Scène **publiée le 24.12.2026** (« publie tout » de Roger) : `validee` dans 
 
 ## Déroulé
 1. **Prédiction** : un atome Na et un atome Cl, en notation de Lewis autour des boules. Que fait l'électron de valence du sodium ? (comparaison avec les flèches de l'activité)
-2. **Le sodium et le chlore** (9,5 s) : l'électron part du sodium et rejoint le chlore en traçant une flèche ; Na devient Na⁺ et rétrécit, Cl devient Cl⁻ (4 doublets) et grossit ; les ions s'attirent jusqu'au contact. Compteurs : électrons cédés, captés, charge totale.
-3. **Le calcium et le chlore** (11,5 s) : le calcium cède un électron à chacun de deux atomes de chlore ; 2 électrons cédés, 2 captés ; formule CaCl₂.
+2. **Le sodium et le chlore** (25 s) : l'électron part du sodium et rejoint le chlore en traçant une flèche ; Na devient Na⁺ et rétrécit, Cl devient Cl⁻ (4 doublets) et grossit ; les ions s'attirent jusqu'au contact. Compteurs : électrons cédés, captés, charge totale.
+3. **Le calcium et le chlore** (22 s) : le calcium cède un électron à chacun de deux atomes de chlore ; 2 électrons cédés, 2 captés ; formule CaCl₂.
 4. **Prédiction** : avec des milliers d'atomes, des paires séparées ou autre chose ?
 5. **Des milliers d'ions** (15 s) : les ions deviennent plus petits (pour voir à l'intérieur), puis 1726 ions arrivent et s'empilent autour de la paire, de l'intérieur vers l'extérieur ; la vue s'élargit au cristal entier (12 × 12 × 12 ions), puis revient sur la paire (anneaux noirs) pendant que les autres ions pâlissent.
 6. **Les voisins d'un ion** : le Na⁺ du départ et ses 6 Cl⁻, tous à la même distance ; toucher un ion montre ses voisins. Compteurs : 864 Na⁺, 864 Cl⁻, charge nulle.
 7. **Mise en commun** : où est la molécule de NaCl ? que veulent dire NaCl et CaCl₂ ? pourquoi la charge totale reste-t-elle nulle ?
+
+## Correction du 24.12.2026 : l'énergie, pas l'octet
+Roger a jugé discutable que la scène laisse croire que les atomes échangent l'électron « pour avoir 8 électrons ». Messages réécrits :
+- transfert : « À lui seul, ce transfert coûte de l'énergie » (NaCl et CaCl₂) ;
+- attraction : elle libère plus d'énergie que le transfert n'en a coûté ;
+- fin : les 8 électrons restent un constat ; ce qui libère de l'énergie, c'est l'attraction entre les ions, encore plus forte dans le cristal.
+Les séquences durent plus longtemps (NaCl 9,5 → 25 s ; CaCl₂ 11,5 → 22 s) : chaque message reste affiché au moins le temps de le lire (environ 3 mots par seconde ; avant, jusqu'à 20 mots par seconde).
+
+| Grandeur (en phase gazeuse) | Valeur | Source |
+|---|---|---|
+| Arracher l'électron de Na (1re énergie d'ionisation) | +496 kJ/mol | tables de constantes |
+| Électron capté par Cl (affinité électronique) | −349 kJ/mol | tables de constantes |
+| Bilan du transfert Na + Cl → Na⁺ + Cl⁻ | +147 kJ/mol | calcul |
+| Paire Na⁺Cl⁻ isolée formée à partir des ions | environ −550 kJ/mol | ordre de grandeur |
+| Cristal de NaCl formé à partir des ions (énergie de réseau) | environ −787 kJ/mol | tables de constantes |
+| Ca → Ca²⁺ (1re + 2e énergies d'ionisation) ; 2 Cl → 2 Cl⁻ | +1735 kJ/mol ; −698 kJ/mol | tables de constantes |
+
+Le polycopié (section 5.4) parle-t-il de l'octet comme d'une cause ? Si oui, formulation possible : « Les atomes ne s'échangent pas un électron pour atteindre l'octet : ce transfert coûte de l'énergie. C'est l'attraction entre les ions formés, surtout dans le cristal, qui en libère davantage. »
 
 ## Corrections de la révision du 16.11.2026 appliquées
 - **Rayons des atomes** : rayons covalents pour les trois atomes (Na 166 pm, Cl 102 pm, Ca 176 pm, de mémoire, ordre de grandeur), et non plus le rayon métallique de Na à côté du rayon covalent de Cl. La scène n'en tire que des comparaisons : Na⁺ plus petit que Na, Cl⁻ plus gros que Cl, Ca²⁺ plus petit que Ca.

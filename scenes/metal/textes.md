@@ -20,7 +20,7 @@ Voici un fil de cuivre. Prédis, sur papier :
 - Le cuivre est-il fait de molécules ?
 
 ## question-2
-On décale d'un cran la moitié du haut de chaque morceau : cuivre à gauche, sel à droite. Prédis, sur papier : que se passe-t-il dans chacun ? Pourquoi ?
+Expérience de pensée : on décale d'un cran la moitié du haut de chaque morceau, cuivre à gauche, sel à droite. Prédis, sur papier : que se passe-t-il dans chacun ? Pourquoi ?
 
 ## question-mise-en-commun
 - Pourquoi le cuivre se déforme-t-il sans casser, alors que le sel se fend ?
@@ -82,13 +82,13 @@ Tout est très ralenti et la dérive est exagérée : dans un fil électrique, e
 Sans les électrons, il ne resterait que des cations Cu⁺, tous chargés + : ils se repousseraient. C'est l'attraction entre les cations et le nuage d'électrons qui tient le métal : la liaison métallique.
 
 ## message-glissement
-On décale d'un cran la moitié du haut de chaque cristal.
+Expérience de pensée : on décale d'un cran la moitié du haut de chaque cristal.
 
 ## message-repulsion
-Dans le sel, le décalage met face à face des ions de même charge : ils se repoussent.
+Dans le sel, ce décalage mettrait face à face des ions de même charge : ils se repoussent, le glissement est bloqué.
 
 ## message-resultat
-Le sel se fend. Le cuivre tient : chaque cation retrouve une place identique, toujours entouré du nuage d'électrons.
+Le sel ne peut pas glisser ainsi : il se fend. Le cuivre glisse : chaque cation retrouve une place identique, toujours entouré du nuage d'électrons.
 
 ## legende-cuivre
 cuivre
@@ -112,4 +112,5 @@ se fend
 - Le nuage d'électrons est une image : les taches ne sont pas des électrons qu'on pourrait suivre un à un. Le film est énormément ralenti, et la dérive due au courant est exagérée.
 - Les grains ne se voient qu'après avoir poli la surface puis l'avoir attaquée à l'acide ; leur dessin est schématique.
 - Dans un vrai métal, une couche ne glisse pas d'un bloc : le glissement avance de proche en proche, grâce à des défauts du cristal.
+- Le décalage du sel est une expérience de pensée : un vrai cristal de sel casse surtout en se fendant le long des faces du cube, et peut d'abord se déformer un peu en glissant dans d'autres directions que celle montrée ici.
 - Les deux morceaux de cristal du glissement sont minuscules (quelques dizaines d'atomes) ; leurs bords sont des coupes.
