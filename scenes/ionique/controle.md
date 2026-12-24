@@ -27,7 +27,7 @@ Les séquences durent plus longtemps (NaCl 9,5 → 25 s ; CaCl₂ 11,5 → 22 s)
 | Cristal de NaCl formé à partir des ions (énergie de réseau) | environ −787 kJ/mol | tables de constantes |
 | Ca → Ca²⁺ (1re + 2e énergies d'ionisation) ; 2 Cl → 2 Cl⁻ | +1735 kJ/mol ; −698 kJ/mol | tables de constantes |
 
-Le polycopié (section 5.4) parle-t-il de l'octet comme d'une cause ? Si oui, formulation possible : « Les atomes ne s'échangent pas un électron pour atteindre l'octet : ce transfert coûte de l'énergie. C'est l'attraction entre les ions formés, surtout dans le cristal, qui en libère davantage. »
+Le polycopié (section 5.4) cite l'octet juste après le transfert, sans parler d'énergie : l'élève peut y lire la cause. Phrase possible à ajouter après « Les ions de charges opposées s'attirent. » : « Le transfert, à lui seul, coûte de l'énergie ; c'est l'attraction entre les ions formés, encore plus forte dans le cristal, qui en libère davantage. »
 
 ## Corrections de la révision du 16.11.2026 appliquées
 - **Rayons des atomes** : rayons covalents pour les trois atomes (Na 166 pm, Cl 102 pm, Ca 176 pm, de mémoire, ordre de grandeur), et non plus le rayon métallique de Na à côté du rayon covalent de Cl. La scène n'en tire que des comparaisons : Na⁺ plus petit que Na, Cl⁻ plus gros que Cl, Ca²⁺ plus petit que Ca.
