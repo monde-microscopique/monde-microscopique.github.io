@@ -10,15 +10,22 @@ import { creerDecor, dessinerMacro, dessinerRepere } from './macro.js';
 import { dessinerBecher } from './becher.js';
 import { dessinerAtome, fondusAtome } from './atome.js';
 import { planDissolution, etatDissolution, positionIon, tempsJoue } from './dissolution.js';
+import { genererEauReelle } from './eau-reelle.js';
 
 const PM = 1e-12;
 const SEUIL_ROTATION_ZOOM = 4e-9; // m : au-dessous, plus de faces du grain dessinées
 const log10 = Math.log10;
 
 export class SceneNaCl {
-  constructor(donnees, rendu, ctxMacro, ctxAtome = null) {
+  // options.brouillon : mode brouillon (?brouillon) ; l'essai « eau à sa vraie densité » n'est visible que là.
+  constructor(donnees, rendu, ctxMacro, ctxAtome = null, options = {}) {
     this.d = donnees;
     this.rendu = rendu;
+    this.brouillon = !!options.brouillon;
+    // Essai du 24.12.2026 : l'eau à sa vraie densité (début du temps 2, interrupteur « Toute l'eau »), voile bleu.
+    this.eauReelle = this.brouillon ? this.d.temps2.eau_reelle || null : null;
+    this.prologue = null;     // { t } : l'eau à sa vraie densité, puis le passage à l'eau dessinée
+    this.sauveLargeur = null; // largeur du champ avant « Toute l'eau »
     this.ctxMacro = ctxMacro;
     this.ctxAtome = ctxAtome;
     this.camera = new Camera();
@@ -81,7 +88,7 @@ export class SceneNaCl {
       tc: 0,          // temps de la chorégraphie (temps 2), en secondes
       lecture: false,
       zoomManuel: false,
-      inter: { etiquettes: false, voisins: false, compteurs: false, tailles: false, maille: false, ion: false, avance: false, equation: false, delta: false },
+      inter: { etiquettes: false, voisins: false, compteurs: false, tailles: false, maille: false, ion: false, avance: false, equation: false, delta: false, touteleau: false },
       fonduIon: 0,
       selection: this.cristal.findIndex((ion) => ion.i === 2 && ion.j === 2 && ion.k === 2),
       suivi: false,
@@ -105,6 +112,9 @@ export class SceneNaCl {
     const precedent = this.etape;
     this.etat.etape = i;
     this.etat.lecture = false;
+    this.etat.inter.touteleau = false;
+    this.sauveLargeur = null;
+    this.prologue = this.eauReelle && e.id === this.eauReelle.etape ? { t: 0 } : null;
     this.etat.zoomManuel = false;
     this.etat.retourBase = null; // un retour d'orientation en cours ne doit pas survivre au changement d'étape
     if (e.temps === 2) {
@@ -142,7 +152,9 @@ export class SceneNaCl {
     this.lotO.majPositions(e.O);
     this.lotH.majPositions(e.H);
     // Visibilité des molécules d'eau (l'eau n'est dessinée que près du grain et autour des ions suivis).
-    const f = e.fonduEau;
+    // Pendant l'eau à sa vraie densité, l'eau dessinée est cachée, puis elle réapparaît.
+    const g = this.fonduEauDessinee;
+    const f = g > 0 ? Float32Array.from(e.fonduEau, (v) => Math.max(v, g)) : e.fonduEau;
     const cle = f.reduce((s, v, k) => s + v * (k + 1), 0);
     if (cle !== this.cleFondus) {
       this.cleFondus = cle;
@@ -189,18 +201,20 @@ export class SceneNaCl {
   }
 
   zoomer(facteur) {
-    if (this.fige) return;
+    if (this.fige || this.eauDenseVisible) return;
     this.etat.largeur = borner(this.etat.largeur * facteur, this.minimum, this.maximum);
     this.etat.zoomManuel = true;
   }
 
   definirLargeur(m) {
-    if (this.fige) return;
+    if (this.fige || this.eauDenseVisible) return;
     this.etat.largeur = borner(m, this.minimum, this.maximum);
     this.etat.zoomManuel = true;
   }
 
   basculerLecture() {
+    // « Toute l'eau » arrête le film : relancer la lecture revient à l'eau dessinée.
+    if (this.etat.inter.touteleau) this.basculer('touteleau');
     const e = this.etape;
     if (this.fige || (e.type !== 'zoom' && e.type !== 'choregraphie')) { this.etat.lecture = false; return; }
     if (e.type === 'zoom' && !this.etat.lecture && this.etat.largeur <= e.fin_lecture_m * 1.01) this.etat.largeur = e.depart_m;
@@ -212,6 +226,7 @@ export class SceneNaCl {
   }
 
   basculer(nom) {
+    if (nom === 'touteleau') { this.basculerEauReelle(); return; }
     this.etat.inter[nom] = !this.etat.inter[nom];
     // Sans le zoom dans l'ion, on remonte à la limite habituelle (300 pm).
     if (nom === 'ion' && !this.etat.inter.ion && !this.fige) this.etat.largeur = Math.max(this.etat.largeur, this.etape.min_m ?? 3e-10);
@@ -221,6 +236,7 @@ export class SceneNaCl {
   // Rotation : exploration, animations, et zoom dès que les ions sont seuls à l'écran (faces du grain effacées).
   // Si l'on dézoome au-delà, la vue revient doucement à l'orientation de départ (le dessin du grain en dépend).
   get rotationPermise() {
+    if (this.eauDenseVisible) return false; // l'eau réelle est calculée pour une vue : elle ne tourne pas
     const t = this.etape.type;
     return t === 'exploration' || t === 'choregraphie' || (t === 'zoom' && this.etat.largeur <= SEUIL_ROTATION_ZOOM);
   }
@@ -244,7 +260,7 @@ export class SceneNaCl {
   // Clic ou toucher sur l'écran : sélection de l'ion le plus proche de l'observateur sous le pointeur.
   // Au temps 2, l'ion sélectionné est marqué (anneau sombre).
   cliquer(x, y) {
-    if (this.fige || this.camera.largeur > 2e-8) return false;
+    if (this.fige || this.eauDenseVisible || this.camera.largeur > 2e-8) return false;
     const c = this.camera;
     const facteur = this.facteurTaille;
     let meilleur = -1, zMin = Infinity;
@@ -381,7 +397,10 @@ export class SceneNaCl {
       if (this.etat.largeur <= e.fin_lecture_m) { this.etat.largeur = e.fin_lecture_m; this.etat.lecture = false; }
     }
     if (e.type === 'choregraphie') {
-      if (this.etat.lecture) {
+      if (this.etat.lecture && this.prologue) {
+        this.prologue.t += dt;
+        if (this.prologue.t >= this.dureePrologue) this.prologue = null;
+      } else if (this.etat.lecture) {
         this.etat.tc += dt;
         if (!e.continu && this.etat.tc >= e.fin) { this.etat.tc = e.fin; this.etat.lecture = false; }
       }
@@ -418,6 +437,13 @@ export class SceneNaCl {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, ecran.l, ecran.h);
     if (options.fondCapture) { ctx.fillStyle = options.fondCapture; ctx.fillRect(0, 0, ecran.l, ecran.h); }
+    // Voile bleu (essai, brouillon) : l'eau qu'on ne dessine pas remplit tout l'espace.
+    const voile = options.fondCapture ? 0 : this.voile;
+    if (voile > 0) {
+      const [vr, vg, vb] = couleurRvb(this.eauReelle.couleur_voile).map((v) => Math.round(v * 255));
+      ctx.fillStyle = `rgba(${vr}, ${vg}, ${vb}, ${voile})`;
+      ctx.fillRect(0, 0, ecran.l, ecran.h);
+    }
     if (!this.temps2 && this.etape.type !== 'exploration' && (f.faces > 0.001 || c.largeur > 1e-8)) {
       dessinerMacro(ctx, c, this.decor, { couleurTable: this.d.affichage.couleur_support, opaciteFaces: f.faces, repereCible: this.etape.type === 'zoom' && !options.fondCapture });
     }
@@ -449,7 +475,9 @@ export class SceneNaCl {
     r.canvas.style.opacity = String(visibleGl);
     if (visibleGl < 0.002) return;
     this.majFonduSurface(f.surface);
-    const fond = couleurRvb(options.fondCapture || this.d.affichage.fond);
+    let fond = couleurRvb(options.fondCapture || this.d.affichage.fond);
+    if (voile > 0) { const cv = couleurRvb(this.eauReelle.couleur_voile); fond = fond.map((v, k) => v + (cv[k] - v) * voile); }
+    if (this.eauReelle) this.majEauReelle(ecran, c);
     const delta = this.temps2 && this.etat.inter.avance && this.etat.inter.delta;
     this.etiqIons.opacite = this.etat.inter.etiquettes ? 1 : 0;
     this.etiqO.opacite = this.etiqH.opacite = delta ? 1 : 0;
@@ -485,6 +513,8 @@ export class SceneNaCl {
       const m = this.d.temps1.messages_ion.find((x) => W <= x.de_m * 1.0001 && W > x.a_m);
       if (m) return this.etat.inter.avance ? m.texte_avance : m.texte;
     }
+    if (this.etat.inter.touteleau) return this.messageEau('toute');
+    if (this.prologue) return this.messageEau(this.prologue.t < this.eauReelle.prologue_s.vraie ? 'vraie' : 'dessinee');
     if (e.type === 'choregraphie') return (this.etat.inter.avance && e.message_avance) || e.message;
     if (e.type !== 'zoom') return null;
     const m = this.d.temps1.messages.find((x) => W <= x.de_m * 1.0001 && W > x.a_m);
@@ -517,8 +547,133 @@ export class SceneNaCl {
   get cleEquation() { return 'equation-dissolution'; }
 
   interrupteurVisible(nom) {
+    // « Toute l'eau » : essai du 24.12.2026, en mode brouillon, pendant les animations du temps 2.
+    if (nom === 'touteleau') return !!this.eauReelle && this.temps2 && this.etape.type === 'choregraphie';
     // « Tailles réelles » : inutile pendant la dissolution, où tout est déjà à sa vraie taille.
     return !(nom === 'tailles' && this.temps2);
+  }
+
+  // Bandeau des simplifications : une version avec l'essai de l'eau réelle, en mode brouillon.
+  get cleSimplifications() { return this.eauReelle ? 'simplifications-brouillon' : 'simplifications'; }
+
+  // ------------------------------------------------- eau à sa vraie densité (essai du 24.12.2026, brouillon)
+  get dureePrologue() { const d = this.eauReelle.prologue_s; return d.vraie + d.fondu + d.dessinee; }
+
+  // Avancement du passage de l'eau réelle à l'eau dessinée : 0 avant, 1 après.
+  get passageEau() {
+    if (!this.prologue) return 1;
+    const d = this.eauReelle.prologue_s;
+    return lisse(d.vraie, d.vraie + d.fondu, this.prologue.t);
+  }
+
+  // L'eau réelle est-elle (au moins en partie) à l'écran ?
+  get eauDenseVisible() {
+    if (!this.eauReelle) return false;
+    if (this.etat.inter.touteleau) return true;
+    return !!this.prologue && this.prologue.t < this.eauReelle.prologue_s.vraie + this.eauReelle.prologue_s.fondu;
+  }
+
+  // Fondu supplémentaire de l'eau dessinée (0 : comme d'habitude, 1 : cachée).
+  get fonduEauDessinee() {
+    if (!this.eauReelle) return 0;
+    if (this.etat.inter.touteleau) return 1;
+    return 1 - this.passageEau;
+  }
+
+  // Voile bleu : pendant le temps 2, sauf à la question qui l'ouvre ; il apparaît pendant le passage.
+  get voile() {
+    if (!this.eauReelle || !this.temps2 || this.etape.id === 'question-2') return 0;
+    return this.passageEau;
+  }
+
+  messageEau(phase) {
+    const m = this.eauReelle.messages.find((x) => x.phase === phase);
+    return m ? m.message : null;
+  }
+
+  // Interrupteur « Toute l'eau » : le film s'arrête et le champ est ramené à 7 nm au plus (au-delà, il faudrait
+  // trop de molécules pour couvrir l'écran) ; en le coupant, on retrouve la largeur d'avant.
+  basculerEauReelle() {
+    const on = !this.etat.inter.touteleau && !!this.eauReelle && this.temps2 && this.etape.type === 'choregraphie';
+    if (on) {
+      this.prologue = null;
+      this.etat.lecture = false;
+      this.sauveLargeur = { largeur: this.etat.largeur, manuel: this.etat.zoomManuel };
+      this.etat.largeur = Math.min(this.etat.largeur, this.eauReelle.largeur_max_m);
+      this.etat.zoomManuel = true;
+    } else if (this.sauveLargeur) {
+      this.etat.largeur = this.sauveLargeur.largeur;
+      this.etat.zoomManuel = this.sauveLargeur.manuel;
+      this.sauveLargeur = null;
+    }
+    this.etat.inter.touteleau = on;
+    this.cleEauDense = null;
+    if (this.temps2) this.appliquerTemps();
+  }
+
+  // Pour les tests et la console : saute l'eau réelle du début et lance la chorégraphie.
+  passerPrologue() {
+    this.prologue = null;
+    if (this.temps2) this.appliquerTemps();
+  }
+
+  // Lots de l'eau réelle, créés au premier besoin (capacité fixe ; les places en trop restent invisibles).
+  preparerLotsEauReelle() {
+    if (this.lotDenseO || !this.rendu) return;
+    const p = this.eauReelle, eau = this.d.temps2.eau;
+    const M = p.maximum;
+    const alea = aleatoire(2412);
+    const phases = Array.from({ length: M }, () => [alea() * 6.283, alea() * 6.283, alea() * 6.283]);
+    // Moment où chaque molécule s'efface pendant le passage (0 à 1), tiré une fois pour toutes.
+    this.departsEau = Float32Array.from({ length: M }, () => alea());
+    const cO = couleurRvb(eau.couleur_O), cH = couleurRvb(eau.couleur_H);
+    this.lotDenseO = this.rendu.creerLot(phases.map((ph) => ({ pos: [0, 0, 0], rayon: eau.rayon_O_pm, couleur: cO, phase: ph })));
+    this.lotDenseH = this.rendu.creerLot(phases.flatMap((ph) => [0, 1].map(() => ({ pos: [0, 0, 0], rayon: eau.rayon_H_pm, couleur: cH, phase: ph }))));
+    this.lotDenseO.visible = this.lotDenseH.visible = false;
+    this.fondusDenseO = new Float32Array(M).fill(1);
+    this.fondusDenseH = new Float32Array(2 * M).fill(1);
+  }
+
+  // Calcule l'eau réelle pour la vue (une fois par vue), puis règle les fondus de chaque molécule.
+  majEauReelle(ecran, cam) {
+    const visible = this.eauDenseVisible;
+    if (!visible) {
+      if (this.lotDenseO) this.lotDenseO.visible = this.lotDenseH.visible = false;
+      return;
+    }
+    this.preparerLotsEauReelle();
+    if (!this.lotDenseO) return;
+    const M = this.eauReelle.maximum;
+    const cle = [ecran.l, ecran.h, cam.largeur.toExponential(4), ...cam.centre.map((v) => (v / PM).toFixed(0)), ...cam.base.avant.map((v) => v.toFixed(4)), this.etat.tc.toFixed(3)].join('|');
+    if (cle !== this.cleEauDense) {
+      this.cleEauDense = cle;
+      const E = this.etat2.ions;
+      const ions = this.cristal.map((ion, i) => ({ pos: [E[i * 3], E[i * 3 + 1], E[i * 3 + 2]], espece: ion.espece }));
+      const pxParPm = cam.pxParMetre * PM;
+      this.eauDense = genererEauReelle(
+        { base: cam.base, centre: cam.centre.map((v) => v / PM), demiL: ecran.l / 2 / pxParPm, demiH: ecran.h / 2 / pxParPm },
+        ions, this.eauReelle, this.d.temps2.eau);
+      const O = new Float32Array(M * 3), H = new Float32Array(M * 6);
+      O.set(this.eauDense.O); H.set(this.eauDense.H);
+      this.lotDenseO.majPositions(O);
+      this.lotDenseH.majPositions(H);
+      this.cleFondusDense = null;
+    }
+    // Fondus : toutes visibles, puis chacune s'efface à son tour pendant le passage (15 % de sa durée).
+    const n = this.eauDense.n;
+    const u = this.etat.inter.touteleau || !this.prologue ? 0 : borner((this.prologue.t - this.eauReelle.prologue_s.vraie) / this.eauReelle.prologue_s.fondu, 0, 1);
+    const cleF = `${n}|${u.toFixed(3)}`;
+    if (cleF !== this.cleFondusDense) {
+      this.cleFondusDense = cleF;
+      for (let k = 0; k < M; k++) {
+        const f = k >= n ? 1 : borner((u - this.departsEau[k] * 0.85) / 0.15, 0, 1);
+        this.fondusDenseO[k] = f;
+        this.fondusDenseH[2 * k] = this.fondusDenseH[2 * k + 1] = f;
+      }
+      this.lotDenseO.definirFondus(this.fondusDenseO);
+      this.lotDenseH.definirFondus(this.fondusDenseH);
+    }
+    this.lotDenseO.visible = this.lotDenseH.visible = true;
   }
 
   messageParDefaut() {

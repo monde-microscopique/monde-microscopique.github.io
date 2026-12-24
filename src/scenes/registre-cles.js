@@ -18,6 +18,7 @@ export const SCENES = {
   nacl: {
     cles: (d) => [...new Set([
       'titre', 'sous-titre', 'coin-du-grain', 'aide-reseau', 'aide-maille', 'repere-noyau', 'simplifications',
+      'simplifications-brouillon',
       ...clesReferencees(d.temps1 || {}),
       ...clesReferencees(d.temps2 || {}),
       'equation-dissolution',

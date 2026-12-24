@@ -136,6 +136,15 @@ Il n'y a plus de cristal : chaque ion, entouré d'eau, se déplace au hasard dan
 ## message-solution-avance
 Pour séparer les ions, il faut vaincre leur attraction ; l'eau la compense en entourant chaque ion. Les compteurs n'ont pas changé.
 
+## message-eau-reelle
+L'eau à sa vraie densité : les molécules se touchent et remplissent tout l'espace. Le cristal est caché dedans.
+
+## message-eau-dessinee
+Pour voir les ions, on ne dessine plus qu'une petite partie des molécules ; le voile bleu rappelle que l'eau remplit tout l'espace.
+
+## message-toute-eau
+Toute l'eau, à sa vraie densité : le cristal et les ions sont cachés dedans. Le film est en pause ; désactive « Toute l'eau » pour reprendre.
+
 ## question-mise-en-commun
 Où est passé le sel ?
 
@@ -149,6 +158,19 @@ Où est passé le sel ?
 - On ne montre qu'un coin minuscule du grain.
 - Le coin montré à l'échelle des ions est parfait ; un vrai cristal a des défauts (marches, trous, bulles).
 - Dissolution : le cristal minuscule remplace le grain entier, et on ne dessine qu'une petite partie de l'eau : une centaine de molécules près du grain et les 6 molécules qui entourent chaque ion dissous. En réalité, toute la place est occupée par de l'eau.
+- Dissolution : ions et molécules d'eau sont dessinés à leur vraie taille (représentation compacte) ; au zoom et à l'exploration, les ions sont dessinés plus petits.
+- Le film est très ralenti et l'ordre de départ des ions est mis en scène. Leurs déplacements dans l'eau sont tirés au hasard une fois pour toutes : le film est le même à chaque lecture.
+- Le nombre de molécules d'eau autour de chaque ion varie en réalité (ici, toujours 6).
+- Les liaisons entre molécules d'eau ne sont pas montrées.
+
+## simplifications-brouillon
+- Les ions ne sont pas des billes dures et n'ont pas de couleur : les couleurs sont conventionnelles.
+- Les boules sont dessinées plus petites que les ions réels, toutes dans la même proportion : les tailles relatives restent justes. L'interrupteur « tailles réelles » montre que les ions se touchent.
+- Le film est très ralenti.
+- On ne montre qu'un coin minuscule du grain.
+- Le coin montré à l'échelle des ions est parfait ; un vrai cristal a des défauts (marches, trous, bulles).
+- Dissolution : le cristal minuscule remplace le grain entier. En réalité, l'eau remplit tout l'espace : le début du temps 2 et l'interrupteur « Toute l'eau » la montrent à sa vraie densité (33 molécules par nm³). Pour voir les ions, on n'en dessine ensuite qu'une petite partie : une centaine de molécules près du grain et les 6 molécules qui entourent chaque ion dissous ; le voile bleu rappelle l'eau qu'on ne dessine pas.
+- Eau à sa vraie densité : positions tirées au hasard (deux oxygènes jamais à moins de 250 pm) ; seules les molécules qui touchent un ion sont orientées ; on ne calcule que l'eau qui cache le reste, devant et autour de ce qu'on voit.
 - Dissolution : ions et molécules d'eau sont dessinés à leur vraie taille (représentation compacte) ; au zoom et à l'exploration, les ions sont dessinés plus petits.
 - Le film est très ralenti et l'ordre de départ des ions est mis en scène. Leurs déplacements dans l'eau sont tirés au hasard une fois pour toutes : le film est le même à chaque lecture.
 - Le nombre de molécules d'eau autour de chaque ion varie en réalité (ici, toujours 6).

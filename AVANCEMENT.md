@@ -9,7 +9,11 @@ Mis à jour le 24 décembre 2026. Documents de référence (hors dépôt) : `mon
 - Séquences allongées pour que chaque message se lise (environ 3 mots par seconde) : NaCl 9,5 → 25 s, CaCl₂ 11,5 → 22 s, glissement 8,5 → 15 s.
 - Téléphone : le message passe au-dessus de l'encadré « modèle » dans toutes les scènes.
 - Gardés en l'état : dissolution sans retour des ions (grain loin de la saturation : modéliser l'équilibre compliquerait pour un gain mineur), étiquette Cu⁺, rayons covalents ou ioniques selon le cas.
-- En attente du choix de Roger : la densité de l'eau dans la scène NaCl (proposition faite le 24.12).
+- Densité de l'eau dans la scène NaCl : proposition acceptée à l'essai le même jour (voir plus bas).
+
+**24.12.2026, troisième série.**
+- Transfert d'électrons : remarque de Roger (« 147 kJ/mol, une énergie d'activation forcément élevée ? ») ; la première correction suggérait une bosse d'énergie. Messages refaits : l'électron saute quand les atomes sont assez proches, l'attraction des ions formés compense aussitôt le coût du transfert (mécanisme du harpon) ; ligne ajoutée au bandeau.
+- Essai « eau à sa vraie densité » dans la scène NaCl, **visible seulement avec ?brouillon** : au début de l'étape 1 du temps 2, l'eau à sa vraie densité (33,4 molécules par nm³) cache le cristal, puis s'efface ; voile bleu ; interrupteur « Toute l'eau » (touche W). En attente de la validation de Roger.
 
 ## Scènes
 

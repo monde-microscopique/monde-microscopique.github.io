@@ -4,7 +4,7 @@ Scène **publiée le 24.12.2026** (« publie tout » de Roger) : `validee` dans 
 
 ## Déroulé
 1. **Prédiction** : un atome Na et un atome Cl, en notation de Lewis autour des boules. Que fait l'électron de valence du sodium ? (comparaison avec les flèches de l'activité)
-2. **Le sodium et le chlore** (25 s) : l'électron part du sodium et rejoint le chlore en traçant une flèche ; Na devient Na⁺ et rétrécit, Cl devient Cl⁻ (4 doublets) et grossit ; les ions s'attirent jusqu'au contact. Compteurs : électrons cédés, captés, charge totale.
+2. **Le sodium et le chlore** (26,5 s) : l'électron part du sodium et rejoint le chlore en traçant une flèche ; Na devient Na⁺ et rétrécit, Cl devient Cl⁻ (4 doublets) et grossit ; les ions s'attirent jusqu'au contact. Compteurs : électrons cédés, captés, charge totale.
 3. **Le calcium et le chlore** (22 s) : le calcium cède un électron à chacun de deux atomes de chlore ; 2 électrons cédés, 2 captés ; formule CaCl₂.
 4. **Prédiction** : avec des milliers d'atomes, des paires séparées ou autre chose ?
 5. **Des milliers d'ions** (15 s) : les ions deviennent plus petits (pour voir à l'intérieur), puis 1726 ions arrivent et s'empilent autour de la paire, de l'intérieur vers l'extérieur ; la vue s'élargit au cristal entier (12 × 12 × 12 ions), puis revient sur la paire (anneaux noirs) pendant que les autres ions pâlissent.
@@ -13,10 +13,10 @@ Scène **publiée le 24.12.2026** (« publie tout » de Roger) : `validee` dans 
 
 ## Correction du 24.12.2026 : l'énergie, pas l'octet
 Roger a jugé discutable que la scène laisse croire que les atomes échangent l'électron « pour avoir 8 électrons ». Messages réécrits :
-- transfert : « À lui seul, ce transfert coûte de l'énergie » (NaCl et CaCl₂) ;
+- transfert (NaCl) : « Les atomes sont assez proches : … l'attraction des ions formés compense aussitôt le coût de ce transfert » ;
 - attraction : elle libère plus d'énergie que le transfert n'en a coûté ;
 - fin : les 8 électrons restent un constat ; ce qui libère de l'énergie, c'est l'attraction entre les ions, encore plus forte dans le cristal.
-Les séquences durent plus longtemps (NaCl 9,5 → 25 s ; CaCl₂ 11,5 → 22 s) : chaque message reste affiché au moins le temps de le lire (environ 3 mots par seconde ; avant, jusqu'à 20 mots par seconde).
+Les séquences durent plus longtemps (NaCl 9,5 → 26,5 s ; CaCl₂ 11,5 → 22 s) : chaque message reste affiché au moins le temps de le lire (environ 3 mots par seconde ; avant, jusqu'à 20 mots par seconde).
 
 | Grandeur (en phase gazeuse) | Valeur | Source |
 |---|---|---|
@@ -27,7 +27,10 @@ Les séquences durent plus longtemps (NaCl 9,5 → 25 s ; CaCl₂ 11,5 → 22 s)
 | Cristal de NaCl formé à partir des ions (énergie de réseau) | environ −787 kJ/mol | tables de constantes |
 | Ca → Ca²⁺ (1re + 2e énergies d'ionisation) ; 2 Cl → 2 Cl⁻ | +1735 kJ/mol ; −698 kJ/mol | tables de constantes |
 
-Le polycopié (section 5.4) cite l'octet juste après le transfert, sans parler d'énergie : l'élève peut y lire la cause. Phrase possible à ajouter après « Les ions de charges opposées s'attirent. » : « Le transfert, à lui seul, coûte de l'énergie ; c'est l'attraction entre les ions formés, encore plus forte dans le cristal, qui en libère davantage. »
+**Remarque de Roger (24.12.2026, après publication).** « 147 kJ/mol : une énergie d'activation forcément élevée ? Pourtant la réaction est spontanée. » Réponse : les 147 kJ/mol sont un terme de bilan (cycle de Born-Haber), pas une bosse. L'électron ne saute que lorsque l'attraction entre les ions qui se forment compense déjà le coût : e²/(4πε₀R) = 147 kJ/mol pour R ≈ 1389 kJ·Å·mol⁻¹ / 147 kJ·mol⁻¹ ≈ 9,4 Å (0,94 nm) ; plus près, l'état ionique est le plus bas et l'énergie ne fait que descendre jusqu'à la paire. C'est le mécanisme du harpon (Polanyi, 1920). Sources : HyperPhysics, « Sodium Chloride, NaCl » ; Wikipedia, « Harpoon reaction ».
+La première correction disait « À lui seul, ce transfert coûte de l'énergie », puis montrait l'attraction : elle racontait une montée suivie d'une descente, donc une bosse. Corrigé le même jour : message de transfert ci-dessus, CaCl₂ revenu à « Le calcium cède un électron à chacun des deux atomes de chlore. », ligne ajoutée au bandeau des simplifications.
+Dans la scène, l'électron de Na saute quand les noyaux sont à 840 pm : l'attraction des ions vaut alors −1389/8,4 ≈ −165 kJ/mol, plus que les 147 kJ/mol du transfert. Pour CaCl₂ (Cl à 560 pm du calcium), le premier électron est juste compensé (240 − 248 kJ/mol) ; le second ne le serait qu'en dessous d'environ 440 pm (2,5 × 1389/R = 797 kJ/mol) : la scène le montre plus tôt, simplification non signalée aux apprentis.
+Polycopié : phrase ajoutée en 5.4 dans la version 5 du chapitre 5 (24.12.2026), avec le même raisonnement.
 
 ## Corrections de la révision du 16.11.2026 appliquées
 - **Rayons des atomes** : rayons covalents pour les trois atomes (Na 166 pm, Cl 102 pm, Ca 176 pm, de mémoire, ordre de grandeur), et non plus le rayon métallique de Na à côté du rayon covalent de Cl. La scène n'en tire que des comparaisons : Na⁺ plus petit que Na, Cl⁻ plus gros que Cl, Ca²⁺ plus petit que Ca.

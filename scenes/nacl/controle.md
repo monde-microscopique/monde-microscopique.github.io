@@ -8,6 +8,31 @@ Scène **publiée le 24.12.2026** (« publie tout » de Roger). Dernière livrai
 
 Mode d'emploi du test : `docs/tester-une-scene.md` dans le dépôt.
 
+## Essai du 24.12.2026 : l'eau à sa vraie densité (visible seulement avec ?brouillon)
+À ta demande (« essaie ta proposition »). Tant que tu ne l'as pas validé, la page publique reste comme avant.
+À voir : https://monde-microscopique.github.io/?brouillon#nacl/grain-dans-eau
+
+**Déroulé**
+- Étape 1 (« le grain dans l'eau »), avant le film : 6 s d'eau à sa vraie densité, le cristal est caché ; puis 3 s de passage (les molécules s'effacent une à une, l'eau dessinée réapparaît, le voile bleu arrive) ; puis 5 s pour lire le second message. Le film commence ensuite. Pause et reprise marchent pendant ce temps.
+- Interrupteur **« Toute l'eau »** (touche W), aux étapes animées du temps 2 : film en pause, champ ramené à 7 nm au plus, eau à sa vraie densité pour la vue du moment ; le couper (ou relancer le film) rend la largeur d'avant. Pendant l'eau réelle, on ne peut ni tourner ni zoomer : l'eau est calculée pour une vue.
+- **Voile bleu** (#CDE2F3) derrière les particules pendant tout le temps 2, sauf à la question 2.
+- Bandeau des simplifications : la ligne de l'eau est réécrite, une ligne ajoutée sur l'eau réelle (version brouillon seulement).
+
+| Grandeur | Valeur | Source |
+|---|---|---|
+| Densité de l'eau dessinée | 33,4 molécules par nm³ | eau liquide à 20 °C : 0,998 g/cm³, M = 18,02 g/mol |
+| Distance O–O minimale | 250 pm | premier pic O–O de l'eau liquide vers 280 pm, presque aucune paire en dessous de 250 pm : **de mémoire, à contrôler** |
+| Pas d'oxygène plus près que | Na⁺ : 235 pm ; Cl⁻ : 305 pm | comme le cortège de la scène (Na⁺–O 240 pm ; Cl⁻–O ≈ 326 pm) |
+| Épaisseur d'eau calculée | 1,4 nm devant l'ion le plus en avant, 0,5 nm derrière | choix de l'exécutant : assez pour cacher le cristal partout (contrôlé) |
+| Nombre de molécules | environ 1 900 (ordinateur) à 6 000 (téléphone) calculées ; on ne dessine que les visibles (environ 800 à 3 300) | calcul |
+
+**Choix de l'exécutant, à trancher**
+1. Positions tirées au hasard avec une distance minimale : pas de liaisons hydrogène, pas de structure locale de l'eau. Seules les molécules au contact d'un ion sont orientées (O vers Na⁺, un H vers Cl⁻).
+2. Durées : 6 s, 3 s, 5 s (14 s avant le film, à chaque entrée dans l'étape 1). Trop long ?
+3. Couleur du voile.
+4. Le second message : « Pour voir les ions, on ne dessine plus qu'une petite partie des molécules ; le voile bleu rappelle que l'eau remplit tout l'espace. »
+5. Coût : l'eau réelle demande bien plus de calcul graphique que le reste de la scène (dans mon environnement de test sans carte graphique, 4 à 7 images par seconde au lieu de 20 à 30). Sur un vrai ordinateur ou téléphone, ça devrait rester fluide ; **à vérifier sur un laptop d'apprenti et sur un téléphone**.
+
 ## Nouveautés de cette version (16.11.2026) : le temps 2 sur le modèle de la diffusion
 - Étapes 4 à 10 : question 2 ; 1. le grain dans l'eau ; 2. un Na⁺ se détache ; 3. un Cl⁻ se détache ; 4. le grain se dissout ; 5. la solution ; mise en commun « Où est passé le sel ? ».
 - **L'eau est là dès le départ** : 100 molécules autour du cristal, en agitation ; celles qui touchent le cristal s'orientent pendant l'étape 1.

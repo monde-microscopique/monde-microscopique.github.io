@@ -41,7 +41,7 @@ Les voisins d'un ion
 Un atome de sodium (1 électron de valence) et un atome de chlore (7 électrons de valence).
 
 ## message-nacl-transfert
-Le sodium cède son électron de valence au chlore. À lui seul, ce transfert coûte de l'énergie.
+Les atomes sont assez proches : le sodium cède son électron de valence au chlore, et l'attraction des ions formés compense aussitôt le coût de ce transfert.
 
 ## message-nacl-ions
 Na⁺ n'a plus que deux couches d'électrons : il est plus petit que l'atome Na. Cl⁻ a un électron de plus : il est plus gros que l'atome Cl.
@@ -56,7 +56,7 @@ Un électron cédé, un électron capté : la charge totale reste nulle. Na⁺ e
 Un atome de calcium (2 électrons de valence) et deux atomes de chlore.
 
 ## message-cacl2-transfert
-Le calcium cède un électron à chacun des deux atomes de chlore. Comme pour le sodium, ce transfert coûte de l'énergie.
+Le calcium cède un électron à chacun des deux atomes de chlore.
 
 ## message-cacl2-ions
 Ca²⁺ est plus petit que l'atome Ca ; chaque Cl⁻ est plus gros que l'atome Cl.
@@ -99,6 +99,7 @@ modèle : aucun instrument ne montre cette image
 
 ## simplifications
 - En réalité, le sodium est un métal et le chlore un gaz formé de molécules Cl₂. La scène montre des atomes isolés pour suivre l'électron.
+- Le transfert et l'attraction sont montrés l'un après l'autre. En réalité, l'électron ne saute que lorsque les atomes sont assez proches (moins d'un nanomètre pour Na et Cl) : l'attraction entre les ions compense aussitôt le coût du transfert, sans bosse d'énergie à franchir.
 - Les électrons de valence sont dessinés en notation de Lewis autour des boules (point : électron célibataire ; trait : doublet). En réalité, ce ne sont pas des points posés sur l'atome.
 - Tailles des atomes : rayons covalents ; tailles des ions : rayons ioniques. Seules les comparaisons comptent : Na⁺ est plus petit que Na, Cl⁻ plus gros que Cl.
 - Le cristal qui se construit autour de la première paire est une image : un vrai cristal grandit par sa surface, dans une solution ou un liquide qui refroidit.

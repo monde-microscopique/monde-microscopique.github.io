@@ -67,6 +67,7 @@ class Lot2D {
   }
   majPositions(p) { if (p !== this.positions) this.positions.set(p); }
   definirEtats(etats) { this.etats = etats.map((e) => e.slice()); }
+  definirFondus(fondus) { for (let i = 0; i < this.n; i++) { const e = this.etats[i]; e[0] = fondus[i]; e[1] = 0; e[2] = 0; } }
   majRayons(rayons) { this.spheres.forEach((s, i) => { s.rayon = rayons[i]; }); }
 }
 

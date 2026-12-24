@@ -225,6 +225,13 @@ try {
   verifier('question 2 : rien ne bouge', q2a.equals(q2b));
   verifier('question 2 : de l\'eau est déjà dessinée autour du cristal', await page.evaluate(() => Array.from(window.__monde.scene.etat2.fonduEau).filter((f) => f < 0.5).length > 10));
   await page.keyboard.press('ArrowRight');
+  // Mode brouillon : l'étape 1 commence par l'eau à sa vraie densité, film arrêté (essai du 24.12.2026).
+  await page.waitForTimeout(500);
+  const pro = await page.evaluate(() => { const s = window.__monde.scene; return { prologue: !!s.prologue, tc: s.etat.tc, n: s.eauDense ? s.eauDense.n : 0, nTotal: s.eauDense ? s.eauDense.nTotal : 0, densite: s.eauDense ? s.eauDense.densite_nm3 : 0, visible: !!s.lotDenseO && s.lotDenseO.visible }; });
+  const msgPro = await page.locator('.message').innerText();
+  verifier('brouillon : l\'étape 1 commence par l\'eau à sa vraie densité, film arrêté', pro.prologue && pro.tc === 0 && pro.visible && pro.nTotal > 1000 && pro.n > 300 && pro.n < pro.nTotal && Math.abs(pro.densite - 33.4) < 1 && /vraie densité/.test(msgPro), JSON.stringify(pro));
+  verifier('brouillon : interrupteur « Toute l\'eau » visible', await page.locator('.inter', { hasText: "Toute l'eau" }).isVisible());
+  await page.evaluate(() => window.__monde.scene.passerPrologue());
   const t0 = (await etat()).tc;
   await page.waitForTimeout(1200);
   const e1 = await etat();
@@ -233,6 +240,15 @@ try {
   const tPause = (await etat()).tc;
   await page.waitForTimeout(500);
   verifier('pause : la chorégraphie s\'arrête', Math.abs((await etat()).tc - tPause) < 1e-9);
+  // « Toute l'eau » (touche W) : l'eau à sa vraie densité, film en pause, puis retour à l'eau dessinée.
+  await page.keyboard.press('w');
+  await page.waitForTimeout(400);
+  const te = await page.evaluate(() => { const s = window.__monde.scene; return { on: s.etat.inter.touteleau, lecture: s.etat.lecture, visible: s.lotDenseO.visible, n: s.eauDense.nTotal }; });
+  const msgTe = await page.locator('.message').innerText();
+  await page.keyboard.press('w');
+  await page.waitForTimeout(200);
+  const te2 = await page.evaluate(() => { const s = window.__monde.scene; return { on: s.etat.inter.touteleau, visible: s.lotDenseO.visible }; });
+  verifier('« Toute l\'eau » : eau réelle et film en pause, puis retour à l\'eau dessinée', te.on && !te.lecture && te.visible && te.n > 1000 && /Toute l'eau/.test(msgTe) && !te2.on && !te2.visible, JSON.stringify({ te, te2 }));
   // Conservation à chaque étape, lue dans la page (compteurs et contrôle de l'eau).
   let conservation = true, detailCons = '';
   for (let i = 4; i < nbEtapes; i++) {
@@ -314,6 +330,17 @@ try {
   // Critère 8 : capture sur fond blanc.
   const [telechargement] = await Promise.all([page.waitForEvent('download'), page.locator('button', { hasText: 'Capture' }).click()]);
   verifier('capture : un fichier PNG est produit', /\.png$/.test(telechargement.suggestedFilename()), telechargement.suggestedFilename());
+  await page.context().close();
+
+  console.log('Scène NaCl, mode public : sans l\'essai de l\'eau réelle');
+  page = await nouvellePage();
+  await page.goto(url + '#nacl/grain-dans-eau');
+  await page.reload();
+  await attendre(page);
+  await page.waitForTimeout(1500);
+  const pub = await page.evaluate(() => { const s = window.__monde.scene; return { etape: s.etape.id, tc: s.etat.tc, prologue: !!s.prologue, voile: s.voile, eau: !!s.eauReelle }; });
+  verifier('mode public : ni eau réelle ni voile, le film part tout de suite, pas de « Toute l\'eau »',
+    pub.etape === 'grain-dans-eau' && pub.tc > 0.5 && !pub.prologue && pub.voile === 0 && !pub.eau && !(await page.locator('.inter', { hasText: "Toute l'eau" }).isVisible()), JSON.stringify(pub));
   await page.context().close();
 
   console.log('Scène hydrate (fiche F-E)');

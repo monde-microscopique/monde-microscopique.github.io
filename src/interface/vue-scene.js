@@ -25,6 +25,7 @@ const INTERRUPTEURS_TOUS = [
   { nom: 'superposer', cle: 'inter-superposer', touche: 's' },
   { nom: 'electrons', cle: 'inter-electrons', touche: 'n' },
   { nom: 'courant', cle: 'inter-courant', touche: 'b' },
+  { nom: 'touteleau', cle: 'inter-touteleau', touche: 'w' },
 ];
 
 export function afficherScene(racine, contenu, textes, brouillon, id, ClasseScene, sousEtape) {
@@ -108,7 +109,7 @@ export function afficherScene(racine, contenu, textes, brouillon, id, ClasseScen
       vue.prepend(T('webgl-absent', { class: 'erreur-webgl' }, 'div'));
     }
   }
-  const scene = new ClasseScene(infos.donnees, rendu, canvasMacro.getContext('2d'), canvasAtome.getContext('2d'));
+  const scene = new ClasseScene(infos.donnees, rendu, canvasMacro.getContext('2d'), canvasAtome.getContext('2d'), { brouillon });
   // Textes bruts pour les scènes qui écrivent dans la vue (noms des molécules, par exemple).
   scene.brut = (cle) => textes.brut(cle, id);
   const ech = infos.donnees.echelle;
@@ -146,7 +147,7 @@ export function afficherScene(racine, contenu, textes, brouillon, id, ClasseScen
     const c = panneau.querySelector('.panneau-contenu');
     c.innerHTML = '';
     if (quoi === 'simplifications') {
-      c.append(el('h2', {}, textes.brut('bouton-simplifications')), T('simplifications', {}, 'div'));
+      c.append(el('h2', {}, textes.brut('bouton-simplifications')), T(scene.cleSimplifications || 'simplifications', {}, 'div'));
     } else {
       c.append(el('h2', {}, textes.brut('bouton-controle')), el('div', { html: infos.controle }),
         el('p', { class: 'technique' }, `Version ${contenu.version}, construite le ${new Date(contenu.construit).toLocaleString('fr-CH')}. `,

@@ -341,6 +341,17 @@ class Lot {
     this.envoyerEtat();
   }
 
+  // fondus : un nombre par sphère (0 visible, 1 invisible) ; atténuation et sélection remises à zéro.
+  // Plus rapide que definirEtats pour des milliers de sphères (pas de tableau par sphère).
+  definirFondus(fondus) {
+    const e = this.etat;
+    for (let i = 0; i < this.n; i++) {
+      const f = fondus[i];
+      for (let k = 0; k < 4; k++) { const o = (i * 4 + k) * 3; e[o] = f; e[o + 1] = 0; e[o + 2] = 0; }
+    }
+    this.envoyerEtat();
+  }
+
   // rayons : un rayon (pm) par sphère (un atome qui devient un ion change de taille).
   majRayons(rayons) {
     const d = this.donneesFixes;

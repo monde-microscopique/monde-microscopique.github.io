@@ -1,444 +1,494 @@
 {
- "id": "nacl",
- "fiche": "monde-micro-fiche-scene-nacl.md (validée par Roger le 15.11.2026)",
- "type": "B",
- "mode": "structure",
- "interrupteurs": ["etiquettes", "voisins", "compteurs", "tailles", "maille", "ion", "avance", "equation", "delta"],
- "chapitre": "Milieu aqueux (chap. 8)",
- "especes": {
-  "Na+": {
-   "element": "Na",
-   "charge": 1,
-   "rayon_pm": 102,
-   "source_rayon": "fiche NaCl §4 : rayon ionique, coordinence 6 (à contrôler CRM)",
-   "couleur": "#AB5CF2",
-   "etiquette": "Na⁺",
-   "couches": [
-    2,
-    8
-   ],
-   "noyau": {
-    "isotope": "²³Na",
-    "protons": 11,
-    "neutrons": 12,
-    "rayon_fm": 3.4,
-    "source": "rayon ≈ 1,2 × A^(1/3) fm, A = 23 (ordre de grandeur)"
-   }
+  "id": "nacl",
+  "fiche": "monde-micro-fiche-scene-nacl.md (validée par Roger le 15.11.2026)",
+  "type": "B",
+  "mode": "structure",
+  "interrupteurs": [
+    "etiquettes",
+    "voisins",
+    "compteurs",
+    "tailles",
+    "maille",
+    "ion",
+    "avance",
+    "equation",
+    "delta",
+    "touteleau"
+  ],
+  "chapitre": "Milieu aqueux (chap. 8)",
+  "especes": {
+    "Na+": {
+      "element": "Na",
+      "charge": 1,
+      "rayon_pm": 102,
+      "source_rayon": "fiche NaCl §4 : rayon ionique, coordinence 6 (à contrôler CRM)",
+      "couleur": "#AB5CF2",
+      "etiquette": "Na⁺",
+      "couches": [
+        2,
+        8
+      ],
+      "noyau": {
+        "isotope": "²³Na",
+        "protons": 11,
+        "neutrons": 12,
+        "rayon_fm": 3.4,
+        "source": "rayon ≈ 1,2 × A^(1/3) fm, A = 23 (ordre de grandeur)"
+      }
+    },
+    "Cl-": {
+      "element": "Cl",
+      "charge": -1,
+      "rayon_pm": 181,
+      "source_rayon": "fiche NaCl §4 : rayon ionique, coordinence 6 (à contrôler CRM)",
+      "couleur": "#1E9E1E",
+      "etiquette": "Cl⁻",
+      "couches": [
+        2,
+        8,
+        8
+      ],
+      "noyau": {
+        "isotope": "³⁵Cl",
+        "protons": 17,
+        "neutrons": 18,
+        "rayon_fm": 3.9,
+        "source": "rayon ≈ 1,2 × A^(1/3) fm, A = 35 (ordre de grandeur) ; isotope provisoire"
+      }
+    }
   },
-  "Cl-": {
-   "element": "Cl",
-   "charge": -1,
-   "rayon_pm": 181,
-   "source_rayon": "fiche NaCl §4 : rayon ionique, coordinence 6 (à contrôler CRM)",
-   "couleur": "#1E9E1E",
-   "etiquette": "Cl⁻",
-   "couches": [
-    2,
-    8,
-    8
-   ],
-   "noyau": {
-    "isotope": "³⁵Cl",
-    "protons": 17,
-    "neutrons": 18,
-    "rayon_fm": 3.9,
-    "source": "rayon ≈ 1,2 × A^(1/3) fm, A = 35 (ordre de grandeur) ; isotope provisoire"
-   }
+  "reseau": {
+    "structure": "NaCl (cubique à faces centrées, coordinence 6)",
+    "arete_maille_pm": 564,
+    "source_arete": "fiche NaCl §4 (à contrôler CRM)",
+    "ions_par_arete": 6,
+    "ion_au_coin": "Cl-",
+    "voisins_attendus": 6
+  },
+  "grain": {
+    "arete_m": 0.0003,
+    "masse_volumique_g_cm3": 2.17,
+    "masse_molaire_g_mol": 58.44
+  },
+  "affichage": {
+    "facteur_reduction": 0.28,
+    "vibration_pm": 10,
+    "vitesse_vibration": 0.45,
+    "fond": "#E2E9F0",
+    "couleur_support": "#CBD6E1",
+    "fond_capture": "#FFFFFF"
+  },
+  "echelle": {
+    "regle_max_m": 0.1,
+    "regle_min_m": 1e-10,
+    "regle_min_ion_m": 1e-15
+  },
+  "temps1": {
+    "etapes": [
+      {
+        "id": "question-1",
+        "type": "question",
+        "texte": "question-1",
+        "largeur_m": 0.0012
+      },
+      {
+        "id": "zoom",
+        "type": "zoom",
+        "titre": "etape-zoom",
+        "depart_m": 0.1,
+        "min_m": 3e-10,
+        "max_m": 0.1,
+        "fin_lecture_m": 2e-09
+      },
+      {
+        "id": "reseau",
+        "type": "exploration",
+        "titre": "etape-reseau",
+        "largeur_m": 2e-09,
+        "min_m": 3e-10,
+        "max_m": 1.5e-08
+      }
+    ],
+    "messages": [
+      {
+        "de_m": 0.1,
+        "a_m": 0.005,
+        "texte": "message-saliere"
+      },
+      {
+        "de_m": 0.005,
+        "a_m": 0.001,
+        "texte": "message-grains"
+      },
+      {
+        "de_m": 0.001,
+        "a_m": 0.0002,
+        "texte": "message-un-grain"
+      },
+      {
+        "de_m": 0.0002,
+        "a_m": 1e-05,
+        "texte": "message-paliers"
+      },
+      {
+        "de_m": 1e-05,
+        "a_m": 1e-07,
+        "texte": "message-marches-fines"
+      },
+      {
+        "de_m": 1e-07,
+        "a_m": 1.2e-08,
+        "texte": "message-une-couche"
+      },
+      {
+        "de_m": 1.2e-08,
+        "a_m": 2.5e-09,
+        "texte": "message-motif"
+      },
+      {
+        "de_m": 2.5e-09,
+        "a_m": 1e-15,
+        "texte": "message-ions"
+      }
+    ],
+    "instruments": [
+      {
+        "de_m": 0.1,
+        "a_m": 0.005,
+        "texte": "instrument-oeil"
+      },
+      {
+        "de_m": 0.005,
+        "a_m": 0.001,
+        "texte": "instrument-loupe"
+      },
+      {
+        "de_m": 0.001,
+        "a_m": 0.0002,
+        "texte": "instrument-microscope-400"
+      },
+      {
+        "de_m": 0.0002,
+        "a_m": 1e-05,
+        "texte": "instrument-microscope-1000"
+      },
+      {
+        "de_m": 1e-05,
+        "a_m": 1e-07,
+        "texte": "instrument-electronique"
+      },
+      {
+        "de_m": 1e-07,
+        "a_m": 1.2e-08,
+        "texte": "instrument-force-atomique"
+      },
+      {
+        "de_m": 1.2e-08,
+        "a_m": 1e-15,
+        "texte": "instrument-modele"
+      }
+    ],
+    "messages_ion": [
+      {
+        "de_m": 3e-10,
+        "a_m": 8e-11,
+        "texte": "message-bohr",
+        "texte_avance": "message-nuage"
+      },
+      {
+        "de_m": 8e-11,
+        "a_m": 1.2e-13,
+        "texte": "message-vide",
+        "texte_avance": "message-vide-avance"
+      },
+      {
+        "de_m": 1.2e-13,
+        "a_m": 1e-16,
+        "texte": "message-noyau",
+        "texte_avance": "message-noyau"
+      }
+    ]
+  },
+  "temps2": {
+    "eau": {
+      "OH_pm": 96,
+      "angle_deg": 104.5,
+      "source_geometrie": "fiche NaCl §4",
+      "rayon_O_pm": 152,
+      "rayon_H_pm": 120,
+      "source_rayons": "rayons de Van der Waals (Bondi), de mémoire, à contrôler CRM",
+      "couleur_O": "#FF0D0D",
+      "couleur_H": "#FFFFFF"
+    },
+    "cortege": {
+      "Na+": {
+        "atome": "O",
+        "distance_pm": 240
+      },
+      "Cl-": {
+        "atome": "H",
+        "distance_pm": 230
+      },
+      "nombre": 6,
+      "source": "décisions de Roger du 15.11.2026 (fiche §11)"
+    },
+    "ions_suivis": {
+      "Na+": [
+        5,
+        0,
+        0
+      ],
+      "Cl-": [
+        5,
+        5,
+        0
+      ],
+      "source": "choix de l'exécutant : deux coins visibles de profil depuis l'angle de vue de départ"
+    },
+    "chronologie": {
+      "orientation_s": [
+        1.5,
+        6.5
+      ],
+      "depart_na": 10,
+      "depart_cl": 24,
+      "completion_s": 0.5,
+      "premier_echange_s": 4,
+      "echange_s": [
+        6,
+        9
+      ],
+      "vitesse_errant_pm_s": 160,
+      "debut_dissolution": 37,
+      "fin_dissolution": 82,
+      "delai_surface_s": 1.5,
+      "effacement_cortege_s": [
+        1.2,
+        1.5
+      ],
+      "fin_simulation": 170,
+      "boucle_s": 50,
+      "preparation_s": 3
+    },
+    "diffusion": {
+      "pas_s": 0.5,
+      "ecart_pm": 38,
+      "derive_pres_pm_s": 400,
+      "detachement_pas": 5,
+      "detachement_pm": 1000,
+      "detachement_suivi_pas": 8,
+      "detachement_suivi_pm": 1250,
+      "distance_ions_pm": 950,
+      "distance_suivi_pm": 950,
+      "distance_cristal_pm": 950,
+      "distance_cristal_suivi_pm": 1200,
+      "rayon_max_nm": 5.0,
+      "lissage": true,
+      "source": "choix de l'exécutant : marche au hasard tirée une fois pour toutes (graine fixe), lissée, sans forces ; chaque ion dérive lentement vers un point tiré au hasard dans une boule de 4,4 nm de rayon",
+      "rayon_cible_nm": 4.4,
+      "ecart_cibles_pm": 950,
+      "rappel_par_s": 0.03,
+      "derive_max_pm_s": 150
+    },
+    "eau_libre": {
+      "maximum": 100,
+      "grille_pm": 300,
+      "couche_pm": [
+        650,
+        950
+      ],
+      "ecart_surface_pm": 560,
+      "ecart_libres_pm": 600,
+      "ecart_eau_surface_pm": 480,
+      "distance_ion_pm": 900,
+      "distance_suivi_pm": 900,
+      "agitation_pm": 60,
+      "source": "décision de Roger du 16.11.2026 : une centaine de molécules au plus autour du grain",
+      "repousse_pm": 800,
+      "ecart_chemin_pm": 450,
+      "ecart_chemin_force_pm": 250
+    },
+    "camera": [
+      [
+        0,
+        6.5e-09,
+        0,
+        0
+      ],
+      [
+        8,
+        6.5e-09,
+        0,
+        0
+      ],
+      [
+        11,
+        5.8e-09,
+        0.5,
+        0
+      ],
+      [
+        15,
+        6e-09,
+        0.7,
+        0
+      ],
+      [
+        20,
+        6.2e-09,
+        0.7,
+        0
+      ],
+      [
+        22,
+        6.5e-09,
+        0.35,
+        0
+      ],
+      [
+        25,
+        6e-09,
+        0,
+        0.5
+      ],
+      [
+        29,
+        6.2e-09,
+        0,
+        0.7
+      ],
+      [
+        34,
+        6.2e-09,
+        0,
+        0.7
+      ],
+      [
+        36,
+        6.6e-09,
+        0,
+        0.35
+      ],
+      [
+        40,
+        7e-09,
+        0,
+        0
+      ],
+      [
+        62,
+        1.2e-08,
+        0,
+        0
+      ],
+      [
+        88,
+        1.7e-08,
+        0,
+        0
+      ]
+    ],
+    "etapes": [
+      {
+        "id": "question-2",
+        "type": "question",
+        "texte": "question-2",
+        "t": 0
+      },
+      {
+        "id": "grain-dans-eau",
+        "type": "choregraphie",
+        "titre": "etape-grain-dans-eau",
+        "debut": 0,
+        "fin": 8,
+        "message": "message-grain-dans-eau",
+        "message_avance": "message-grain-dans-eau-avance"
+      },
+      {
+        "id": "cation-solvate",
+        "type": "choregraphie",
+        "titre": "etape-cation-solvate",
+        "debut": 8,
+        "fin": 22,
+        "message": "message-cation-solvate",
+        "suivre": "Na+"
+      },
+      {
+        "id": "anion-solvate",
+        "type": "choregraphie",
+        "titre": "etape-anion-solvate",
+        "debut": 22,
+        "fin": 36,
+        "message": "message-anion-solvate",
+        "suivre": "Cl-"
+      },
+      {
+        "id": "dissolution-graduelle",
+        "type": "choregraphie",
+        "titre": "etape-dissolution-graduelle",
+        "debut": 36,
+        "fin": 88,
+        "message": "message-dissolution-graduelle"
+      },
+      {
+        "id": "solution",
+        "type": "choregraphie",
+        "titre": "etape-solution",
+        "debut": 88,
+        "fin": 100,
+        "continu": true,
+        "message": "message-solution",
+        "message_avance": "message-solution-avance"
+      },
+      {
+        "id": "mise-en-commun",
+        "type": "question",
+        "texte": "question-mise-en-commun",
+        "t": 100
+      }
+    ],
+    "tailles_reelles": {
+      "valeur": true,
+      "source": "décision de Roger du 16.11.2026 : eau en représentation compacte, donc ions et eau à leur vraie taille pendant la dissolution"
+    },
+    "eau_reelle": {
+      "densite_nm3": 33.4,
+      "source_densite": "eau liquide à 20 °C : 0,998 g/cm³ et M = 18,02 g/mol, soit 55,4 mol/L ou 33,4 molécules par nm³",
+      "distance_min_O_pm": 250,
+      "source_distance_min": "distribution O–O de l'eau liquide : premier pic vers 280 pm, presque aucune paire en dessous de 250 pm (de mémoire, à contrôler)",
+      "exclusion_O_pm": {
+        "Na+": 235,
+        "Cl-": 305
+      },
+      "source_exclusion": "comme le cortège de la scène : Na⁺–O 240 pm ; Cl⁻···H 230 pm et O–H 96 pm, donc Cl⁻–O ≈ 326 pm (marges de 5 et 21 pm)",
+      "epaisseur_devant_pm": 1400,
+      "profondeur_derriere_pm": 500,
+      "epaisseur_min_pm": 1000,
+      "marge_pm": 300,
+      "maximum": 8000,
+      "largeur_max_m": 7e-09,
+      "etape": "grain-dans-eau",
+      "prologue_s": {
+        "vraie": 6,
+        "fondu": 3,
+        "dessinee": 5
+      },
+      "couleur_voile": "#CDE2F3",
+      "messages": [
+        {
+          "phase": "vraie",
+          "message": "message-eau-reelle"
+        },
+        {
+          "phase": "dessinee",
+          "message": "message-eau-dessinee"
+        },
+        {
+          "phase": "toute",
+          "message": "message-toute-eau"
+        }
+      ],
+      "decision": "proposition du 24.12.2026, à l'essai à la demande de Roger (« essaie ta proposition ») ; visible seulement avec ?brouillon tant qu'il ne l'a pas validée"
+    }
   }
- },
- "reseau": {
-  "structure": "NaCl (cubique à faces centrées, coordinence 6)",
-  "arete_maille_pm": 564,
-  "source_arete": "fiche NaCl §4 (à contrôler CRM)",
-  "ions_par_arete": 6,
-  "ion_au_coin": "Cl-",
-  "voisins_attendus": 6
- },
- "grain": {
-  "arete_m": 0.0003,
-  "masse_volumique_g_cm3": 2.17,
-  "masse_molaire_g_mol": 58.44
- },
- "affichage": {
-  "facteur_reduction": 0.28,
-  "vibration_pm": 10,
-  "vitesse_vibration": 0.45,
-  "fond": "#E2E9F0",
-  "couleur_support": "#CBD6E1",
-  "fond_capture": "#FFFFFF"
- },
- "echelle": {
-  "regle_max_m": 0.1,
-  "regle_min_m": 1e-10,
-  "regle_min_ion_m": 1e-15
- },
- "temps1": {
-  "etapes": [
-   {
-    "id": "question-1",
-    "type": "question",
-    "texte": "question-1",
-    "largeur_m": 0.0012
-   },
-   {
-    "id": "zoom",
-    "type": "zoom",
-    "titre": "etape-zoom",
-    "depart_m": 0.1,
-    "min_m": 3e-10,
-    "max_m": 0.1,
-    "fin_lecture_m": 2e-09
-   },
-   {
-    "id": "reseau",
-    "type": "exploration",
-    "titre": "etape-reseau",
-    "largeur_m": 2e-09,
-    "min_m": 3e-10,
-    "max_m": 1.5e-08
-   }
-  ],
-  "messages": [
-   {
-    "de_m": 0.1,
-    "a_m": 0.005,
-    "texte": "message-saliere"
-   },
-   {
-    "de_m": 0.005,
-    "a_m": 0.001,
-    "texte": "message-grains"
-   },
-   {
-    "de_m": 0.001,
-    "a_m": 0.0002,
-    "texte": "message-un-grain"
-   },
-   {
-    "de_m": 0.0002,
-    "a_m": 1e-05,
-    "texte": "message-paliers"
-   },
-   {
-    "de_m": 1e-05,
-    "a_m": 1e-07,
-    "texte": "message-marches-fines"
-   },
-   {
-    "de_m": 1e-07,
-    "a_m": 1.2e-08,
-    "texte": "message-une-couche"
-   },
-   {
-    "de_m": 1.2e-08,
-    "a_m": 2.5e-09,
-    "texte": "message-motif"
-   },
-   {
-    "de_m": 2.5e-09,
-    "a_m": 1e-15,
-    "texte": "message-ions"
-   }
-  ],
-  "instruments": [
-   {
-    "de_m": 0.1,
-    "a_m": 0.005,
-    "texte": "instrument-oeil"
-   },
-   {
-    "de_m": 0.005,
-    "a_m": 0.001,
-    "texte": "instrument-loupe"
-   },
-   {
-    "de_m": 0.001,
-    "a_m": 0.0002,
-    "texte": "instrument-microscope-400"
-   },
-   {
-    "de_m": 0.0002,
-    "a_m": 1e-05,
-    "texte": "instrument-microscope-1000"
-   },
-   {
-    "de_m": 1e-05,
-    "a_m": 1e-07,
-    "texte": "instrument-electronique"
-   },
-   {
-    "de_m": 1e-07,
-    "a_m": 1.2e-08,
-    "texte": "instrument-force-atomique"
-   },
-   {
-    "de_m": 1.2e-08,
-    "a_m": 1e-15,
-    "texte": "instrument-modele"
-   }
-  ],
-  "messages_ion": [
-   {
-    "de_m": 3e-10,
-    "a_m": 8e-11,
-    "texte": "message-bohr",
-    "texte_avance": "message-nuage"
-   },
-   {
-    "de_m": 8e-11,
-    "a_m": 1.2e-13,
-    "texte": "message-vide",
-    "texte_avance": "message-vide-avance"
-   },
-   {
-    "de_m": 1.2e-13,
-    "a_m": 1e-16,
-    "texte": "message-noyau",
-    "texte_avance": "message-noyau"
-   }
-  ]
- },
- "temps2": {
-  "eau": {
-   "OH_pm": 96,
-   "angle_deg": 104.5,
-   "source_geometrie": "fiche NaCl §4",
-   "rayon_O_pm": 152,
-   "rayon_H_pm": 120,
-   "source_rayons": "rayons de Van der Waals (Bondi), de mémoire, à contrôler CRM",
-   "couleur_O": "#FF0D0D",
-   "couleur_H": "#FFFFFF"
-  },
-  "cortege": {
-   "Na+": {
-    "atome": "O",
-    "distance_pm": 240
-   },
-   "Cl-": {
-    "atome": "H",
-    "distance_pm": 230
-   },
-   "nombre": 6,
-   "source": "décisions de Roger du 15.11.2026 (fiche §11)"
-  },
-  "ions_suivis": {
-   "Na+": [
-    5,
-    0,
-    0
-   ],
-   "Cl-": [
-    5,
-    5,
-    0
-   ],
-   "source": "choix de l'exécutant : deux coins visibles de profil depuis l'angle de vue de départ"
-  },
-  "chronologie": {
-   "orientation_s": [
-    1.5,
-    6.5
-   ],
-   "depart_na": 10,
-   "depart_cl": 24,
-   "completion_s": 0.5,
-   "premier_echange_s": 4,
-   "echange_s": [
-    6,
-    9
-   ],
-   "vitesse_errant_pm_s": 160,
-   "debut_dissolution": 37,
-   "fin_dissolution": 82,
-   "delai_surface_s": 1.5,
-   "effacement_cortege_s": [
-    1.2,
-    1.5
-   ],
-   "fin_simulation": 170,
-   "boucle_s": 50,
-   "preparation_s": 3
-  },
-  "diffusion": {
-   "pas_s": 0.5,
-   "ecart_pm": 38,
-   "derive_pres_pm_s": 400,
-   "detachement_pas": 5,
-   "detachement_pm": 1000,
-   "detachement_suivi_pas": 8,
-   "detachement_suivi_pm": 1250,
-   "distance_ions_pm": 950,
-   "distance_suivi_pm": 950,
-   "distance_cristal_pm": 950,
-   "distance_cristal_suivi_pm": 1200,
-   "rayon_max_nm": 5.0,
-   "lissage": true,
-   "source": "choix de l'exécutant : marche au hasard tirée une fois pour toutes (graine fixe), lissée, sans forces ; chaque ion dérive lentement vers un point tiré au hasard dans une boule de 4,4 nm de rayon",
-   "rayon_cible_nm": 4.4,
-   "ecart_cibles_pm": 950,
-   "rappel_par_s": 0.03,
-   "derive_max_pm_s": 150
-  },
-  "eau_libre": {
-   "maximum": 100,
-   "grille_pm": 300,
-   "couche_pm": [
-    650,
-    950
-   ],
-   "ecart_surface_pm": 560,
-   "ecart_libres_pm": 600,
-   "ecart_eau_surface_pm": 480,
-   "distance_ion_pm": 900,
-   "distance_suivi_pm": 900,
-   "agitation_pm": 60,
-   "source": "décision de Roger du 16.11.2026 : une centaine de molécules au plus autour du grain",
-   "repousse_pm": 800,
-   "ecart_chemin_pm": 450,
-   "ecart_chemin_force_pm": 250
-  },
-  "camera": [
-   [
-    0,
-    6.5e-09,
-    0,
-    0
-   ],
-   [
-    8,
-    6.5e-09,
-    0,
-    0
-   ],
-   [
-    11,
-    5.8e-09,
-    0.5,
-    0
-   ],
-   [
-    15,
-    6e-09,
-    0.7,
-    0
-   ],
-   [
-    20,
-    6.2e-09,
-    0.7,
-    0
-   ],
-   [
-    22,
-    6.5e-09,
-    0.35,
-    0
-   ],
-   [
-    25,
-    6e-09,
-    0,
-    0.5
-   ],
-   [
-    29,
-    6.2e-09,
-    0,
-    0.7
-   ],
-   [
-    34,
-    6.2e-09,
-    0,
-    0.7
-   ],
-   [
-    36,
-    6.6e-09,
-    0,
-    0.35
-   ],
-   [
-    40,
-    7e-09,
-    0,
-    0
-   ],
-   [
-    62,
-    1.2e-08,
-    0,
-    0
-   ],
-   [
-    88,
-    1.7e-08,
-    0,
-    0
-   ]
-  ],
-  "etapes": [
-   {
-    "id": "question-2",
-    "type": "question",
-    "texte": "question-2",
-    "t": 0
-   },
-   {
-    "id": "grain-dans-eau",
-    "type": "choregraphie",
-    "titre": "etape-grain-dans-eau",
-    "debut": 0,
-    "fin": 8,
-    "message": "message-grain-dans-eau",
-    "message_avance": "message-grain-dans-eau-avance"
-   },
-   {
-    "id": "cation-solvate",
-    "type": "choregraphie",
-    "titre": "etape-cation-solvate",
-    "debut": 8,
-    "fin": 22,
-    "message": "message-cation-solvate",
-    "suivre": "Na+"
-   },
-   {
-    "id": "anion-solvate",
-    "type": "choregraphie",
-    "titre": "etape-anion-solvate",
-    "debut": 22,
-    "fin": 36,
-    "message": "message-anion-solvate",
-    "suivre": "Cl-"
-   },
-   {
-    "id": "dissolution-graduelle",
-    "type": "choregraphie",
-    "titre": "etape-dissolution-graduelle",
-    "debut": 36,
-    "fin": 88,
-    "message": "message-dissolution-graduelle"
-   },
-   {
-    "id": "solution",
-    "type": "choregraphie",
-    "titre": "etape-solution",
-    "debut": 88,
-    "fin": 100,
-    "continu": true,
-    "message": "message-solution",
-    "message_avance": "message-solution-avance"
-   },
-   {
-    "id": "mise-en-commun",
-    "type": "question",
-    "texte": "question-mise-en-commun",
-    "t": 100
-   }
-  ],
-  "tailles_reelles": {
-   "valeur": true,
-   "source": "décision de Roger du 16.11.2026 : eau en représentation compacte, donc ions et eau à leur vraie taille pendant la dissolution"
-  }
- }
 }

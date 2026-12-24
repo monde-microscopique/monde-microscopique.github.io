@@ -21,6 +21,8 @@ import { parametresCuivre, blocCuivre, trancheCuivre, trancheSel, creerNuage, po
 import { SceneMetal } from '../src/scenes/metal/scene.js';
 import { SceneIonique } from '../src/scenes/ionique/scene.js';
 import { calculerGrains, calculerMarches } from '../src/scenes/metal/macro.js';
+import { genererEauReelle } from '../src/scenes/nacl/eau-reelle.js';
+import { baseDepuisVisee } from '../src/moteur/vec.js';
 
 let echecs = 0, total = 0;
 function verifier(nom, condition, detail = '') {
@@ -283,6 +285,111 @@ verifier('solution : les ions remplissent une boule, pas une coquille', dedans >
 const F = d.temps2.chronologie.fin_simulation;
 const loinA = etatDissolution(plan, F - 0.1), loinB = etatDissolution(plan, F + 0.1), loinC = etatDissolution(plan, 450);
 verifier('au-delà de la fin du calcul, le film continue sans saut (aller-retour)', loinA.ions.every((x, k) => Math.abs(x - loinB.ions[k]) < 5) && loinC.ions.every(Number.isFinite));
+
+console.log('Eau à sa vraie densité (essai du 24.12.2026, mode brouillon)');
+{
+  const p = d.temps2.eau_reelle, eau = d.temps2.eau;
+  const nA = d.reseau.ions_par_arete, demi = d.reseau.arete_maille_pm / 2;
+  const centre = [(nA - 1) / 2 * demi, -(nA - 1) / 2 * demi, (nA - 1) / 2 * demi];
+  const base = baseDepuisVisee([0.38, -0.42, 1]);
+  const ionsCristal = cristal.map((ion) => ({ pos: ion.pos, espece: ion.espece }));
+  const vueTel = { base, centre, demiL: 3250, demiH: 3250 * 760 / 390 };
+  const g = genererEauReelle(vueTel, ionsCristal, p, eau);
+  const g2 = genererEauReelle(vueTel, ionsCristal, p, eau);
+  verifier('eau réelle : même vue, même eau (graine fixe)', g.n === g2.n && g.O.every((x, k) => x === g2.O[k]));
+  verifier('eau réelle : densité visée atteinte (33,4 molécules par nm³ à 3 % près), sous le maximum',
+    Math.abs(g.densite_nm3 - p.densite_nm3) / p.densite_nm3 < 0.03 && g.n <= p.maximum, `${g.n} molécules, ${g.densite_nm3.toFixed(2)} par nm³`);
+  // Distances : O–O, O–ion, géométrie de chaque molécule.
+  let dOO = Infinity, viol = 0, geo = 0;
+  const P = (t, k) => [t[k * 3], t[k * 3 + 1], t[k * 3 + 2]];
+  for (let i = 0; i < g.n; i++) {
+    const o = P(g.O, i);
+    for (let j = i + 1; j < g.n; j++) dOO = Math.min(dOO, norme(soustraire(o, P(g.O, j))));
+    for (const ion of ionsCristal) if (norme(soustraire(o, ion.pos)) < p.exclusion_O_pm[ion.espece] - 1e-6) viol++;
+    const h1 = P(g.H, 2 * i), h2 = P(g.H, 2 * i + 1);
+    const a1 = soustraire(h1, o), a2 = soustraire(h2, o);
+    const ang = Math.acos((a1[0] * a2[0] + a1[1] * a2[1] + a1[2] * a2[2]) / (norme(a1) * norme(a2))) * 180 / Math.PI;
+    if (Math.abs(norme(a1) - eau.OH_pm) > 0.01 || Math.abs(norme(a2) - eau.OH_pm) > 0.01 || Math.abs(ang - eau.angle_deg) > 0.01) geo++;
+  }
+  verifier('eau réelle : deux oxygènes jamais à moins de 250 pm, aucun oxygène dans un ion, molécules rigides (96 pm, 104,5°)',
+    dOO >= p.distance_min_O_pm - 1e-6 && viol === 0 && geo === 0, `O–O min ${dOO.toFixed(1)} pm, ${viol} O trop près d'un ion, ${geo} molécules déformées`);
+  // Près d'un Na⁺, l'oxygène est tourné vers l'ion ; près d'un Cl⁻, un hydrogène.
+  let orient = true;
+  for (let i = 0; i < g.n && orient; i++) {
+    const o = P(g.O, i);
+    let proche = null, dm = Infinity;
+    for (const ion of ionsCristal) { const dd = norme(soustraire(o, ion.pos)); if (dd < dm) { dm = dd; proche = ion; } }
+    if (dm > p.exclusion_O_pm[proche.espece] + 100) continue;
+    const dh = [P(g.H, 2 * i), P(g.H, 2 * i + 1)].map((h) => norme(soustraire(h, proche.pos)));
+    if (proche.espece === 'Na+' && Math.min(...dh) < dm) orient = false;
+    if (proche.espece === 'Cl-' && Math.min(...dh) > dm - eau.OH_pm + 1) orient = false;
+  }
+  verifier('eau réelle : O tourné vers Na⁺, un H tourné vers Cl⁻ au contact du cristal', orient);
+  // L'écran est entièrement couvert : le cristal est caché.
+  const ecranPt = (q) => { const dd = soustraire(q, centre); return [dd[0] * base.droite[0] + dd[1] * base.droite[1] + dd[2] * base.droite[2], dd[0] * base.haut[0] + dd[1] * base.haut[1] + dd[2] * base.haut[2]]; };
+  const disques = [];
+  for (let k = 0; k < g.n; k++) disques.push([...ecranPt(P(g.O, k)), eau.rayon_O_pm]);
+  for (let k = 0; k < 2 * g.n; k++) disques.push([...ecranPt(P(g.H, k)), eau.rayon_H_pm]);
+  let trous = 0, total = 0;
+  for (let i = 0; i <= 30; i++) for (let j = 0; j <= 50; j++) {
+    const u = -vueTel.demiL + 2 * vueTel.demiL * i / 30, v = -vueTel.demiH + 2 * vueTel.demiH * j / 50;
+    total++;
+    if (!disques.some(([x, y, r]) => (x - u) ** 2 + (y - v) ** 2 < r * r)) trous++;
+  }
+  verifier('eau réelle : tout l\'écran du téléphone est couvert d\'eau (le cristal est caché)', trous === 0, `${trous} points non couverts sur ${total}`);
+  // Écran trop grand pour le maximum : le pavé est aminci, sans descendre sous l'épaisseur minimale.
+  const gGrand = genererEauReelle({ base, centre, demiL: 8500, demiH: 8500 * 900 / 1600 }, ionsCristal, p, eau);
+  verifier('eau réelle : au-delà du maximum, pavé aminci (épaisseur ≥ minimum), toujours la bonne densité',
+    gGrand.n <= p.maximum && gGrand.epaisseur_pm >= p.epaisseur_min_pm - 1e-6 && gGrand.epaisseur_pm < p.epaisseur_devant_pm + p.profondeur_derriere_pm && Math.abs(gGrand.densite_nm3 - p.densite_nm3) / p.densite_nm3 < 0.03,
+    `${gGrand.n} molécules, ${gGrand.epaisseur_pm.toFixed(0)} pm, ${gGrand.densite_nm3.toFixed(2)} par nm³`);
+  const t0 = performance.now();
+  genererEauReelle(vueTel, ionsCristal, p, eau, 99);
+  const duree = performance.now() - t0;
+  verifier('eau réelle : calcul rapide (moins de 0,5 s pour un téléphone)', duree < 500, `${duree.toFixed(0)} ms`);
+
+  // Déroulé dans la scène : seulement en mode brouillon.
+  const iGrain = d.temps2.etapes.findIndex((e) => e.id === p.etape) + d.temps1.etapes.length;
+  const sb = new SceneNaCl(d, null, null, null, { brouillon: true });
+  sb.allerEtape(iGrain);
+  const d0 = sb.message();
+  for (let k = 0; k < 20; k++) sb.avancer(0.1);
+  const pendant = { tc: sb.etat.tc, msg: sb.message(), dense: sb.eauDenseVisible, voile: sb.voile, cache: sb.fonduEauDessinee };
+  for (let k = 0; k < 50; k++) sb.avancer(0.1);
+  const passage = { msg: sb.message(), voile: sb.voile, cache: sb.fonduEauDessinee };
+  for (let k = 0; k < 80; k++) sb.avancer(0.1);
+  const apres = { tc: sb.etat.tc, msg: sb.message(), dense: sb.eauDenseVisible, voile: sb.voile, cache: sb.fonduEauDessinee };
+  const dureeP = p.prologue_s.vraie + p.prologue_s.fondu + p.prologue_s.dessinee;
+  verifier('brouillon : l\'eau réelle d\'abord (film arrêté), puis le passage à l\'eau dessinée et au voile, puis le film',
+    d0 === 'message-eau-reelle' && pendant.tc === 0 && pendant.msg === 'message-eau-reelle' && pendant.dense && pendant.voile === 0 && pendant.cache === 1
+    && passage.msg === 'message-eau-dessinee' && passage.voile > 0 && passage.voile < 1
+    && apres.tc > 0 && Math.abs(apres.tc - (15 - dureeP)) < 0.2 && apres.msg === 'message-grain-dans-eau' && !apres.dense && apres.voile === 1 && apres.cache === 0,
+    JSON.stringify({ d0, pendant, passage, apres }));
+  // « Toute l'eau » : film en pause, champ ramené à 7 nm au plus, puis largeur d'avant.
+  const iDiss = d.temps2.etapes.findIndex((e) => e.id === 'dissolution-graduelle') + d.temps1.etapes.length;
+  sb.allerEtape(iDiss);
+  for (let k = 0; k < 300; k++) sb.avancer(0.1);
+  const avantW = sb.etat.largeur;
+  sb.etat.lecture = true;
+  sb.basculer('touteleau');
+  const on = { lecture: sb.etat.lecture, W: sb.etat.largeur, dense: sb.eauDenseVisible, msg: sb.message(), rot: sb.rotationPermise };
+  sb.zoomer(2);
+  const wBloque = sb.etat.largeur;
+  sb.basculerLecture();
+  const off = { inter: sb.etat.inter.touteleau, lecture: sb.etat.lecture, W: sb.etat.largeur };
+  verifier('« Toute l\'eau » : film en pause, 7 nm au plus, ni zoom ni rotation ; relancer le film la coupe et rend la largeur',
+    !on.lecture && on.W <= p.largeur_max_m + 1e-15 && avantW > p.largeur_max_m && on.dense && on.msg === 'message-toute-eau' && !on.rot && wBloque === on.W
+    && !off.inter && off.lecture && Math.abs(off.W - avantW) < 1e-15, JSON.stringify({ avantW, on, wBloque, off }));
+  sb.allerEtape(1);
+  verifier('« Toute l\'eau » invisible au temps 1 et à la question du temps 2 ; voile absent', !sb.interrupteurVisible('touteleau') && sb.voile === 0
+    && (() => { sb.allerEtape(iGrain - 1); return !sb.interrupteurVisible('touteleau') && sb.voile === 0; })());
+  // Mode public : rien ne change.
+  const sp = new SceneNaCl(d, null, null);
+  sp.allerEtape(iGrain);
+  for (let k = 0; k < 10; k++) sp.avancer(0.1);
+  sp.basculer('touteleau');
+  verifier('mode public : pas d\'eau réelle, pas de voile, pas d\'interrupteur « Toute l\'eau », le film part tout de suite',
+    sp.etat.tc > 0.9 && sp.message() === 'message-grain-dans-eau' && sp.voile === 0 && !sp.interrupteurVisible('touteleau') && !sp.etat.inter.touteleau && !sp.eauDenseVisible);
+}
 
 console.log('Hydrate (fiche F-E)');
 {

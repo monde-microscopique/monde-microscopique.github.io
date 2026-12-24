@@ -111,14 +111,14 @@
         }
       ],
       "morph": [
-        8.5,
-        10.1
+        10.0,
+        11.6
       ],
       "attraction": [
-        16.0,
-        18.0
+        17.5,
+        19.5
       ],
-      "fin": 25.0,
+      "fin": 26.5,
       "messages": [
         {
           "de": 0,
@@ -127,21 +127,21 @@
         },
         {
           "de": 3.0,
-          "a": 8.5,
+          "a": 10.0,
           "texte": "message-nacl-transfert"
         },
         {
-          "de": 8.5,
-          "a": 16.0,
+          "de": 10.0,
+          "a": 17.5,
           "texte": "message-nacl-ions"
         },
         {
-          "de": 16.0,
-          "a": 23.0,
+          "de": 17.5,
+          "a": 24.5,
           "texte": "message-nacl-attraction"
         },
         {
-          "de": 23.0,
+          "de": 24.5,
           "a": 1000,
           "texte": "message-nacl-fin"
         }
@@ -324,7 +324,7 @@
       "titre": "etape-transfert-nacl",
       "transfert": "nacl",
       "debut": 0,
-      "fin": 25.0,
+      "fin": 26.5,
       "temps": 1,
       "reserve_haut_px": [
         110,
