@@ -5,7 +5,8 @@
     "etiquettes",
     "electrons",
     "courant",
-    "tailles"
+    "tailles",
+    "agitation"
   ],
   "affichage": {
     "facteur_reduction": 0.28,

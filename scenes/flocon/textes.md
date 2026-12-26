@@ -51,6 +51,9 @@ Glace et eau liquide
 ## message-comparaison-depart
 Deux cubes de même volume, 2 nm de côté, à 0 °C : un de glace, un d'eau liquide. Comptons les molécules.
 
+## aide-comparaison
+Glisse pour tourner, molette ou deux doigts pour zoomer.
+
 ## message-comparaison-glace
 Dans la glace, chaque molécule tient ses 4 voisines à distance par des ponts hydrogène : le réseau garde des vides.
 
@@ -97,3 +100,4 @@ modèle : aucun instrument ne montre cette image
 - Eau liquide : positions tirées au hasard à la vraie densité (deux O jamais à moins de 250 pm), orientations au hasard. Les ponts hydrogène, qui se font et se défont sans cesse, ne sont pas dessinés.
 - Les molécules vibrent un peu ; en réalité, celles du liquide se déplacent aussi sans cesse.
 - Boules réduites et bâtons pour les liaisons O–H : en vrai, les atomes se touchent (interrupteur « Tailles réelles »). Les deux cubes sont toujours montrés en tailles réelles.
+- « Agitation thermique » coupée : les particules ne vibrent plus, pour mieux voir la structure. En réalité, elles vibrent sans cesse, d'autant plus fort qu'il fait chaud.

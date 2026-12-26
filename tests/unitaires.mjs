@@ -22,6 +22,7 @@ import { SceneMetal } from '../src/scenes/metal/scene.js';
 import { SceneIonique } from '../src/scenes/ionique/scene.js';
 import { calculerGrains, calculerMarches } from '../src/scenes/metal/macro.js';
 import { SceneFlocon } from '../src/scenes/flocon/scene.js';
+import { SceneHydrate } from '../src/scenes/hydrate/scene.js';
 import { partNuit } from '../src/scenes/flocon/flocon2d.js';
 import { genererEauReelle } from '../src/scenes/nacl/eau-reelle.js';
 import { baseDepuisVisee } from '../src/moteur/vec.js';
@@ -452,8 +453,38 @@ console.log('Flocon (surprise de Noël du 24.12.2026)');
   const portrait = sf.centresCubes.map((p) => p.slice());
   verifier('comparaison : cubes côte à côte sur un écran large, l\'un sur l\'autre sur un téléphone',
     paysage[0][0] < 0 && paysage[1][0] > 0 && paysage[0][1] === 0 && portrait[0][1] > 0 && portrait[1][1] < 0 && portrait[0][0] === 0);
+  {
+    // Zoom et rotation pendant la comparaison (26.12.2026).
+    const ec = { l: 1280, h: 610 };
+    const image = () => { sf.ecran = ec; sf.disposerCubes(ec); sf.camera.ecran = ec; sf.camera.largeur = sf.etat.largeur; sf.camera.centre = sf.etat.centre.map((v) => v * 1e-12); };
+    sf.allerEtape(4); image();
+    const entier = sf.etat.largeur, tc0 = sf.etat.tc;
+    verifier('comparaison : rotation permise', sf.rotationPermise);
+    sf.tourner(200, 0);
+    const devant = sf.etat.cubes.rotation.map((l) => l[2]); // point qui faisait face à l'œil
+    verifier('comparaison : glisser vers la droite emmène la face avant vers la droite', devant[0] > 0.9 && Math.abs(devant[1]) < 1e-9, devant.join(' '));
+    for (let i = 0; i < 400; i++) sf.tourner(7 - (i % 5), (i % 7) - 3);
+    const Ro = sf.etat.cubes.rotation, ps = (u, v) => u[0] * v[0] + u[1] * v[1] + u[2] * v[2];
+    const det = ps(Ro[0], [Ro[1][1] * Ro[2][2] - Ro[1][2] * Ro[2][1], Ro[1][2] * Ro[2][0] - Ro[1][0] * Ro[2][2], Ro[1][0] * Ro[2][1] - Ro[1][1] * Ro[2][0]]);
+    verifier('comparaison : après 400 glissements, toujours une rotation propre (pas de déformation ni de miroir)',
+      Math.abs(det - 1) < 1e-9 && [0, 1, 2].every((i) => Math.abs(ps(Ro[i], Ro[i]) - 1) < 1e-9 && Math.abs(ps(Ro[i], Ro[(i + 1) % 3])) < 1e-9), det);
+    for (const [cible, x] of [[0, 300], [1, 900]]) {
+      sf.allerEtape(4); image();
+      for (let i = 0; i < 30; i++) { sf.zoomer(0.9, x, 300); sf.avancer(0.05); image(); }
+      const q = sf.ecranDe(sf.centresCubes[cible]);
+      verifier(`comparaison : zoom sur le cube ${cible ? "d'eau liquide" : 'de glace'}, amené au milieu, jusqu'à 1,6 nm`,
+        sf.etat.cubes.cible === cible && Math.abs(sf.etat.largeur - 1.6e-9) < 1e-13 && q.x > 400 && q.x < 800 && q.y > 200 && q.y < 420, `${q.x} ${q.y} ${sf.etat.largeur}`);
+    }
+    for (let i = 0; i < 40; i++) { sf.zoomer(1.2, 900, 300); sf.avancer(0.05); image(); }
+    for (let i = 0; i < 40; i++) { sf.avancer(0.05); image(); }
+    verifier('comparaison : en s\'éloignant, on retrouve les deux cubes en entier', Math.abs(sf.etat.largeur - entier) < 1e-13 && Math.hypot(...sf.etat.cubes.vise) < 1);
+    sf.tourner(50, 50); sf.allerEtape(5);
+    const largeurMc = sf.etat.largeur; sf.zoomer(0.5, 300, 300); sf.tourner(50, 0);
+    verifier('mise en commun : cubes remis de face, ni zoom ni rotation', sf.etat.largeur === largeurMc && sf.etat.cubes.facteur === 1 && sf.etat.cubes.rotation[0][0] === 1);
+    sf.allerEtape(4); image();
+  }
   const msgsC = [];
-  for (let k = 0; k < 200 && sf.etat.lecture; k++) { sf.avancer(0.1); msgsC.push(sf.message()); }
+  for (let k = 0; k < 200 && sf.etat.lecture; k++) { sf.avancer(0.1); const m = sf.message(); msgsC.push(m?.cle ?? m); }
   verifier('comparaison : trois messages, le dernier dit que la glace flotte ; tailles réelles',
     msgsC.includes('message-comparaison-depart') && msgsC.includes('message-comparaison-glace') && msgsC.at(-1) === 'message-comparaison-liquide' && sf.facteurTaille === 1 && !sf.interrupteurVisible('tailles'));
 }
@@ -1052,6 +1083,70 @@ console.log('Scène « Du transfert d\'électrons au réseau »');
     }
     verifier(`ionique, vue ${l} × ${h} : atomes et notation de Lewis dans la vue, hors des réserves`, pire.length === 0, pire.join(' ; '));
   }
+}
+
+console.log('Interrupteur « Agitation thermique » (26.12.2026)');
+{
+  const donneesT = {};
+  const CLASSES_T = { nacl: SceneNaCl, hydrate: SceneHydrate, composition: SceneMolecules, isomeres: SceneIsomeres, metal: SceneMetal, ionique: SceneIonique, flocon: SceneFlocon };
+  for (const [id, Classe] of Object.entries(CLASSES_T)) {
+    const donnees = JSON.parse(readFileSync(join(RACINE, `scenes/${id}/donnees.json`), 'utf8'));
+    // Champs calculés hors ligne : chargés comme le fait la construction du site.
+    for (const champ of ['structures', 'superpositions', 'glace']) {
+      if (typeof donnees[champ] === 'string') donnees[champ] = JSON.parse(readFileSync(join(RACINE, `scenes/${id}`, donnees[champ]), 'utf8'));
+    }
+    if (donnees.molecules) {
+      donnees.bibliotheque = {};
+      for (const m of donnees.molecules) donnees.bibliotheque[m] = JSON.parse(readFileSync(join(RACINE, `molecules/${m}.json`), 'utf8'));
+    }
+    donneesT[id] = donnees;
+    const sc = new Classe(donnees, null, null, null);
+    verifier(`${id} : « agitation » dans la liste des interrupteurs`, donnees.interrupteurs.includes('agitation'));
+    verifier(`${id} : agitation allumée par défaut`, sc.etat.inter.agitation === true && sc.agitation === 1);
+    sc.allerEtape(0);
+    verifier(`${id} : interrupteur caché à la question 1`, sc.interrupteurVisible('agitation') === false);
+    const iEx = sc.etapes.findIndex((e) => e.type === 'exploration');
+    sc.allerEtape(iEx);
+    verifier(`${id} : interrupteur visible à l'étape « ${sc.etape.id} »`, sc.interrupteurVisible('agitation') === true);
+    sc.basculer('agitation');
+    verifier(`${id} : un clic coupe l'agitation (amplitude multipliée par 0)`, sc.etat.inter.agitation === false && sc.agitation === 0);
+    sc.basculer('agitation');
+    verifier(`${id} : un second clic la rallume`, sc.etat.inter.agitation === true && sc.agitation === 1);
+  }
+  // NaCl : la caméra qui suit l'ion zoomé ne doit plus trembler quand l'agitation est coupée.
+  const sa = new SceneNaCl(d, null, null);
+  const c = (t) => { sa.etat.temps = t; return sa.centreIonSelectionne(); };
+  const ecart = (u, v) => Math.hypot(u[0] - v[0], u[1] - v[1], u[2] - v[2]);
+  const avec = ecart(c(1), c(1.7));
+  sa.basculer('agitation');
+  const sans = ecart(c(1), c(1.7));
+  verifier('NaCl : ion suivi immobile sans agitation (il tremblait avec)', avec > 1e-13 && sans === 0, `${avec} / ${sans}`);
+  // Hydrate : pendant le chauffage, l'agitation reste affichée (c'est le phénomène montré), interrupteur caché.
+  const sh = new SceneHydrate(donneesT.hydrate, null, null);
+  sh.allerEtape(sh.etapes.findIndex((e) => e.id === 'motif'));
+  sh.basculer('agitation');
+  const coupeeMotif = sh.agitation === 0;
+  sh.allerEtape(sh.etapes.findIndex((e) => e.id === 'palier-1'));
+  const chauffe = sh.agitation === 1 && sh.interrupteurVisible('agitation') === false;
+  sh.allerEtape(sh.etapes.findIndex((e) => e.id === 'reorganisation'));
+  verifier('hydrate : agitation coupée au motif, forcée pendant les paliers de chauffage, de nouveau coupée ensuite',
+    coupeeMotif && chauffe && sh.agitation === 0 && sh.interrupteurVisible('agitation') === true);
+  // NaCl : pendant le zoom, le message « qui vibrent sans cesse » change quand l'agitation est coupée.
+  const sz = new SceneNaCl(d, null, null);
+  sz.allerEtape(sz.etapes.findIndex((e) => e.type === 'zoom'));
+  const mi = d.temps1.messages.find((x) => x.texte === 'message-ions');
+  sz.etat.largeur = (mi.de_m + mi.a_m) / 2;
+  const avecMsg = sz.message();
+  sz.basculer('agitation');
+  verifier('NaCl : message du zoom sans « vibrent sans cesse » quand l\'agitation est coupée', avecMsg === 'message-ions' && sz.message() === 'message-ions-sans-agitation', `${avecMsg} / ${sz.message()}`);
+  // Flocon : interrupteur visible au temps 2 (comparaison des cubes), caché pendant la première partie du zoom.
+  const sf2 = new SceneFlocon(donneesT.flocon, null, null);
+  sf2.allerEtape(sf2.etapes.findIndex((e) => e.id === 'zoom'));
+  const caché = sf2.interrupteurVisible('agitation') === false;
+  sf2.etat.largeur = 5e-9;
+  const visibleFin = sf2.interrupteurVisible('agitation') === true;
+  sf2.allerEtape(sf2.etapes.findIndex((e) => e.id === 'comparaison'));
+  verifier('flocon : « Agitation » cachée au début du zoom, visible en fin de zoom et pendant la comparaison', caché && visibleFin && sf2.interrupteurVisible('agitation') === true);
 }
 
 console.log('Liens dans les textes');

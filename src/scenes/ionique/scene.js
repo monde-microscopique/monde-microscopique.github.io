@@ -102,7 +102,7 @@ export class SceneIonique {
       tc: 0,
       lecture: false,
       zoomManuel: false,
-      inter: { etiquettes: true, voisins: false, compteurs: true, tailles: false },
+      inter: { etiquettes: true, voisins: false, compteurs: true, tailles: false, agitation: true },
       centre: [0, 0, 0],
       ajuster: true,
     };
@@ -242,9 +242,13 @@ export class SceneIonique {
     this.appliquer();
   }
 
+  // Interrupteur « Agitation thermique » (26.12.2026) : coupé, les particules ne vibrent plus (structure plus lisible).
+  get agitation() { return this.etat.inter.agitation === false ? 0 : 1; }
+
   interrupteurVisible(nom) {
     const e = this.etape;
     if (!this.temps2) return nom === 'etiquettes' || nom === 'compteurs';
+    if (nom === 'agitation') return !this.fige;
     if (nom === 'voisins') return e.id === 'voisins' || e.id === 'mise-en-commun';
     if (nom === 'tailles') return e.id !== 'question-2';
     return true;
@@ -435,7 +439,7 @@ export class SceneIonique {
         pxParPm: c.pxParMetre * PM,
         temps: this.etat.temps * (this.d.affichage.vitesse_vibration ?? 1),
         // Temps 1 : pas d'agitation, la notation de Lewis est dessinée autour des boules immobiles.
-        amp: t2 ? this.d.affichage.vibration_pm : 0,
+        amp: t2 ? this.agitation * this.d.affichage.vibration_pm : 0,
         facteur: this.facteurTaille,
         facteurBaton: 1,
         fond: couleurRvb(options.fondCapture || fond),

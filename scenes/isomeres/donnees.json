@@ -2,7 +2,7 @@
   "id": "isomeres",
   "classe": "molecules",
   "mode": "structure",
-  "interrupteurs": ["etiquettes", "hydrogenes", "formule", "plane", "superposer"],
+  "interrupteurs": ["etiquettes", "hydrogenes", "formule", "plane", "superposer", "agitation"],
   "affichage": {
     "facteur_reduction": 0.28,
     "rayon_baton_pm": 40,

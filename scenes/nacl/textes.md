@@ -47,6 +47,9 @@ Un motif régulier apparaît à la surface.
 ## message-ions
 Des ions de deux sortes, alternés, qui vibrent sans cesse (film très ralenti).
 
+## message-ions-sans-agitation
+Des ions de deux sortes, alternés. Agitation coupée : en réalité, ils vibrent sans cesse.
+
 ## instrument-oeil
 vu à l'œil
 
@@ -162,6 +165,7 @@ Où est passé le sel ?
 - Le film est très ralenti et l'ordre de départ des ions est mis en scène. Leurs déplacements dans l'eau sont tirés au hasard une fois pour toutes : le film est le même à chaque lecture.
 - Le nombre de molécules d'eau autour de chaque ion varie en réalité (ici, toujours 6).
 - Les liaisons entre molécules d'eau ne sont pas montrées.
+- « Agitation thermique » coupée : les particules ne vibrent plus, pour mieux voir la structure. En réalité, elles vibrent sans cesse, d'autant plus fort qu'il fait chaud.
 
 ## simplifications-brouillon
 - Les ions ne sont pas des billes dures et n'ont pas de couleur : les couleurs sont conventionnelles.
@@ -175,3 +179,4 @@ Où est passé le sel ?
 - Le film est très ralenti et l'ordre de départ des ions est mis en scène. Leurs déplacements dans l'eau sont tirés au hasard une fois pour toutes : le film est le même à chaque lecture.
 - Le nombre de molécules d'eau autour de chaque ion varie en réalité (ici, toujours 6).
 - Les liaisons entre molécules d'eau ne sont pas montrées.
+- « Agitation thermique » coupée : les particules ne vibrent plus, pour mieux voir la structure. En réalité, elles vibrent sans cesse, d'autant plus fort qu'il fait chaud.

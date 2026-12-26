@@ -12,6 +12,8 @@ const INTERRUPTEURS_TOUS = [
   { nom: 'voisins', cle: 'inter-voisins', touche: 'v' },
   { nom: 'compteurs', cle: 'inter-compteurs', touche: 'c' },
   { nom: 'tailles', cle: 'inter-tailles', touche: 't', temps1Seulement: true },
+  // Agitation thermique (26.12.2026) : juste après « Tailles réelles », visible sans trop défiler sur téléphone.
+  { nom: 'agitation', cle: 'inter-agitation', touche: 'g' },
   { nom: 'maille', cle: 'inter-maille', touche: 'm' },
   { nom: 'ion', cle: 'inter-ion', touche: 'i' },
   { nom: 'avance', cle: 'inter-avance', touche: 'a' },
@@ -252,7 +254,8 @@ export function afficherScene(racine, contenu, textes, brouillon, id, ClasseScen
   vue.addEventListener('wheel', (ev) => {
     ev.preventDefault();
     const dy = ev.deltaMode === 1 ? ev.deltaY * 16 : ev.deltaY;
-    scene.zoomer(Math.exp(dy * 0.0015));
+    const r = vue.getBoundingClientRect();
+    scene.zoomer(Math.exp(dy * 0.0015), ev.clientX - r.left, ev.clientY - r.top);
     zoomArrete();
   }, { passive: false });
   vue.addEventListener('pointerdown', (ev) => {
@@ -279,7 +282,8 @@ export function afficherScene(racine, contenu, textes, brouillon, id, ClasseScen
     if (pointeurs.size === 2) {
       const [a, b] = [...pointeurs.values()];
       const d = Math.hypot(a.x - b.x, a.y - b.y);
-      if (distPince > 0 && d > 0) scene.zoomer(distPince / d);
+      const r = vue.getBoundingClientRect();
+      if (distPince > 0 && d > 0) scene.zoomer(distPince / d, (a.x + b.x) / 2 - r.left, (a.y + b.y) / 2 - r.top);
       distPince = d;
       zoomArrete();
     } else {

@@ -18,7 +18,7 @@ export const SCENES = {
   nacl: {
     cles: (d) => [...new Set([
       'titre', 'sous-titre', 'coin-du-grain', 'aide-reseau', 'aide-maille', 'repere-noyau', 'simplifications',
-      'simplifications-brouillon',
+      'simplifications-brouillon', 'message-ions-sans-agitation',
       ...clesReferencees(d.temps1 || {}),
       ...clesReferencees(d.temps2 || {}),
       'equation-dissolution',
@@ -52,7 +52,7 @@ export const SCENES = {
   },
   flocon: {
     cles: (d) => [...new Set([
-      'titre', 'sous-titre', 'simplifications', 'instrument-modele', 'message-sans-ponts', 'aide-voisins', 'aide-reseau',
+      'titre', 'sous-titre', 'simplifications', 'instrument-modele', 'message-sans-ponts', 'aide-voisins', 'aide-reseau', 'aide-comparaison',
       'legende-glace', 'legende-liquide', 'legende-nombre', 'encart-flocon', 'encart-glacon',
       ...clesReferencees(d.etapes || []),
       ...clesReferencees(d.zoom || {}),

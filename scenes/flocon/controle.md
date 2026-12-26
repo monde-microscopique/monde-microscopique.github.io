@@ -22,5 +22,5 @@ Scène nouvelle, en **brouillon** : tu décides si elle est publiée. Elle prend
 2. Le coin visé : le bout d'une plaque, avec ses deux faces à 120° ; les molécules sont découpées dans la vraie maille, coin compris.
 3. Hydrogènes de la glace placés au hasard selon les règles de la glace (circuit d'Euler dans une super-maille) ; H sur la droite O···O.
 4. Eau liquide sans ponts hydrogène dessinés (ils changent sans cesse) : le message le dit.
-5. Les deux cubes sont toujours en tailles réelles, vus de dessus : les canaux hexagonaux de la glace se voient, le liquide est plus tassé.
+5. Les deux cubes sont toujours en tailles réelles, vus de dessus au départ (depuis le 26.12.2026, ils tournent ensemble, chacun sur lui-même, et on peut zoomer sur l'un des deux) : les canaux hexagonaux de la glace se voient, le liquide est plus tassé.
 6. Encart du temps 2 : un glaçon qui flotte, 8 % au-dessus de l'eau.

@@ -5,7 +5,8 @@
     "ponts",
     "voisins",
     "etiquettes",
-    "tailles"
+    "tailles",
+    "agitation"
   ],
   "affichage": {
     "facteur_reduction": 0.3,
@@ -102,6 +103,7 @@
   "comparaison": {
     "ecart_pm": 3500,
     "compte_s": 3,
+    "largeur_min_m": 1.6e-9,
     "fin": 16,
     "part_emergee": 0.083,
     "source_part_emergee": "1 − 0,917 / 0,9998 ≈ 8 % du glaçon au-dessus de l'eau (masses volumiques à 0 °C)"
@@ -162,7 +164,8 @@
         {
           "de": 0,
           "a": 6,
-          "texte": "message-comparaison-depart"
+          "texte": "message-comparaison-depart",
+          "aide": "aide-comparaison"
         },
         {
           "de": 6,

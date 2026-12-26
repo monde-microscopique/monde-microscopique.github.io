@@ -100,3 +100,4 @@ modèle : aucun instrument ne montre cette image
 - Chaque molécule est figée dans une seule conformation, calculée par ordinateur. En réalité, les groupes tournent autour des liaisons simples ; cela ne change pas le résultat : aucune de ces rotations ne transforme un isomère en l'autre.
 - Modèle boules et bâtons : les atomes sont dessinés 3,6 fois plus petits que leur taille réelle (rayon de van der Waals), pour voir les liaisons. Les liaisons doubles sont dessinées par deux bâtons ; ce n'est pas une image des électrons.
 - Dans les formules planes, les longueurs et les angles ne sont pas ceux de la molécule. Les hormones sont dessinées en formule topologique : les C et les H liés aux C ne sont pas écrits.
+- « Agitation thermique » coupée : les particules ne vibrent plus, pour mieux voir la structure. En réalité, elles vibrent sans cesse, d'autant plus fort qu'il fait chaud.

@@ -105,3 +105,4 @@ modèle : aucun instrument ne montre cette image
 - Le cristal qui se construit autour de la première paire est une image : un vrai cristal grandit par sa surface, dans une solution ou un liquide qui refroidit.
 - Dans le cristal, les ions sont dessinés plus petits qu'en réalité, tous dans la même proportion ; « Tailles réelles » les montre à leur vraie taille : ils se touchent.
 - Le cristal montré compte 1728 ions ; un grain de sel en contient environ un milliard de milliards (10¹⁸).
+- « Agitation thermique » coupée : les particules ne vibrent plus, pour mieux voir la structure. En réalité, elles vibrent sans cesse, d'autant plus fort qu'il fait chaud.

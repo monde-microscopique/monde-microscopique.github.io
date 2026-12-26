@@ -152,7 +152,7 @@ export class SceneHydrate {
       tc: 0,
       lecture: false,
       zoomManuel: false,
-      inter: { etiquettes: false, compteurs: false, tailles: false, avance: false, equation: false },
+      inter: { etiquettes: false, compteurs: false, tailles: false, avance: false, equation: false, agitation: true },
       retourBase: null,
     };
     this.fonduCopies = -1;
@@ -162,6 +162,14 @@ export class SceneHydrate {
 
   get etape() { return this.etapes[this.etat.etape]; }
   get fige() { return this.etape.type === 'question'; }
+
+  // Interrupteur « Agitation thermique » (26.12.2026) : coupé, les particules ne vibrent plus (structure plus lisible).
+  // Pendant le chauffage (paliers), l'agitation est le phénomène montré (elle croît avec la température et chasse
+  // l'eau) : elle reste affichée et l'interrupteur est caché.
+  get chauffage() { return /^palier-/.test(this.etape.id); }
+  get agitation() { return this.etat.inter.agitation === false && !this.chauffage ? 0 : 1; }
+
+  interrupteurVisible(nom) { return nom !== 'agitation' || (!this.fige && !this.chauffage); }
   get temps2() { return this.etape.temps === 2; }
 
   // ---------------------------------------------------------------- navigation
@@ -385,7 +393,7 @@ export class SceneHydrate {
       // L'agitation augmente avec la température. En réalité, l'amplitude croît comme la racine de T (en kelvins),
       // +34 % de 20 à 250 °C, ce qui ne se voit pas ; elle est exagérée ici (proportionnelle à T : ×1,8),
       // demande de Roger du 08.12.2026, annoncée dans le bandeau.
-      amp: this.d.affichage.vibration_pm * ((T + 273) / 293),
+      amp: this.agitation * this.d.affichage.vibration_pm * ((T + 273) / 293),
       facteur: this.facteurTaille,
       facteurBaton: this.facteurTaille,
       fond: couleurRvb(options.fondCapture || this.d.affichage.fond),

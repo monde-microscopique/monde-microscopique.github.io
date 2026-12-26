@@ -116,7 +116,7 @@ export class SceneMetal {
       tc: 0,
       lecture: false,
       zoomManuel: false,
-      inter: { etiquettes: false, electrons: true, courant: false, tailles: false },
+      inter: { etiquettes: false, electrons: true, courant: false, tailles: false, agitation: true },
       derive: 0,       // pm : déplacement commun des électrons dû au courant
       nuage: 0,        // 0 à 1 : apparition du nuage d'électrons
       centre: [0, 0, 0], // pm : point visé
@@ -259,8 +259,12 @@ export class SceneMetal {
     if (nom === 'electrons' && !inter.electrons) inter.courant = false;
   }
 
+  // Interrupteur « Agitation thermique » (26.12.2026) : coupé, les particules ne vibrent plus (structure plus lisible).
+  get agitation() { return this.etat.inter.agitation === false ? 0 : 1; }
+
   interrupteurVisible(nom) {
     const e = this.etape;
+    if (nom === 'agitation') return !this.fige;
     if (nom === 'electrons') return e.type !== 'zoom' && e.id !== 'question-1';
     if (nom === 'courant') return e.type === 'exploration';
     return true;
@@ -443,7 +447,7 @@ export class SceneMetal {
           centrePm: this.etat.centre,
           pxParPm: c.pxParMetre * PM,
           temps: this.etat.temps * (this.d.affichage.vitesse_vibration ?? 1),
-          amp: this.d.affichage.vibration_pm,
+          amp: this.agitation * this.d.affichage.vibration_pm,
           facteur: this.facteurTaille,
           facteurBaton: 1,
           fond: couleurRvb(options.fondCapture || fond),

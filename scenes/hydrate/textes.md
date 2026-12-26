@@ -145,3 +145,4 @@ H₂O par unité CuSO₄
 - Les températures des paliers sont des ordres de grandeur : elles dépendent de la vitesse de chauffage.
 - Le film est très ralenti ; une molécule d'eau qui part n'est plus dessinée une fois sortie de la zone montrée.
 - La couleur bleue est celle du cristal entier ; les couleurs des boules sont conventionnelles.
+- « Agitation thermique » coupée : les particules ne vibrent plus, pour mieux voir la structure. En réalité, elles vibrent sans cesse, d'autant plus fort qu'il fait chaud.

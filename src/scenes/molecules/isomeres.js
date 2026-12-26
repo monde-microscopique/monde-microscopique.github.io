@@ -15,7 +15,7 @@ import {
 } from './visionneuse.js';
 
 const PM = 1e-12;
-const INTER_DEFAUT = { etiquettes: false, hydrogenes: true, formule: true, plane: false, superposer: false };
+const INTER_DEFAUT = { etiquettes: false, hydrogenes: true, formule: true, plane: false, superposer: false, agitation: true };
 const ECART_H = 0.35, DUREE_H = 0.25, DUREE_PLAN = 0.9;
 const BASE = { droite: [1, 0, 0], haut: [0, 1, 0], avant: [0, 0, -1] };
 const ENCRE = '#26323F';
@@ -406,7 +406,11 @@ export class SceneIsomeres {
     this.majEtats();
   }
 
+  // Interrupteur « Agitation thermique » (26.12.2026) : coupé, les particules ne vibrent plus (structure plus lisible).
+  get agitation() { return this.etat.inter.agitation === false ? 0 : 1; }
+
   interrupteurVisible(nom) {
+    if (nom === 'agitation') return !this.fige;
     if (nom === 'superposer' || nom === 'plane') return !this.fige && !!this.paireCourante;
     return true;
   }
@@ -486,7 +490,7 @@ export class SceneIsomeres {
       if (opaciteGl > 0.002) {
         r.dessiner({
           base: c.base, centrePm: c.centre.map((v) => v / PM), pxParPm: c.pxParMetre * PM,
-          temps: this.etat.temps * (this.d.affichage.vitesse_vibration ?? 1), amp: this.d.affichage.vibration_pm * (1 - s),
+          temps: this.etat.temps * (this.d.affichage.vitesse_vibration ?? 1), amp: this.agitation * this.d.affichage.vibration_pm * (1 - s),
           facteur: this.facteurTaille, facteurBaton: this.d.affichage.facteur_reduction,
           fond: couleurRvb(options.fondCapture || this.d.affichage.fond), profondeurPm: 2e4,
         });

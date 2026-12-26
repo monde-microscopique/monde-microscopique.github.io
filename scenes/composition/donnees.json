@@ -2,7 +2,7 @@
   "id": "composition",
   "classe": "molecules",
   "mode": "structure",
-  "interrupteurs": ["etiquettes", "compteurs", "formule", "hydrogenes", "compact", "plane"],
+  "interrupteurs": ["etiquettes", "compteurs", "formule", "hydrogenes", "compact", "plane", "agitation"],
   "affichage": {
     "facteur_reduction": 0.28,
     "rayon_baton_pm": 40,

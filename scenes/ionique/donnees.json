@@ -5,7 +5,8 @@
     "etiquettes",
     "voisins",
     "compteurs",
-    "tailles"
+    "tailles",
+    "agitation"
   ],
   "affichage": {
     "facteur_reduction": 0.28,

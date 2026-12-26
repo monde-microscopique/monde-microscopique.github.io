@@ -70,3 +70,4 @@ modèle : aucun instrument ne montre cette image
 - Chaque molécule est figée dans une seule conformation (calculée par ordinateur) ; en réalité, les groupes tournent autour des liaisons simples.
 - Modèle boules et bâtons : les atomes sont dessinés 3,6 fois plus petits que leur taille réelle (rayon de van der Waals), pour voir les liaisons. Le mode « Compact » montre les vraies tailles.
 - Les liaisons doubles sont dessinées par deux bâtons ; ce n'est pas une image des électrons.
+- « Agitation thermique » coupée : les particules ne vibrent plus, pour mieux voir la structure. En réalité, elles vibrent sans cesse, d'autant plus fort qu'il fait chaud.

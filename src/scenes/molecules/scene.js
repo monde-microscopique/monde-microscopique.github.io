@@ -12,7 +12,7 @@ import {
 } from './visionneuse.js';
 
 const PM = 1e-12;
-const INTER_DEFAUT = { etiquettes: false, compteurs: false, formule: false, hydrogenes: true, compact: false, plane: false, avance: false };
+const INTER_DEFAUT = { etiquettes: false, compteurs: false, formule: false, hydrogenes: true, compact: false, plane: false, avance: false, agitation: true };
 const ECART_H = 0.35, DUREE_H = 0.25;
 const BASE = { droite: [1, 0, 0], haut: [0, 1, 0], avant: [0, 0, -1] };
 
@@ -87,6 +87,11 @@ export class SceneMolecules {
 
   get etape() { return this.etapes[this.etat.etape]; }
   get fige() { return this.etape.type === 'question'; }
+
+  // Interrupteur « Agitation thermique » (26.12.2026) : coupé, les particules ne vibrent plus (structure plus lisible).
+  get agitation() { return this.etat.inter.agitation === false ? 0 : 1; }
+
+  interrupteurVisible(nom) { return nom !== 'agitation' || !this.fige; }
   get temps2() { return false; }
 
   allerEtape(i) {
@@ -305,7 +310,7 @@ export class SceneMolecules {
       if (opaciteGl > 0.002) {
         r.dessiner({
           base: c.base, centrePm: c.centre.map((v) => v / PM), pxParPm: c.pxParMetre * PM,
-          temps: this.etat.temps * (this.d.affichage.vitesse_vibration ?? 1), amp: this.d.affichage.vibration_pm * (1 - s),
+          temps: this.etat.temps * (this.d.affichage.vitesse_vibration ?? 1), amp: this.agitation * this.d.affichage.vibration_pm * (1 - s),
           facteur: this.facteurTaille, facteurBaton: this.d.affichage.facteur_reduction,
           fond: couleurRvb(options.fondCapture || this.d.affichage.fond), profondeurPm: 2e4,
         });

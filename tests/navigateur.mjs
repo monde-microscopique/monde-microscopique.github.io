@@ -171,8 +171,8 @@ try {
   // Critère 4 : tous les interrupteurs à toutes les étapes, retour en arrière.
   let interOk = true, detailInter = '';
   const nbEtapes = await page.evaluate(() => window.__monde.scene.etapes.length);
-  const NOMS = ['etiquettes', 'voisins', 'compteurs', 'tailles', 'maille', 'ion', 'avance', 'equation', 'delta'];
-  const TOUCHES = ['e', 'v', 'c', 't', 'm', 'i', 'a', 'q', 'd'];
+  const NOMS = ['etiquettes', 'voisins', 'compteurs', 'tailles', 'agitation', 'maille', 'ion', 'avance', 'equation', 'delta'];
+  const TOUCHES = ['e', 'v', 'c', 't', 'g', 'm', 'i', 'a', 'q', 'd'];
   for (let i = 0; i < nbEtapes; i++) {
     await page.locator('.pastille').nth(i).click();
     for (let n = 0; n < NOMS.length; n++) {
@@ -186,7 +186,7 @@ try {
       await page.keyboard.press(TOUCHES[n]);
     }
   }
-  verifier(`les 9 interrupteurs fonctionnent aux ${nbEtapes} étapes (clavier et état des boutons)`, interOk, detailInter);
+  verifier(`les 10 interrupteurs fonctionnent aux ${nbEtapes} étapes (clavier et état des boutons)`, interOk, detailInter);
   await page.locator('.pastille').nth(2).click();
   await page.keyboard.press('c');
   const compteurs = await page.locator('.compteurs').innerText();
@@ -302,9 +302,9 @@ try {
   await page.keyboard.press('c');
   await page.keyboard.press('q');
   // δ+ δ− seulement en avancé
-  verifier('δ+ δ− caché au niveau standard', await page.locator('.inter').nth(8).isHidden());
+  verifier('δ+ δ− caché au niveau standard', await page.locator('.inter', { hasText: 'δ+' }).isHidden());
   await page.keyboard.press('a');
-  verifier('δ+ δ− visible au niveau avancé', await page.locator('.inter').nth(8).isVisible());
+  verifier('δ+ δ− visible au niveau avancé', await page.locator('.inter', { hasText: 'δ+' }).isVisible());
   await page.keyboard.press('a');
   // Solution : chaque ion avec ses 6 molécules d'eau, en représentation compacte (vraies tailles).
   const sol = await page.evaluate(() => { const s = window.__monde.scene; return { eau: Array.from(s.etat2.fonduEau).filter((f) => f < 0.5).length, facteur: s.facteurTaille, tailles: document.querySelectorAll('.inter')[3].hidden }; });
@@ -414,12 +414,70 @@ try {
   const cmp = await page.evaluate(() => { const s = window.__monde.scene; return { n: s.cubes.map((c) => c.n), visibles: s.lotsCubes.map((l) => l.visible), coin: s.lotCoin.visible }; });
   verifier('flocon : comparaison, 245 molécules de glace et 267 d\'eau liquide, « la glace flotte »',
     cmp.n.join() === '245,267' && cmp.visibles.every(Boolean) && !cmp.coin && /la glace flotte/.test(await page.locator('.message').innerText()), JSON.stringify(cmp));
+  // Zoom et rotation des deux cubes, à la souris (demande de Roger, 26.12.2026).
+  const vF = await page.locator('.vue').boundingBox();
+  const etatCubes = () => page.evaluate(() => { const s = window.__monde.scene; return { W: s.etat.largeur, r: s.etat.cubes.rotation[0][0], cible: s.etat.cubes.cible, x: s.ecranDe(s.centresCubes[1]).x }; });
+  const c0 = await etatCubes();
+  await page.mouse.move(vF.x + c0.x, vF.y + vF.height * 0.5);
+  await page.mouse.down();
+  await page.mouse.move(vF.x + c0.x + 80, vF.y + vF.height * 0.5 + 30, { steps: 4 });
+  await page.mouse.up();
+  for (let i = 0; i < 8; i++) await page.mouse.wheel(0, -100);
+  await page.waitForTimeout(1500);
+  const c1 = await etatCubes();
+  verifier('flocon : comparaison, glisser fait tourner les cubes, la molette zoome sur le cube pointé',
+    c0.r === 1 && c1.r < 0.95 && c1.W < 0.5 * c0.W && c1.cible === 1 && Math.abs(c1.x - vF.width / 2) < vF.width * 0.15, JSON.stringify({ c0, c1 }));
   verifier('flocon : aucune erreur dans la page', erreursFlocon.length === 0, erreursFlocon.join(' | '));
   await page.goto(url + '#flocon');
   await page.reload();
   await page.waitForTimeout(800);
   verifier('flocon : non publiée sans ?brouillon', await page.locator('.non-publiee').isVisible());
   await page.context().close();
+
+  console.log('Interrupteur « Agitation thermique » (26.12.2026), dans chaque scène');
+  for (const { id } of catalogue) {
+    page = await nouvellePage();
+    await page.goto(url + '?brouillon#' + id);
+    await page.reload();
+    await attendre(page);
+    // Passage par la pastille d'étape : c'est elle qui rafraîchit les interrupteurs de la page.
+    const iEx = await page.evaluate(() => window.__monde.scene.etapes.findIndex((e) => e.type === 'exploration'));
+    await page.locator('.pastille', { hasText: String(iEx + 1) }).first().click();
+    const av = await page.evaluate(async (i) => {
+      const s = window.__monde.scene;
+      s.etat.lecture = false;
+      window.__amps = [];
+      const r = s.rendu, dessiner = r.dessiner.bind(r);
+      r.dessiner = (p) => { window.__amps.push(p.amp); return dessiner(p); };
+      await new Promise((ok) => setTimeout(ok, 2200));
+      return { etape: s.etapes[i].id, ici: s.etat.etape === i, amp: window.__amps.at(-1), defaut: s.etat.inter.agitation };
+    }, iEx);
+    const bouton = page.locator('.inter', { hasText: 'Agitation thermique' });
+    const visible = await bouton.isVisible();
+    const vue = await page.locator('.vue').boundingBox();
+    const clip = { x: vue.x + 60, y: vue.y + 80, width: vue.width - 160, height: vue.height - 200 };
+    const i1 = await page.screenshot({ clip });
+    await page.waitForTimeout(350);
+    const i2 = await page.screenshot({ clip });
+    await bouton.click();
+    await page.waitForTimeout(400);
+    const ap = await page.evaluate(() => ({ amp: window.__amps.at(-1), etat: window.__monde.scene.etat.inter.agitation }));
+    const presse = await bouton.getAttribute('aria-pressed');
+    const i3 = await page.screenshot({ clip });
+    await page.waitForTimeout(350);
+    const i4 = await page.screenshot({ clip });
+    verifier(`${id} : « Agitation thermique » allumée par défaut, coupée d'un clic (étape ${av.etape})`,
+      visible && av.ici && av.defaut === true && av.amp > 0 && ap.etat === false && ap.amp === 0 && presse === 'false', JSON.stringify({ av, ap, presse, visible }));
+    if (id === 'ionique' || id === 'flocon') {
+      verifier(`${id} : avec l'agitation, l'image bouge ; sans, elle ne bouge plus`, !i1.equals(i2) && i3.equals(i4));
+    }
+    await page.keyboard.press('g');
+    await page.waitForTimeout(250);
+    verifier(`${id} : touche G, l'agitation revient`, await page.evaluate(() => window.__monde.scene.etat.inter.agitation === true && window.__amps.at(-1) > 0));
+    await page.locator('.pastille', { hasText: '1' }).first().click();
+    verifier(`${id} : « Agitation thermique » cachée à la question 1`, !(await bouton.isVisible()));
+    await page.context().close();
+  }
 
   console.log('Scène hydrate (fiche F-E)');
   page = await nouvellePage();
@@ -429,7 +487,7 @@ try {
   const etatH = () => page.evaluate(() => { const s = window.__monde.scene; return { etape: s.etape.id, largeur: s.etat.largeur, tc: s.etat.tc, lecture: s.etat.lecture }; });
   verifier('hydrate : la scène commence par la question 1, figée', (await etatH()).etape === 'question-1' && await page.locator('.question').isVisible());
   const interH = await page.locator('.inter').count();
-  verifier('hydrate : 6 interrupteurs (étiquettes, compteurs, tailles réelles, eau non liée au cuivre, avancé, équation)', interH === 6, String(interH));
+  verifier('hydrate : 7 interrupteurs (étiquettes, compteurs, tailles réelles, eau non liée au cuivre, avancé, équation, agitation thermique)', interH === 7, String(interH));
   await page.keyboard.press('ArrowRight');
   verifier('hydrate : étape de zoom depuis 2 cm', (await etatH()).etape === 'zoom' && (await etatH()).largeur === 0.02);
   await page.locator('.bouton-lecture').click();
@@ -612,7 +670,7 @@ try {
   eI = await etatI();
   verifier('isomères : observer → la formule plane se relève en modèle 3D', eI.etape === 'paire-1' && eI.plan === 0 && !eI.fige, JSON.stringify({ e: eI.etape, plan: eI.plan }));
   const interE = await page.locator('.inter:not([hidden])').allInnerTexts();
-  verifier('isomères : 5 interrupteurs en observation, dont « Superposer »', interE.length === 5 && interE.some((t) => /Superposer/.test(t)), interE.join(' | '));
+  verifier('isomères : 6 interrupteurs en observation, dont « Superposer » et « Agitation thermique »', interE.length === 6 && interE.some((t) => /Superposer/.test(t)) && interE.some((t) => /Agitation/.test(t)), interE.join(' | '));
   let cI = await centresI();
   verifier('isomères : molécule A à gauche, B à droite', cI.B.x - cI.A.x > 200, JSON.stringify(cI));
   await glisser(cI.A.x, cI.A.y, 90, 30);
@@ -718,7 +776,7 @@ try {
   eM = await etatM();
   verifier('métal : étape « électrons », vue de biais et nuage allumé', eM.etape === 'electrons' && eM.avant[2] < -0.5 && eM.avant[1] > 0.4 && eM.inter.electrons, JSON.stringify(eM.avant));
   interM = await page.locator('.inter:not([hidden])').allInnerTexts();
-  verifier('métal : 4 interrupteurs à l\'étape « électrons »', interM.length === 4 && interM.some((t) => /Courant/.test(t)), interM.join(' | '));
+  verifier('métal : 5 interrupteurs à l\'étape « électrons », dont « Courant » et « Agitation thermique »', interM.length === 5 && interM.some((t) => /Courant/.test(t)) && interM.some((t) => /Agitation/.test(t)), interM.join(' | '));
   const vide = await pixelsCouche('.couche-atome');
   await page.keyboard.press('b');
   await page.waitForTimeout(300);

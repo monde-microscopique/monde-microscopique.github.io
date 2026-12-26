@@ -114,3 +114,4 @@ se fend
 - Dans un vrai métal, une couche ne glisse pas d'un bloc : le glissement avance de proche en proche, grâce à des défauts du cristal.
 - Le décalage du sel est une expérience de pensée : un vrai cristal de sel casse surtout en se fendant le long des faces du cube, et peut d'abord se déformer un peu en glissant dans d'autres directions que celle montrée ici.
 - Les deux morceaux de cristal du glissement sont minuscules (quelques dizaines d'atomes) ; leurs bords sont des coupes.
+- « Agitation thermique » coupée : les particules ne vibrent plus, pour mieux voir la structure. En réalité, elles vibrent sans cesse, d'autant plus fort qu'il fait chaud.

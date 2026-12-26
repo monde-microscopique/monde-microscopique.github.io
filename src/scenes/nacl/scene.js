@@ -88,7 +88,7 @@ export class SceneNaCl {
       tc: 0,          // temps de la chorégraphie (temps 2), en secondes
       lecture: false,
       zoomManuel: false,
-      inter: { etiquettes: false, voisins: false, compteurs: false, tailles: false, maille: false, ion: false, avance: false, equation: false, delta: false, touteleau: false },
+      inter: { etiquettes: false, voisins: false, compteurs: false, tailles: false, maille: false, ion: false, avance: false, equation: false, delta: false, touteleau: false, agitation: true },
       fonduIon: 0,
       selection: this.cristal.findIndex((ion) => ion.i === 2 && ion.j === 2 && ion.k === 2),
       suivi: false,
@@ -361,7 +361,7 @@ export class SceneNaCl {
     const s = this.spheresCristal[this.etat.selection];
     const p = this.positionActuelle(this.etat.selection);
     const t = this.etat.temps * (this.d.affichage.vitesse_vibration ?? 1);
-    const A = this.d.affichage.vibration_pm;
+    const A = this.agitation * this.d.affichage.vibration_pm;
     return [
       (p[0] + A * Math.sin(t * 5.1 + s.phase[0])) * PM,
       (p[1] + A * Math.sin(t * 4.3 + s.phase[1])) * PM,
@@ -487,7 +487,7 @@ export class SceneNaCl {
       centrePm: c.centre.map((v) => v / PM),
       pxParPm: c.pxParMetre * PM,
       temps: this.etat.temps * (this.d.affichage.vitesse_vibration ?? 1),
-      amp: this.d.affichage.vibration_pm,
+      amp: this.agitation * this.d.affichage.vibration_pm,
       facteur: this.facteurTaille,
       facteurBaton: this.facteurTaille,
       fond,
@@ -518,6 +518,7 @@ export class SceneNaCl {
     if (e.type === 'choregraphie') return (this.etat.inter.avance && e.message_avance) || e.message;
     if (e.type !== 'zoom') return null;
     const m = this.d.temps1.messages.find((x) => W <= x.de_m * 1.0001 && W > x.a_m);
+    if (m && m.texte === 'message-ions' && !this.agitation) return 'message-ions-sans-agitation';
     return m ? m.texte : null;
   }
 
@@ -547,11 +548,15 @@ export class SceneNaCl {
   get cleEquation() { return 'equation-dissolution'; }
 
   interrupteurVisible(nom) {
+    if (nom === 'agitation') return !this.fige;
     // « Toute l'eau » : essai du 24.12.2026, en mode brouillon, pendant les animations du temps 2.
     if (nom === 'touteleau') return !!this.eauReelle && this.temps2 && this.etape.type === 'choregraphie';
     // « Tailles réelles » : inutile pendant la dissolution, où tout est déjà à sa vraie taille.
     return !(nom === 'tailles' && this.temps2);
   }
+
+  // Interrupteur « Agitation thermique » (26.12.2026) : coupé, les particules ne vibrent plus (structure plus lisible).
+  get agitation() { return this.etat.inter.agitation === false ? 0 : 1; }
 
   // Bandeau des simplifications : une version avec l'essai de l'eau réelle, en mode brouillon.
   get cleSimplifications() { return this.eauReelle ? 'simplifications-brouillon' : 'simplifications'; }

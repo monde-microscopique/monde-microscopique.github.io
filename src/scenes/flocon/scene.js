@@ -16,6 +16,7 @@ const POLICE = 'system-ui, -apple-system, "Segoe UI", Arial, sans-serif';
 export const BASE_DESSUS = baseDepuisVisee([0, 0, -1], [0, 1, 0]);
 export const BASE_OBLIQUE = baseDepuisVisee([0.15, 0.2, -0.968], [0, 0, 1]); // 15° de la vue de dessus : les hexagones restent lisibles
 const DUREE_BASCULE = 1.6; // s : de la vue de dessus à la vue de biais
+const SANS_ROTATION = [[1, 0, 0], [0, 1, 0], [0, 0, 1]];
 const Z_CENTRE = -350;     // pm : profondeur visée (le dessus de la glace est à z = 0)
 
 export class SceneFlocon {
@@ -94,11 +95,13 @@ export class SceneFlocon {
       tc: 0,
       lecture: false,
       zoomManuel: false,
-      inter: { ponts: true, voisins: false, etiquettes: false, tailles: false },
+      inter: { ponts: true, voisins: false, etiquettes: false, tailles: false, agitation: true },
       centre: [0, 0, Z_CENTRE], // pm, par rapport à la pointe du coin (hors zoom)
       anim: null,
       selection: this.selectionDefaut,
       ajuster: false,
+      // Comparaison : les deux cubes tournent ensemble, chacun sur lui-même ; zoom vers l'un des deux.
+      cubes: { rotation: SANS_ROTATION, facteur: 1, cible: 0, vise: [0, 0] },
     };
     this.cleEtats = null;
   }
@@ -116,6 +119,8 @@ export class SceneFlocon {
     this.etat.zoomManuel = false;
     this.etat.anim = null;
     const ex = this.d.exploration;
+    this.etat.cubes = { rotation: SANS_ROTATION, facteur: 1, cible: 0, vise: [0, 0] };
+    this.disposition = null;
     if (e.temps === 2) {
       this.camera.base = BASE_DESSUS;
       if (e.id === 'question-2') {
@@ -172,7 +177,26 @@ export class SceneFlocon {
   get minimum() { return this.etape.min_m ?? 2e-9; }
   get maximum() { return this.etape.max_m ?? 1.2e-8; }
 
-  zoomer(facteur) {
+  // Comparaison des cubes : seule étape du temps 2 où l'on peut zoomer et tourner (demande de Roger, 26.12.2026).
+  get comparaison() { return this.etape.id === 'comparaison'; }
+
+  // Cube le plus proche du point (px) de l'écran : c'est vers lui que va le zoom.
+  viserCube(x, y) {
+    if (!this.comparaison || !this.ecran || !this.centresCubes || x === undefined) return;
+    const d = this.centresCubes.map((p) => { const q = this.ecranDe(p); return Math.hypot(q.x - x, q.y - y); });
+    this.etat.cubes.cible = d[0] <= d[1] ? 0 : 1;
+  }
+
+  // Facteur 1 : les deux cubes en entier. Le plus petit laisse voir largeur_min_m.
+  zoomerCubes(facteur) {
+    const fMin = Math.min(1, this.d.comparaison.largeur_min_m / (this.largeurCubes || 7.8e-9));
+    this.etat.cubes.facteur = borner(facteur, fMin, 1);
+  }
+
+  saisir(x, y) { this.viserCube(x, y); }
+
+  zoomer(facteur, x, y) {
+    if (this.comparaison) { this.viserCube(x, y); this.zoomerCubes(this.etat.cubes.facteur * facteur); return; }
     const t = this.etape.type;
     if (this.fige || this.temps2 || (t !== 'zoom' && t !== 'exploration')) return;
     this.etat.largeur = borner(this.etat.largeur * facteur, this.minimum, this.maximum);
@@ -180,6 +204,7 @@ export class SceneFlocon {
   }
 
   definirLargeur(m) {
+    if (this.comparaison) { this.zoomerCubes(m / (this.largeurCubes || 7.8e-9)); return; }
     const t = this.etape.type;
     if (this.fige || this.temps2 || (t !== 'zoom' && t !== 'exploration')) return;
     this.etat.largeur = borner(m, this.minimum, this.maximum);
@@ -200,24 +225,47 @@ export class SceneFlocon {
     this.cleEtats = null;
   }
 
+  // Interrupteur « Agitation thermique » (26.12.2026) : coupé, les particules ne vibrent plus (structure plus lisible).
+  get agitation() { return this.etat.inter.agitation === false ? 0 : 1; }
+
   interrupteurVisible(nom) {
     const e = this.etape;
+    if (nom === 'agitation') return !this.fige && (this.temps2 || e.type === 'exploration' || (e.type === 'zoom' && this.etat.largeur < 3e-8));
     if (this.temps2) return false;
     if (nom === 'voisins') return e.type === 'exploration';
     if (nom === 'ponts' || nom === 'tailles' || nom === 'etiquettes') return e.type === 'exploration' || (e.type === 'zoom' && this.etat.largeur < 3e-8);
     return true;
   }
 
-  get rotationPermise() { return this.etape.type === 'exploration'; }
+  get rotationPermise() { return this.etape.type === 'exploration' || this.comparaison; }
 
   tourner(dxPx, dyPx) {
     if (!this.rotationPermise) return;
+    if (this.comparaison) { this.tournerCubes(dxPx, dyPx); return; }
     if (this.etat.anim) { this.etat.centre = this.etat.anim.vers.centre.slice(); this.etat.anim = null; }
     const a = 0.008;
     let { droite, haut, avant } = this.camera.base;
     avant = tourner(avant, haut, -dxPx * a); droite = tourner(droite, haut, -dxPx * a);
     avant = tourner(avant, droite, -dyPx * a); haut = tourner(haut, droite, -dyPx * a);
     this.camera.base = interpolerBase({ droite, haut, avant }, { droite, haut, avant }, 0);
+  }
+
+  // Même rotation pour les deux cubes, chacun autour de son centre : ils restent à leur place, et on les compare
+  // sous le même angle. Lignes de la matrice : axes x (droite), y (haut) et z (vers l'œil) de l'écran.
+  tournerCubes(dxPx, dyPx) {
+    const a = 0.008, cx = Math.cos(dxPx * a), sx = Math.sin(dxPx * a), cy = Math.cos(dyPx * a), sy = Math.sin(dyPx * a);
+    const [X, Y, Z] = this.etat.cubes.rotation;
+    const comb = (p, u, q, v) => u.map((c, i) => p * c + q * v[i]);
+    const X1 = comb(cx, X, sx, Z), Z1 = comb(-sx, X, cx, Z);
+    const Y1 = comb(cy, Y, -sy, Z1), Z2 = comb(sy, Y, cy, Z1);
+    // Remise à l'équerre (les arrondis s'accumulent).
+    const unite = (u) => { const n = Math.hypot(...u); return u.map((c) => c / n); };
+    const z = unite(Z2);
+    const y = unite(comb(1, Y1, -scalaire(Y1, z), z));
+    const x = [y[1] * z[2] - y[2] * z[1], y[2] * z[0] - y[0] * z[2], y[0] * z[1] - y[1] * z[0]];
+    if (scalaire(x, X1) < 0) return;
+    this.etat.cubes.rotation = [x, y, z];
+    this.disposition = null;
   }
 
   // Exploration, « Voisins » allumé : un clic choisit la molécule dont on montre les 4 voisines.
@@ -253,6 +301,12 @@ export class SceneFlocon {
       this.etat.tc += dt;
       if (this.etat.tc >= e.fin) { this.etat.tc = e.fin; this.etat.lecture = false; }
     }
+    // Zoom sur un cube : le point visé glisse des deux cubes vers celui qu'on a choisi.
+    const cu = this.etat.cubes;
+    if (this.comparaison && this.viseCubes) {
+      const part = borner((1 - cu.facteur) / 0.45, 0, 1), k = 1 - Math.exp(-dt * 12);
+      cu.vise = cu.vise.map((v, i) => v + (part * (this.centresCubes[cu.cible][i] - this.viseCubes[i]) - v) * k);
+    }
     const an = this.etat.anim;
     if (an) {
       an.t = Math.min(1, an.t + dt / an.duree);
@@ -269,13 +323,18 @@ export class SceneFlocon {
     const cle = portrait ? 'portrait' : 'paysage';
     const ecart = this.d.comparaison.ecart_pm;
     const dec = portrait ? [[0, ecart / 2 + 120], [0, -ecart / 2 - 120]] : [[-ecart / 2, 0], [ecart / 2, 0]];
+    const R = this.etat.cubes.rotation;
     if (cle !== this.disposition) {
       this.disposition = cle;
       this.centresCubes = dec.map(([x, y]) => [x, y, -1000]);
       if (this.lotsCubes) {
         this.cubes.forEach((c, i) => {
           const P = new Float32Array(c.spheres.length * 3);
-          c.spheres.forEach((s, k) => { P[k * 3] = s.pos[0] + dec[i][0]; P[k * 3 + 1] = s.pos[1] + dec[i][1]; P[k * 3 + 2] = s.pos[2] - 1000; });
+          c.spheres.forEach((s, k) => {
+            P[k * 3] = scalaire(R[0], s.pos) + dec[i][0];
+            P[k * 3 + 1] = scalaire(R[1], s.pos) + dec[i][1];
+            P[k * 3 + 2] = scalaire(R[2], s.pos) - 1000;
+          });
           this.lotsCubes[i].majPositions(P);
         });
       }
@@ -289,10 +348,14 @@ export class SceneFlocon {
     const xs = dec.map((p) => p[0]), ys = dec.map((p) => p[1]);
     const xa = Math.min(...xs) - demi, xb = Math.max(...xs) + demi, ya = Math.min(...ys) - demi, yb = Math.max(...ys) + demi;
     const aw = Math.max(120, ecran.l - 32 - (tel ? 90 : 140)), ah = Math.max(90, ecran.h - haut - bas - leg * (portrait ? 2 : 1));
-    const k = Math.min(aw / (xb - xa), ah / (yb - ya)); // px par pm
+    const cu = this.etat.cubes;
+    const kEntier = Math.min(aw / (xb - xa), ah / (yb - ya)); // px par pm, les deux cubes en entier
+    this.largeurCubes = ecran.l / kEntier * PM;
+    const k = kEntier / cu.facteur;
     this.etat.largeur = ecran.l / k * PM;
-    const cx = (xa + xb) / 2 + (ecran.l / 2 - (16 + aw / 2)) / k;
-    const cy = (ya + yb) / 2 + (haut + ah / 2 - ecran.h / 2) / k - (portrait ? 0 : leg / 2 / k);
+    this.viseCubes = [(xa + xb) / 2, (ya + yb) / 2];
+    const cx = this.viseCubes[0] + cu.vise[0] + (ecran.l / 2 - (16 + aw / 2)) / k;
+    const cy = this.viseCubes[1] + cu.vise[1] + (haut + ah / 2 - ecran.h / 2) / k - (portrait ? 0 : leg / 2 / k);
     this.etat.centre = [cx, cy, -1000];
   }
 
@@ -347,7 +410,7 @@ export class SceneFlocon {
           centrePm: this.etat.centre,
           pxParPm: c.pxParMetre * PM,
           temps: this.etat.temps * (this.d.affichage.vitesse_vibration ?? 1),
-          amp: this.d.affichage.vibration_pm,
+          amp: this.agitation * this.d.affichage.vibration_pm,
           facteur: this.facteurTaille,
           facteurBaton: 1,
           fond: couleurRvb(options.fondCapture || fond),
@@ -389,19 +452,37 @@ export class SceneFlocon {
     const cmp = this.d.comparaison;
     const a = lisse(cmp.compte_s, cmp.compte_s + 1, this.etat.tc);
     const tel = this.ecran.l <= 640;
+    // Liseré clair : sur téléphone, un cube tourné peut passer derrière la légende de l'autre.
+    ctx.lineJoin = 'round';
+    const ecrire = (texte, x, y) => {
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.92)';
+      ctx.lineWidth = 5;
+      ctx.strokeText(texte, x, y);
+      ctx.fillText(texte, x, y);
+    };
+    // Sous le cube, même tourné ; de près, au bas de la vue, sur un fond clair.
+    const demi = 1000 * this.etat.cubes.rotation[1].reduce((t, c) => t + Math.abs(c), 0);
+    const yMax = this.ecran.h - (this.etape.reserve_bas_px || [70, 150])[tel ? 1 : 0] - 50;
     this.cubes.forEach((cube, i) => {
       const [x, y] = this.centresCubes[i];
-      const p = this.ecranDe([x, y - 1000 - 160, 0]);
+      const p = this.ecranDe([x, y - demi - 160, 0]);
+      const centre = this.ecranDe([x, y, 0]);
+      if (centre.x < 0 || centre.x > this.ecran.l || centre.y < 0 || centre.y > this.ecran.h) return;
+      if (p.y > yMax + 1) {
+        p.y = yMax;
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.88)';
+        ctx.fillRect(p.x - 70, p.y, 140, 52);
+      }
       ctx.textAlign = 'center';
       ctx.textBaseline = 'top';
       ctx.fillStyle = '#1F2A37';
       ctx.font = `700 ${tel ? 15 : 18}px ${POLICE}`;
-      ctx.fillText(this.brut(cube.nom === 'cube_glace' ? 'legende-glace' : 'legende-liquide'), p.x, p.y + 6);
+      ecrire(this.brut(cube.nom === 'cube_glace' ? 'legende-glace' : 'legende-liquide'), p.x, p.y + 6);
       if (a > 0.01) {
         ctx.globalAlpha = a;
         ctx.font = `600 ${tel ? 14 : 16}px ${POLICE}`;
         ctx.fillStyle = cube.nom === 'cube_glace' ? '#1F5FA8' : '#B03A2E';
-        ctx.fillText(this.brut('legende-nombre').replace('{n}', cube.n), p.x, p.y + (tel ? 25 : 29));
+        ecrire(this.brut('legende-nombre').replace('{n}', cube.n), p.x, p.y + (tel ? 25 : 29));
         ctx.globalAlpha = 1;
       }
     });
@@ -423,7 +504,7 @@ export class SceneFlocon {
     }
     if (e.type === 'choregraphie') {
       const m = e.messages.find((x) => this.etat.tc >= x.de && this.etat.tc < x.a);
-      return m ? m.texte : null;
+      return m && m.aide ? { cle: m.texte, aide: m.aide } : m ? m.texte : null;
     }
     return null;
   }

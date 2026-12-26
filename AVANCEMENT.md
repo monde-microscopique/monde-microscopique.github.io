@@ -1,6 +1,6 @@
 # Avancement
 
-Mis à jour le 24 décembre 2026. Documents de référence (hors dépôt) : `monde-micro-protocole-execution.md`, `monde-micro-dossier-de-conception.md` (v0.3), `monde-micro-fiche-scene-nacl.md` (v0.6), `monde-micro-fiches-lot1-ch4-ch5.md` (fiches du chapitre 4), `monde-micro-revision-2026-11-16.md`, `monde-micro-insertion-polycopie.md`.
+Mis à jour le 26 décembre 2026. Documents de référence (hors dépôt) : `monde-micro-protocole-execution.md`, `monde-micro-dossier-de-conception.md` (v0.3), `monde-micro-fiche-scene-nacl.md` (v0.6), `monde-micro-fiches-lot1-ch4-ch5.md` (fiches du chapitre 4), `monde-micro-revision-2026-11-16.md`, `monde-micro-insertion-polycopie.md`.
 
 **24.12.2026, décisions de Roger.** « Publie tout » : les six scènes passent en `validee` (page d'accueil publique, codes QR du polycopié actifs) ; les choix signalés dans les panneaux « À contrôler » restent en l'état. Licence des contenus : CC BY-NC-SA 4.0 (au lieu de CC BY 4.0 ; les copies obtenues avant restent sous CC BY 4.0, la licence étant irrévocable) ; le code reste sous MIT. Corrigé le même jour : la description de la page citait encore le nom de l'école ; le dépôt public ne nomme plus ni l'école ni l'entreprise (historique Git réécrit le même jour).
 
@@ -18,6 +18,10 @@ Mis à jour le 24 décembre 2026. Documents de référence (hors dépôt) : `mon
 **24.12.2026, surprise de Noël et nouveau look (tout en brouillon).**
 - Nouvelle scène « Le flocon de neige » (`#flocon`, chapitre 8, brouillon) : zoom du flocon (4 mm) aux molécules du coin d'une plaque (hexagones de la glace), ponts hydrogène et voisines, puis glace et eau liquide (245 et 267 molécules dans 8 nm³) : la glace flotte. Données : `outils/glace.py`.
 - Essai d'un nouveau look, visible seulement avec ?brouillon : police Atkinson Hyperlegible Next, papier froid, encre bleu nuit, rouge du repère pour l'étape en cours ; accueil avec une descente en images à travers les échelles et, pour chaque scène, une vignette et la plage d'échelles parcourue (`outils/vignettes.mjs`). Icône de l'onglet (molécule d'eau) pour toutes les pages.
+
+**26.12.2026, demandes de Roger.**
+- Interrupteur « Agitation thermique » (touche G) dans les sept scènes, allumé par défaut, caché pendant les questions et là où rien ne vibre (transfert d'électrons, début du zoom du flocon). Hydrate : pendant les paliers de chauffage, l'agitation reste affichée, car elle est le phénomène montré. NaCl : le message « qui vibrent sans cesse » change quand elle est coupée. Une ligne ajoutée au bandeau de chaque scène.
+- Flocon (brouillon), étape 5 : zoom vers le cube pointé (jusqu'à 1,6 nm) et rotation des deux cubes ensemble, chacun autour de son centre.
 
 ## Scènes
 
