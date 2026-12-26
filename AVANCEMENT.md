@@ -22,6 +22,7 @@ Mis à jour le 26 décembre 2026. Documents de référence (hors dépôt) : `mon
 **26.12.2026, demandes de Roger.**
 - Interrupteur « Agitation thermique » (touche G) dans les sept scènes, allumé par défaut, caché pendant les questions et là où rien ne vibre (transfert d'électrons, début du zoom du flocon). Hydrate : pendant les paliers de chauffage, l'agitation reste affichée, car elle est le phénomène montré. NaCl : le message « qui vibrent sans cesse » change quand elle est coupée. Une ligne ajoutée au bandeau de chaque scène.
 - Flocon (brouillon), étape 5 : zoom vers le cube pointé (jusqu'à 1,6 nm) et rotation des deux cubes ensemble, chacun autour de son centre.
+- Flocon, étape 3 : départ vu de dessus (au lieu d'une vue de biais illisible) ; le message fait chercher le 4e pont hydrogène, caché sous cet angle. « Voisins » choisit la molécule visible, et signale celles de la surface.
 
 ## Scènes
 

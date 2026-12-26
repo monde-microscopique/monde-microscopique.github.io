@@ -31,13 +31,16 @@ Voici les molécules d'eau, vues de dessus : elles forment des hexagones. La for
 Les ponts hydrogène
 
 ## message-reseau
-Chaque molécule d'eau est tenue par 4 ponts hydrogène (pointillés bleus) : 2 par ses atomes H, 2 par son atome O. Fais tourner la glace.
+Chaque molécule d'eau est tenue par 4 ponts hydrogène (pointillés bleus) : 2 par ses atomes H, 2 par son atome O. Vu de dessus, on n'en distingue que 3 : fais tourner la glace pour trouver le 4e.
 
 ## aide-reseau
 Allume « Voisins », puis clique sur une molécule pour voir ses 4 voisines.
 
 ## aide-voisins
 Clique sur une molécule : ses 4 voisines restent vives, chacune à 276 pm (distance O–O).
+
+## aide-voisins-bord
+Cette molécule est à la surface : il lui manque au moins une voisine. Cliques-en une autre.
 
 ## message-sans-ponts
 Sans les pointillés, on voit mieux les hexagones de molécules d'eau.

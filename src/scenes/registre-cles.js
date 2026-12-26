@@ -52,7 +52,7 @@ export const SCENES = {
   },
   flocon: {
     cles: (d) => [...new Set([
-      'titre', 'sous-titre', 'simplifications', 'instrument-modele', 'message-sans-ponts', 'aide-voisins', 'aide-reseau', 'aide-comparaison',
+      'titre', 'sous-titre', 'simplifications', 'instrument-modele', 'message-sans-ponts', 'aide-voisins', 'aide-voisins-bord', 'aide-reseau', 'aide-comparaison',
       'legende-glace', 'legende-liquide', 'legende-nombre', 'encart-flocon', 'encart-glacon',
       ...clesReferencees(d.etapes || []),
       ...clesReferencees(d.zoom || {}),

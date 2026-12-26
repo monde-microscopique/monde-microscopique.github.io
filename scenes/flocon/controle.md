@@ -24,3 +24,4 @@ Scène nouvelle, en **brouillon** : tu décides si elle est publiée. Elle prend
 4. Eau liquide sans ponts hydrogène dessinés (ils changent sans cesse) : le message le dit.
 5. Les deux cubes sont toujours en tailles réelles, vus de dessus au départ (depuis le 26.12.2026, ils tournent ensemble, chacun sur lui-même, et on peut zoomer sur l'un des deux) : les canaux hexagonaux de la glace se voient, le liquide est plus tassé.
 6. Encart du temps 2 : un glaçon qui flotte, 8 % au-dessus de l'eau.
+7. Étape 3 vue de dessus au départ (26.12.2026, accord de Roger) : les hexagones se lisent, l'élève fait tourner lui-même. Sous cet angle, un des 4 ponts hydrogène de chaque molécule est caché sur la verticale : le message le dit et demande de le trouver. À la surface, une molécule a moins de 4 voisines : message à part.

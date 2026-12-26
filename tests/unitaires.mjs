@@ -446,6 +446,36 @@ console.log('Flocon (surprise de Noël du 24.12.2026)');
   sf.allerEtape(2);
   const sel = sf.etat.selection;
   verifier('réseau : la molécule choisie au départ a 4 voisines ; rotation permise', c.voisins[sel].length === 4 && sf.rotationPermise && sf.interrupteurVisible('voisins'));
+  {
+    // Étape 3 vue de dessus (26.12.2026) : le 4e pont hydrogène est sur la ligne du regard.
+    for (let i = 0; i < 30; i++) sf.avancer(0.1);
+    const av = sf.camera.base.avant;
+    verifier('réseau : reste vu de dessus, centré, tant qu\'on ne tourne pas', Math.abs(av[2] + 1) < 1e-9 && sf.etat.anim === null && sf.etat.centre.join() === df.exploration.centre_pm.join(), av.join(' '));
+    const complets = c.O.map((_, k) => k).filter((k) => c.voisins[k].length === 4);
+    const cachees = (k) => c.voisins[k].filter((j) => Math.hypot(c.O[j][0] - c.O[k][0], c.O[j][1] - c.O[k][1]) < 30).length;
+    verifier('réseau : vu de dessus, chaque molécule à 4 voisines en a exactement une cachée sur la verticale', complets.length > 300 && complets.every((k) => cachees(k) === 1));
+    const devant = (k) => c.O.some((p, j) => j !== k && p[2] > c.O[k][2] && Math.hypot(p[0] - c.O[k][0], p[1] - c.O[k][1]) < 100);
+    verifier('réseau : la molécule choisie au départ n\'est cachée par aucune autre', !devant(sel));
+    const ec = { l: 1280, h: 610 };
+    sf.ecran = ec; sf.camera.ecran = ec; sf.camera.largeur = sf.etat.largeur; sf.camera.centre = sf.etat.centre.map((v) => v * 1e-12);
+    sf.etat.inter.voisins = true;
+    let vus = 0, faux = 0, bord = 0;
+    c.O.forEach((p, k) => {
+      const q = sf.ecranDe(p);
+      if (devant(k) || q.x < 0 || q.x > ec.l || q.y < 0 || q.y > ec.h) return;
+      vus++;
+      if (!sf.cliquer(q.x, q.y) || sf.etat.selection !== k) faux++;
+      const cle = sf.message().aide, n = c.voisins[k].length;
+      if (cle !== (n === 4 ? 'aide-voisins' : 'aide-voisins-bord')) faux++;
+      if (n < 4) bord++;
+    });
+    verifier('réseau : un clic choisit la molécule visible, pas celles dessous ; message exact pour celles de la surface', vus > 40 && bord > 5 && faux === 0, `${vus} vues, ${bord} au bord, ${faux} fautes`);
+    sf.etat.inter.voisins = false; sf.etat.selection = sel;
+    sf.tourner(60, 30);
+    verifier('réseau : la rotation part de la vue de dessus', sf.camera.base.avant[2] > -0.95);
+    sf.allerEtape(3);
+    verifier('question 2 : glace vue de dessus', Math.abs(sf.camera.base.avant[2] + 1) < 1e-9);
+  }
   sf.allerEtape(4);
   sf.disposerCubes({ l: 1280, h: 720 });
   const paysage = sf.centresCubes.map((p) => p.slice());

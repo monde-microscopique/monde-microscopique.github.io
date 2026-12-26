@@ -14,8 +14,7 @@ const PM = 1e-12;
 const log10 = Math.log10;
 const POLICE = 'system-ui, -apple-system, "Segoe UI", Arial, sans-serif';
 export const BASE_DESSUS = baseDepuisVisee([0, 0, -1], [0, 1, 0]);
-export const BASE_OBLIQUE = baseDepuisVisee([0.15, 0.2, -0.968], [0, 0, 1]); // 15° de la vue de dessus : les hexagones restent lisibles
-const DUREE_BASCULE = 1.6; // s : de la vue de dessus à la vue de biais
+const DUREE_CENTRAGE = 1.2; // s : de la fin du zoom au centre de l'exploration
 const SANS_ROTATION = [[1, 0, 0], [0, 1, 0], [0, 0, 1]];
 const Z_CENTRE = -350;     // pm : profondeur visée (le dessus de la glace est à z = 0)
 
@@ -54,11 +53,12 @@ export class SceneFlocon {
         this.fonduPoints.push(f);
       }
     }
-    // Molécule choisie au départ pour « Voisins » : 4 voisines, près du centre de l'exploration.
+    // Molécule choisie au départ pour « Voisins » : 4 voisines, près du centre de l'exploration, et visible de dessus
+    // (couche du haut : aucune molécule posée devant elle).
     const ce = this.d.exploration.centre_pm;
     let choix = 0, dmin = Infinity;
     coin.O.forEach((p, k) => {
-      if (coin.voisins[k].length !== 4 || p[2] < -500) return;
+      if (coin.voisins[k].length !== 4 || p[2] < -200) return;
       const dd = Math.hypot(p[0] - ce[0], p[1] - ce[1]);
       if (dd < dmin) { dmin = dd; choix = k; }
     });
@@ -124,8 +124,7 @@ export class SceneFlocon {
     if (e.temps === 2) {
       this.camera.base = BASE_DESSUS;
       if (e.id === 'question-2') {
-        // Image sous la question : le coin de glace, de biais (on n'a pas encore compté).
-        this.camera.base = BASE_OBLIQUE;
+        // Image sous la question : le coin de glace, vu de dessus (on n'a pas encore compté).
         this.etat.largeur = ex.largeur_m;
         this.etat.centre = ex.centre_pm.slice();
         this.etat.tc = 0;
@@ -146,12 +145,12 @@ export class SceneFlocon {
     } else if (e.type === 'exploration') {
       this.etat.tc = 0;
       if (this.etat.largeur > e.max_m || this.etat.largeur < e.min_m || precedent.temps === 2) this.etat.largeur = e.largeur_m;
-      if (precedent.temps === 2) { this.camera.base = BASE_OBLIQUE; this.etat.centre = ex.centre_pm.slice(); }
+      if (precedent.temps === 2) { this.camera.base = BASE_DESSUS; this.etat.centre = ex.centre_pm.slice(); }
       else {
-        // On part de la fin du zoom (vue de dessus) et on bascule doucement de biais.
+        // Vue de dessus, comme à la fin du zoom : les hexagones se lisent ; c'est l'élève qui fait tourner (26.12.2026).
         this.camera.base = BASE_DESSUS;
         this.etat.centre = this.centreZoomPm(this.etat.largeur);
-        this.animerVers(BASE_OBLIQUE, ex.centre_pm, DUREE_BASCULE);
+        this.animerVers(BASE_DESSUS, ex.centre_pm, DUREE_CENTRAGE);
       }
     }
     this.cleEtats = null;
@@ -271,12 +270,15 @@ export class SceneFlocon {
   // Exploration, « Voisins » allumé : un clic choisit la molécule dont on montre les 4 voisines.
   cliquer(x, y) {
     if (this.etape.type !== 'exploration' || !this.etat.inter.voisins || !this.ecran) return false;
-    let meilleur = -1, d2min = 26 * 26;
+    // Vue de dessus, quatre molécules sont empilées sous chaque point : on prend la plus proche de l'œil.
+    const pres = [];
     for (let k = 0; k < this.nCoin; k++) {
-      const q = this.ecranDe(this.coin.O[k]);
-      const d2 = (q.x - x) ** 2 + (q.y - y) ** 2;
-      if (d2 < d2min) { d2min = d2; meilleur = k; }
+      const q = this.camera.projeter(this.coin.O[k].map((v) => v * PM));
+      const d = Math.hypot(q.x - x, q.y - y);
+      if (d < 26) pres.push({ k, d, z: q.z });
     }
+    const dMin = Math.min(...pres.map((m) => m.d));
+    const meilleur = pres.filter((m) => m.d < dMin + 6).reduce((a, m) => (!a || m.z < a.z ? m : a), null)?.k ?? -1;
     if (meilleur < 0) return false;
     this.etat.selection = meilleur;
     this.cleEtats = null;
@@ -500,7 +502,7 @@ export class SceneFlocon {
     }
     if (e.type === 'exploration') {
       if (!this.etat.inter.ponts && !this.etat.inter.tailles) return 'message-sans-ponts';
-      return { cle: e.message, aide: this.etat.inter.voisins ? 'aide-voisins' : e.aide };
+      return { cle: e.message, aide: !this.etat.inter.voisins ? e.aide : this.coin.voisins[this.etat.selection].length === 4 ? 'aide-voisins' : 'aide-voisins-bord' };
     }
     if (e.type === 'choregraphie') {
       const m = e.messages.find((x) => this.etat.tc >= x.de && this.etat.tc < x.a);
